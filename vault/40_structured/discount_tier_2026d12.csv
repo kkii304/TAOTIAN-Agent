@@ -1,4 +1,4 @@
-﻿# source_doc_id:SIM-STRUCT-002,# source_level:L3,# note:DEMO/模拟专家经验，非平台官方规定
+# source_doc_id:SIM-STRUCT-002,# source_level:L3,# note:DEMO/模拟专家经验，非平台官方规定
 tier,discount_rate,scope,note
 T1,1%,店铺类目维度,DEMO 数据
 T2,5%,店铺类目维度,DEMO 数据

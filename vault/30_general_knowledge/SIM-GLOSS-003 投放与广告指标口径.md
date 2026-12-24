@@ -9,13 +9,30 @@ expire_date: "2027-12-31"
 crawl_date: "2026-12-25"
 applicable_scene: ["ROI", "ROAS", "PPC", "CPA", "CPC", "CPM", "术语"]
 authority: 40
-version: "v1.0"
+summary: "| 术语 | 含义 | 商家决策中的用法 |；|---|---|---|；| CPC | Cost Per Click，单次点击成本 | 出价与素材质量的综合结果 |。"
+core_concepts: ["净成交", "加购成本", "毛利率", "真实毛利率", "净利率", "保本ROI", "投放费率", "CPM"]
+version: "v2.0"
 aliases: ["SIM-GLOSS-003"]
 tags: ["L3", "general_knowledge", "ROI", "ROAS", "PPC", "CPA", "CPC", "CPM"]
 status: "active"
 ---
 
 # 投放与广告指标口径
+
+## 摘要
+
+| 术语 | 含义 | 商家决策中的用法 |；|---|---|---|；| CPC | Cost Per Click，单次点击成本 | 出价与素材质量的综合结果 |。
+
+## 核心概念
+
+- [[concept-净成交|净成交]]
+- [[concept-加购成本|加购成本]]
+- [[concept-毛利率|毛利率]]
+- [[concept-真实毛利率|真实毛利率]]
+- [[concept-净利率|净利率]]
+- [[concept-保本ROI|保本ROI]]
+- [[concept-投放费率|投放费率]]
+- [[concept-CPM|CPM]]
 
 ## 核心规则与要点
 
@@ -47,8 +64,8 @@ status: "active"
 
 ## 关联知识
 
-- [[SIM-GEN-011 推广核心指标口径词典（PPCCPAROAS增量ROI）]]
-- [[SIM-GLOSS-008 易混概念辨析与中英缩写速查]]
-- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]]
-- [[SIM-GLOSS-002 流量与转化指标口径]]
-- [[SIM-GLOSS-004 成本、费用与利润口径]]
+- [[SIM-GLOSS-008 易混概念辨析与中英缩写速查]] · `L3` — 易混概念辨析与中英缩写速查
+- [[SIM-GEN-011 推广核心指标口径词典（PPCCPAROAS增量ROI）]] · `L3` — 推广核心指标口径词典（PPC/CPA/ROAS/增量ROI）
+- [[SIM-GLOSS-004 成本、费用与利润口径]] · `L3` — 成本、费用与利润口径
+- [[SIM-GEN-002 保本 ROI 与可承受投放费率]] · `L3` — 保本 ROI 与可承受投放费率
+- [[SIM-THR-002 广告投放费用率建议区间]] · `L3` — 广告投放费用率建议区间

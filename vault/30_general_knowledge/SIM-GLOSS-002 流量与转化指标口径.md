@@ -9,13 +9,30 @@ expire_date: "2027-12-31"
 crawl_date: "2026-12-25"
 applicable_scene: ["UV", "PV", "CTR", "CVR", "客单价", "术语"]
 authority: 40
-version: "v1.0"
+summary: "| 术语 | 含义 | 口径与注意点 |；|---|---|---|；| UV | Unique Visitor，独立访客数 | 一定周期内去重访客；大促按「日均 UV × 活动天数」估算总流量 |。"
+core_concepts: ["GMV", "净成交", "UV", "PV", "CTR", "CVR", "客单价", "加购成本"]
+version: "v2.0"
 aliases: ["SIM-GLOSS-002"]
 tags: ["L3", "general_knowledge", "UV", "PV", "CTR", "CVR", "客单价", "术语"]
 status: "active"
 ---
 
 # 流量与转化指标口径
+
+## 摘要
+
+| 术语 | 含义 | 口径与注意点 |；|---|---|---|；| UV | Unique Visitor，独立访客数 | 一定周期内去重访客；大促按「日均 UV × 活动天数」估算总流量 |。
+
+## 核心概念
+
+- [[concept-GMV|GMV]]
+- [[concept-净成交|净成交]]
+- [[concept-UV|UV]]
+- [[concept-PV|PV]]
+- [[concept-CTR|CTR]]
+- [[concept-CVR|CVR]]
+- [[concept-客单价|客单价]]
+- [[concept-加购成本|加购成本]]
 
 ## 核心规则与要点
 
@@ -45,8 +62,8 @@ status: "active"
 
 ## 关联知识
 
-- [[SIM-THR-007 CTR CVR 异常诊断阈值]]
-- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]]
-- [[SIM-GLOSS-003 投放与广告指标口径]]
-- [[SIM-GLOSS-004 成本、费用与利润口径]]
-- [[SIM-GLOSS-005 优惠与价格术语对照]]
+- [[SIM-GEN-003 转化率、点击率、客单价与 UV 价值]] · `L3` — 转化率、点击率、客单价与 UV 价值
+- [[RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配]] · `L2` — 2026 天猫双11备战全攻略：目标拆解与预算分配
+- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]] · `L3` — 电商基础术语：货品与交易模式
+- [[SIM-GLOSS-003 投放与广告指标口径]] · `L3` — 投放与广告指标口径
+- [[SIM-GLOSS-008 易混概念辨析与中英缩写速查]] · `L3` — 易混概念辨析与中英缩写速查

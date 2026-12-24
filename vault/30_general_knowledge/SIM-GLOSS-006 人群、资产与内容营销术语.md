@@ -9,13 +9,30 @@ expire_date: "2027-12-31"
 crawl_date: "2026-12-25"
 applicable_scene: ["AIPL", "OAIPL", "DMP", "私域", "术语"]
 authority: 40
-version: "v1.0"
+summary: "| 术语 | 含义 | 商家用法 |；|---|---|---|；| AIPL | Awareness 认知 / Interest 兴趣 / Purchase 购买 / Loyalty 忠诚 | 品牌人群资产分层模型 |。"
+core_concepts: ["加购成本", "AIPL", "OAIPL", "DMP", "达摩盘", "万相台", "直通车", "蓄水期"]
+version: "v2.0"
 aliases: ["SIM-GLOSS-006"]
 tags: ["L3", "general_knowledge", "AIPL", "OAIPL", "DMP", "私域", "术语"]
 status: "active"
 ---
 
 # 人群、资产与内容营销术语
+
+## 摘要
+
+| 术语 | 含义 | 商家用法 |；|---|---|---|；| AIPL | Awareness 认知 / Interest 兴趣 / Purchase 购买 / Loyalty 忠诚 | 品牌人群资产分层模型 |。
+
+## 核心概念
+
+- [[concept-加购成本|加购成本]]
+- [[concept-AIPL|AIPL]]
+- [[concept-OAIPL|OAIPL]]
+- [[concept-DMP|DMP]]
+- [[concept-达摩盘|达摩盘]]
+- [[concept-万相台|万相台]]
+- [[concept-直通车|直通车]]
+- [[concept-蓄水期|蓄水期]]
 
 ## 核心规则与要点
 
@@ -42,8 +59,8 @@ status: "active"
 
 ## 关联知识
 
-- [[RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配]]
-- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]]
-- [[SIM-GLOSS-002 流量与转化指标口径]]
-- [[SIM-GLOSS-003 投放与广告指标口径]]
-- [[SIM-GLOSS-004 成本、费用与利润口径]]
+- [[SIM-OPS-015 达摩盘人群圈选与投放绑定]] · `L3` — 达摩盘人群圈选与投放绑定
+- [[SIM-STRAT-015 OAIPL 人群资产倒推与拉新测算]] · `L3` — OAIPL 人群资产倒推与拉新测算
+- [[RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配]] · `L2` — 2026 天猫双11备战全攻略：目标拆解与预算分配
+- [[RAW-L2-010 淘宝天猫618玩法解读：2026核心变化与AI用法]] · `L2` — 淘宝天猫618玩法解读：2026核心变化与AI用法
+- [[SIM-GEN-020 平台经营分析工具词典]] · `L3` — 平台经营分析工具词典

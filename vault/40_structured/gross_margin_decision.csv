@@ -1,4 +1,4 @@
-﻿# source_doc_id:SIM-THR-001,# source_level:L3,# note:DEMO/模拟专家经验，非平台官方规定
+# source_doc_id:SIM-THR-001,# source_level:L3,# note:DEMO/模拟专家经验，非平台官方规定
 margin_range,risk,action,breakeven_roi
 <0%,确定性亏损,"立即退出/撤销报名, 停投放",无
 0%-8%,极薄,不报或必须调券/上调活动价,>=12.5

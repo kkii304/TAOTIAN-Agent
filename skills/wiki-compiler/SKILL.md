@@ -1,36 +1,95 @@
 ---
 name: wiki-compiler
-description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与自编模拟件）编译为 Obsidian 可打开的 LLM Wiki vault，统一 frontmatter、生成双链与 MOC 总索引、把结构化规则转成 YAML/CSV、输出冲突检测报告。当用户要求「编译 Wiki」「更新知识库」「把素材整理成 Obsidian 库」或新增 raw_docs 素材后触发。
+description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与自编模拟件）增量编译为 Obsidian 可打开的 LLM Wiki vault，统一 frontmatter、生成每篇摘要与核心概念、百科式 concept 概念页、双向链接与 backlinks、INDEX.md 总索引、结构化 YAML/CSV、冲突检测与定期 Linting 健康检查。当用户要求「编译 Wiki」「更新知识库」「增量编译」「知识库健康检查/Linting」「把素材整理成 Obsidian 库」或 raw_docs 新增/修改素材后触发。
 ---
 
-# wiki-compiler · 营销知识库编译 Skill
+# wiki-compiler · 营销知识库编译与维护 Skill
 
 ## 1. 适用场景与输入输出
 
-- **输入**：`raw_docs/*.md`（每篇须带统一 frontmatter）
+- **输入**：`raw_docs/*.md`（每篇须带统一 frontmatter）；可选 `raw_docs/images/` 或同目录图片素材
 - **输出**：`vault/`（Obsidian vault + LLM 检索库）
-  - `00_MOC.md`：总索引
-  - `01_导航_按场景.md`：按 5 类商家 Query 的导航
-  - `02_来源分级与冲突裁决.md`：知识优先级说明
-  - `conflicts.md`：冲突与时效检测报告
-  - `10_platform_rules/`、`20_expert_strategy/`、`30_general_knowledge/`、`40_structured/`：编译后的 Wiki 页
-  - `40_structured/*.yaml` / `*.csv`：结构化规则表（不走纯文本切片）
-  - `90_gap_log/README.md`：知识缺口待补队列
+
+| 路径 | 作用 |
+|---|---|
+| `INDEX.md` | **全量文档索引**：列出所有 Wiki 页与概念页的摘要、链接、层级、来源等级 |
+| `00_MOC.md` | 分层导航首页（Obsidian 打开默认落地页） |
+| `01_导航_按场景.md` | 按 5 类商家 Query 的检索路由表 |
+| `02_来源分级与冲突裁决.md` | 知识优先级与引用契约 |
+| `conflicts.md` | 冲突与时效检测报告（保留人工裁决备注） |
+| `compile_changelog.md` | 每次编译的创建/更新/跳过文件清单（增量证据） |
+| `lint_report.md` | 每周健康检查报告（重复/矛盾概念、缺失互链、建议新增页） |
+| `10_platform_rules/` · `20_expert_strategy/` · `30_general_knowledge/` · `40_structured/` | 分层编译后的 Wiki 页 |
+| `40_structured/*.yaml` / `*.csv` | 结构化规则表（带 `source_doc_id`，不走纯文本切片） |
+| `50_concepts/concept-*.md` | **百科式概念页**：解释关键概念、双向链接、backlinks |
+| `60_assets/asset-*.md` | 图片描述页（有图片时生成，链接回对应文章） |
+| `90_gap_log/README.md` | 知识缺口待补队列 |
+| `.compile_state.json` | **增量编译状态**：raw 文件 SHA-256 → 输出路径、编译版本、时间 |
+| `.obsidian/` | Obsidian 最小配置（启用 graph / backlink / outgoing-link） |
+
 - **执行方式**：`python scripts/compile_wiki.py`（确定性编译，禁止由 LLM 自由改写规则条文）
+  - 默认增量：`python scripts/compile_wiki.py`
+  - 全量重建：`python scripts/compile_wiki.py --full`
+  - 每周健康检查 + 增量编译：`python scripts/compile_wiki.py --lint`
+  - 试运行看变更清单：`python scripts/compile_wiki.py --check-only`
+  - 进阶定向编译：`python scripts/compile_wiki.py --scope "毛利率"`
 
-## 2. 编译流程（5 步）
+## 2. 增量编译流程（默认模式，7 步）
 
-1. **前置校验**：扫描 `raw_docs/*.md`，检查 `doc_id` 唯一、frontmatter 必需字段齐全、正文长度 ≥ 300 字。缺失即停机并列出文件清单，不猜测补全。
-2. **分层归档与规范化**：按 `layer` 归入 `10/20/30/40` 目录；补齐 `version`、`aliases`、`tags`、`status`；`expire_date < 编译日` 的页标 `status: expired` 并降权，不直接删除。
-3. **结构化转换**：`layer: structured` 及量化阈值页中的规则矩阵、参数表、公式集、分档决策表，必须输出为独立 `YAML/CSV`（带 `source_doc_id` 与 `source_level`），Wiki 页内用链接指向它，防止检索切片切断表格。
-4. **双链与索引生成**：基于 `applicable_scene` 重合度与来源等级生成 `[[关联页]]`（每页 4–6 条，优先 L1/L2 与同场景），重建 `00_MOC.md` 与场景导航。
-5. **冲突检测**：输出 `conflicts.md`，含三类：① 过期文档；② 同主题 L1 与 L3 口径差异；③ 数值/周期冲突。冲突裁决按 `L1 官方实时规则 > L2 权威公开信息 > L3 自编模拟`，过期文档降权并在回答中标注依据日期。
+> 核心原则：**只处理新文件或有变化的文件，不重写整个 wiki**。由 `.compile_state.json` 比对每个 `raw_docs/*.md` 的 SHA-256 决定。
 
-## 3. Frontmatter Schema（强制）
+1. **前置校验**：扫描 `raw_docs/*.md`，检查 `doc_id` 全局唯一、frontmatter 必需字段齐全、正文长度 ≥ 300 字。缺失即停机并列出文件清单，不猜测补全。
+2. **变更判定（增量核心）**：读取 `.compile_state.json`，对每个 raw 文件计算 SHA-256：
+   - 新增或 hash 变化 → 纳入 `to_compile`
+   - 未变化 → **跳过，不覆写该 Wiki 页**
+   - raw 文件已删除 → 对应 Wiki 页标 `status: orphaned`，列入 `compile_changelog.md` 待人工确认，不自动删除
+   - 无状态文件或 `--full` → 视为全量编译
+3. **为每份 raw 资料生成结构化摘要**：在编译页 frontmatter 写入 `summary`、`core_concepts`，在正文标题下生成「摘要」「核心概念」两节：
+   - **标题**：取 `title`（规范自 frontmatter，不自由发挥）
+   - **摘要**：从正文要点抽取 1–3 句、≤ 160 字，保留关键数字与规则限定词；不得添加原文没有的结论
+   - **核心概念列表**：与 `50_concepts/` 概念词典比对，列出本文涉及的 3–8 个核心概念，并挂 `[[concept-xxx|概念名]]` 双向链接
+4. **分层归档与规范化**：按 `layer` 归入 `10/20/30/40` 目录；补齐 `version`、`aliases`、`tags`、`status`；`expire_date < 编译日` 的页标 `status: expired` 并降权，不直接删除；地域表述统一规范为「中国香港 / 中国澳门 / 中国台湾」。
+5. **结构化转换**：`layer: structured` 及量化阈值页中的规则矩阵、参数表、公式集、分档决策表，输出为独立 `YAML/CSV`（带 `source_doc_id` 与 `source_level`），Wiki 页内用链接指向它，防止检索切片切断表格。
+6. **概念页、双向链接与 Backlinks 自动发现**：
+   - 为关键概念生成/更新百科式 `50_concepts/concept-<概念名>.md`：定义、口径与常见误区、关联概念 `[[concept-yyy|概念名]]`、**反向链接（Backlinks）**（列出所有引用该概念的 Wiki 页）
+   - 基于 `applicable_scene` 重合度、来源等级、概念共现，为每篇 Wiki 页生成 4–6 条 `[[关联知识]]`，优先 L1/L2 与同场景
+   - 概念之间的关系按共现频次自动加权，写入概念页「相关概念」
+7. **图片与索引维护**：
+   - **图片处理**：扫描 `raw_docs/` 下图片（`png/jpg/jpeg/webp/gif`），为每张生成 `60_assets/asset-<name>.md`，含 `![[图片文件]]` 嵌入、图片内容描述（取自同名说明或标注「待人工补充」）与「对应文章」链接；同时在对应 Wiki 页追加「图片资料」区块。无图片时跳过并记录 `images: 0`
+   - **INDEX.md**：创建或更新，列出所有 Wiki 页与概念页的**标题、摘要、链接**、层级与来源等级，按目录分组
+   - **00_MOC.md / 01_导航_按场景.md**：仅在内容实际变化时重写
+   - **输出变更清单**：`compile_changelog.md` 记录本次 `新增 / 更新 / 跳过 / 孤儿` 的文件路径与触发原因；仅当内容哈希变化时才写盘，保证增量可验证
+
+## 3. 定期维护与更新流程（Linting，建议每周一次）
+
+> 输入内容会随时间积累矛盾与缺口，因此把「更新」固化为标准运维动作，而非一次性编译。
+
+**触发条件（任一即执行）**：
+- 每周定时检查（推荐）；`raw_docs/` 有新增或修改；`90_gap_log/` 有专家审核通过的缺口补丁；L1 官方规则生效/失效日期变更；下游 Agent 评测出现「引用过期/口径冲突」失败样本。
+
+**执行入口**：`python scripts/compile_wiki.py --lint`（等价于「知识库维护专家」Prompt 的确定性落地）
+
+**5 步健康检查**：
+
+| 步骤 | 检查项 | 输出位置与处理 |
+|---|---|---|
+| 1 | **找出可能重复或矛盾的概念**：标题/别名高相似、同概念多页定义、同指标在不同文档取值不同（如近 15 天 vs 近 30 天最低价、1%/5%/12% vs 1%/5%/15%） | 写入 `lint_report.md`「重复/矛盾候选」，按 `L1 > L2 > L3` 与时效给裁决建议；**不自动删改**，需人工确认后更新 `conflicts.md` |
+| 2 | **发现应该互相链接但还没连的概念**：概念共现频次高但概念页之间缺 `[[双向链接]]` | 给出「建议补链」清单，自动补链仅在 `--lint --apply-links` 时执行 |
+| 3 | **建议新增或需要补充的概念页面**：正文高频出现但词典未收录的术语、缺定义/缺口径的薄页 | 输出「建议新增概念页」清单（含建议文件名 `concept-xxx.md` 与应引用的 `doc_id`） |
+| 4 | **检查并更新 INDEX.md**：比对索引与实际文件，补漏摘要与链接、剔除孤儿项 | 自动增量更新 `INDEX.md` 与 `00_MOC.md` |
+| 5 | **raw/ 有新内容则增量编译**：执行第 2 节增量流程，只处理新增/变更文件 | 更新 `compile_changelog.md` 与 `.compile_state.json` |
+
+**输出契约**：`lint_report.md` 必须给出「需要创建 / 修改的文件路径 + 完整 Markdown 内容建议」，同时在终端打印变更清单；人工审核通过后才写入母 Wiki（与 `90_gap_log` 的专家审核闸口一致）。
+
+**知识缺口回流闭环**：下游商家营销 Agent 的 Hook 识别到「Wiki 无对应知识」→ 脱敏写入 `90_gap_log/` → 淘天策略专家审核 → 补充 `raw_docs/SIM-*.md` → 运行 `--lint` 增量编译 → 同 query 复测通过。禁止自动写入母库，禁止上报 `seller_id` / 订单 / 价格等经营数据。
+
+## 4. Frontmatter Schema（强制）
 
 ```yaml
 doc_id: "RAW-L1-001"          # 全局唯一
 title: "天猫优惠券叠加规则"
+summary: "店铺级券不可与其他店铺级券叠加，可与跨店满减、品类券、单品宝叠加；每件商品至多核销1张券。"  # 编译生成
+core_concepts: ["平行优惠", "店铺券", "跨店满减", "核销"]  # 编译生成
 layer: "platform_rules"        # platform_rules / expert_strategy / general_knowledge / structured
 source_level: "L1"             # L1 官方 / L2 公开策略 / L3 自编模拟
 source_url: "https://..."      # 或「自编模拟（基于公开信息整理）」
@@ -42,20 +101,23 @@ authority: 95                  # L1=80~95, L2=65~75, L3=40
 version: "v1.0"
 aliases: ["RAW-L1-001"]
 tags: ["L1", "platform_rules", "优惠券"]
-status: "active"               # active / expired / needs_review
+status: "active"               # active / expired / needs_review / orphaned
 ```
 
-## 4. LLM Wiki 检索约定（供下游 Skill 消费）
+概念页 `50_concepts/concept-*.md` 使用轻量 Schema：`title / type: concept / aliases / category / related_concepts / source_doc_ids / updated_at`。
+
+## 5. LLM Wiki 检索约定（供下游 Skill 消费）
 
 - 检索按「关键词 + 向量」混合召回，过滤条件：`status == active`、当前日期在 `[effective_date, expire_date]`、`applicable_scene` 匹配。
-- 排序权重：`authority` × 时效因子 × 场景匹配度；结构化 YAML/CSV 优先于文本页。
-- 每条结论必须挂 `[[doc_id]]` 或 `40_structured/*.yaml` 作为溯源，无依据则走拒答/追问。
+- 排序权重：`authority` × 时效因子 × 场景匹配度；结构化 YAML/CSV 优先于文本页；概念页用于术语消歧与概念解释，不单独作为平台规则依据。
+- 每条结论必须挂 `[WIKI:doc_id]` 或 `40_structured/*.yaml` 作为溯源，无依据则走拒答/追问。
 - 自编阈值页一律标注「L3 模拟专家经验，非平台官方规定」，不得被当成平台条款引用。
 
-## 5. 质量红线与失败兜底
+## 6. 质量红线与失败兜底
 
 - 不使用 LLM 自由心算或改写规则条文；数值一律以结构化文件为准。
-- 不自动覆盖 `conflicts.md` 中已人工确认的裁决；重编译时保留裁决备注。
-- 不删除过期文档，只降权并标 `expired`（可能用于评测「问过期规则」样本）。
-- 页面中出现「港澳台」等非规范地域表述时，编译时统一规范为「中国香港 / 中国澳门 / 中国台湾」。
-- 编译完成后必须校验：0 断链、frontmatter 完整率 100%、`doc_id` 唯一、结构化文件可被 YAML/CSV 解析。
+- 增量编译不得覆写未变化的 Wiki 页；`conflicts.md` 中已人工确认的裁决备注必须保留。
+- 不删除过期文档与孤儿页，只标 `expired` / `orphaned` 并降权（过期页可用于「问过期规则」评测样本）。
+- 所有文件保持干净 Markdown：单一一级标题、规范 frontmatter、无断链、无裸 HTML、无「港澳台」等非规范地域表述。
+- 编译完成后必须校验：0 断链、frontmatter 完整率 100%、`doc_id` 唯一、结构化文件可被 YAML/CSV 解析、INDEX.md 文件数与实际一致。
+- Obsidian 验证：打开 `vault/`，从 `INDEX.md` / `00_MOC.md` 进入，用「关系图谱（Graph）」与「反向链接（Backlinks）」确认概念网络连通。

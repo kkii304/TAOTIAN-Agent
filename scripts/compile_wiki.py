@@ -1,19 +1,34 @@
-"""阶段 2：把 raw_docs/*.md 编译为 Obsidian 可打开的 LLM Wiki vault。
+"""阶段 2：把 raw_docs/*.md 增量编译为 Obsidian 可打开的 LLM Wiki vault。
 
-执行：python scripts/compile_wiki.py
-产出：vault/（分层 Wiki 页 + 双链 + MOC + 结构化 YAML/CSV + 冲突检测报告）
+执行：
+  python scripts/compile_wiki.py                 # 默认增量：只处理新增/变化文件
+  python scripts/compile_wiki.py --full          # 全量重建
+  python scripts/compile_wiki.py --lint          # 每周健康检查(Linting)+增量编译
+  python scripts/compile_wiki.py --check-only    # 试运行，仅输出变更清单
+  python scripts/compile_wiki.py --scope 毛利率   # 定向编译某主题
+
+产出：vault/（分层 Wiki 页 + 摘要/核心概念 + concept 概念页 + 双向链接/backlinks
+      + INDEX.md/MOC + 图片描述页 + 结构化 YAML/CSV + 冲突检测 + Lint 报告 + 变更清单）
 """
+import argparse
 import csv
+import difflib
+import hashlib
 import json
 import re
-from collections import defaultdict
-from datetime import date
+from collections import Counter, defaultdict
+from datetime import date, datetime
 from pathlib import Path
+
+from wiki_concepts import CONCEPTS, concept_filename
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw_docs"
 VAULT = ROOT / "vault"
 TODAY = date(2026, 12, 25)
+STATE_PATH = VAULT / ".compile_state.json"
+COMPILER_VERSION = "v2.0"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 LAYER_DIR = {
     "platform_rules": "10_platform_rules",
@@ -27,14 +42,31 @@ LAYER_CN = {
     "general_knowledge": "通用知识与操作层",
     "structured": "结构化规则层",
 }
+STATIC_STEMS = {"00_MOC", "01_导航_按场景", "02_来源分级与冲突裁决", "conflicts",
+                "compile_changelog", "lint_report", "INDEX", "90_gap_log/README"}
 
 SCENE_ROUTES = {
     "Q1 参与入口与操作": ["报名", "入口", "操作", "流程", "千牛", "批量导入", "撤销", "退出", "设置", "配置"],
-    "Q2 规则与优惠叠加": ["叠加", "优惠券", "满减", "官方立减", "超级立减", "最低价", "价保", "双报", "互斥", "核销", "核销", "锁价"],
+    "Q2 规则与优惠叠加": ["叠加", "优惠券", "满减", "官方立减", "超级立减", "最低价", "价保", "双报", "互斥", "核销", "锁价"],
     "Q3 定价与利润": ["毛利", "定价", "保本", "ROI", "价格防线", "资损", "投放费率", "让利", "现金流", "价格力"],
     "Q4 备货与补货": ["备货", "库存", "补货", "售罄", "周转", "安全库存", "限购", "发货"],
     "Q5 投放与复盘": ["投放", "加购", "复盘", "退款", "退货", "素材", "人群", "CTR", "CVR", "盯盘", "赛马", "蓄水", "万相台", "直通车"],
 }
+
+# 概念匹配：中文词直接包含，英文/缩写加词边界避免误伤
+CONCEPT_INDEX = []
+for _c in CONCEPTS:
+    kws = sorted(set([_c["name"]] + list(_c.get("aliases", [])) + list(_c.get("keywords", []))),
+                 key=len, reverse=True)
+    CONCEPT_INDEX.append((_c, kws))
+
+# 未在概念词典中、但建议监测的候选术语（供 Linting 第 3 步）
+CANDIDATE_TERMS = ["建议价", "让利档位", "价保期", "退差", "满减档位", "凑单", "活动价", "活动库存",
+                   "报名门槛", "招商规则", "考核指标", "流量池", "冷启动", "人群包", "会员券", "货盘"]
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def parse_fm(text: str) -> dict:
@@ -76,10 +108,68 @@ def normalize_region(text: str) -> str:
                 .replace("不含中国香港、中国澳门、中国台湾及新疆西藏", "不含中国香港、中国澳门、中国台湾及新疆、西藏"))
 
 
-def build_structured_files():
+def extract_summary(body: str, max_len: int = 160) -> str:
+    """从正文抽取 1–3 条要点作为摘要，清理列表符号，不引入原文外结论。"""
+    lines = []
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or line.startswith("---"):
+            continue
+        line = re.sub(r"^[-*+]\s+", "", line)
+        line = re.sub(r"^\d+[.、)]\s*", "", line)
+        line = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", line)
+        line = re.sub(r"\[\[([^\]]+)\]\]", r"\1", line)
+        line = re.sub(r"!\[.*?\]\(.*?\)", "", line)
+        line = re.sub(r"[`*_>]", "", line).strip()
+        if len(line) >= 6:
+            lines.append(line.rstrip("。；;"))
+        if sum(len(x) for x in lines) >= max_len:
+            break
+    summary = "；".join(lines[:3]).strip()
+    summary = re.sub(r"\s+", " ", summary).strip()
+    if len(summary) > max_len:
+        summary = summary[:max_len].rstrip("，。、；：,.;: ") + "。"
+    elif summary:
+        summary += "。"
+    return summary or "（摘要待补充）"
+
+
+def extract_concepts(text: str, limit: int = 8) -> list:
+    """按关键词匹配概念词典，返回概念名列表（长词优先，避免子串误匹配）。"""
+    hits = []
+    lower = text.lower()
+    for concept, kws in CONCEPT_INDEX:
+        found = False
+        for kw in kws:
+            if re.fullmatch(r"[A-Za-z0-9/+.\-]+", kw):
+                if re.search(r"(?<![A-Za-z0-9])" + re.escape(kw) + r"(?![A-Za-z0-9])", lower):
+                    found = True
+                    break
+            elif kw.lower() in lower:
+                found = True
+                break
+        if found:
+            hits.append(concept["name"])
+    return hits[:limit]
+
+
+def write_if_changed(path: Path, content: str, changelog: list, action_label: str, reason: str,
+                     check_only: bool = False) -> bool:
+    """仅当内容实际变化才写盘；记录新增/更新/跳过。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and sha256_text(path.read_bytes().decode("utf-8")) == sha256_text(content):
+        return False
+    if not check_only:
+        path.write_bytes(content.encode("utf-8"))
+    action = "新增" if not path.exists() else "更新"
+    changelog.append({"path": str(path.relative_to(VAULT)).replace("\\", "/"),
+                      "action": action, "type": action_label, "reason": reason})
+    return True
+
+
+def build_structured_files(changelog: list, check_only: bool = False) -> dict:
     """生成结构化规则表（YAML/CSV），带 source_doc_id，避免纯文本切片切断规则。"""
     out = VAULT / "40_structured"
-    out.mkdir(parents=True, exist_ok=True)
     files = {}
 
     def yml(name, doc_id, title, data):
@@ -88,15 +178,17 @@ def build_structured_files():
                  "note: \"L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准\"", "rules:"]
         for item in data:
             lines.append(f"  - {item}")
-        (out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write_if_changed(out / name, "\n".join(lines) + "\n", changelog, "结构化表", doc_id, check_only)
         files[doc_id] = name
 
     def tbl(name, doc_id, title, header, rows):
-        with (out / name).open("w", newline="", encoding="utf-8-sig") as f:
-            w = csv.writer(f)
-            w.writerow(["# source_doc_id:" + doc_id, "# source_level:L3", "# note:DEMO/模拟专家经验，非平台官方规定"])
-            w.writerow(header)
-            w.writerows(rows)
+        import io
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["# source_doc_id:" + doc_id, "# source_level:L3", "# note:DEMO/模拟专家经验，非平台官方规定"])
+        w.writerow(header)
+        w.writerows(rows)
+        write_if_changed(out / name, buf.getvalue().replace("\r\n", "\n"), changelog, "结构化表", doc_id, check_only)
         files[doc_id] = name
 
     yml("coupon_stack_matrix.yaml", "SIM-STRUCT-001", "优惠券叠加矩阵", [
@@ -173,14 +265,8 @@ def build_structured_files():
     return files
 
 
-def main():
-    for d in LAYER_DIR.values():
-        (VAULT / d).mkdir(parents=True, exist_ok=True)
-    (VAULT / "90_gap_log").mkdir(parents=True, exist_ok=True)
-    (VAULT / ".obsidian").mkdir(parents=True, exist_ok=True)
-
-    docs = []
-    ids = set()
+def load_docs() -> list:
+    docs, ids = [], set()
     for p in sorted(RAW.glob("*.md")):
         text = p.read_text(encoding="utf-8")
         fm = parse_fm(text)
@@ -195,33 +281,37 @@ def main():
         if missing:
             raise ValueError(f"frontmatter 缺字段 {missing}: {p.name}")
         stem = clean_filename(doc_id, fm["title"])
-        fm["filename"] = stem
         fm_end = text.find("\n---", 3)
         raw_body = text[fm_end + 4:] if fm_end != -1 else text
         raw_body = re.sub(r"^\s*#\s+[^\n]*\n", "", raw_body)
-        fm["body"] = normalize_region(strip_tail(raw_body)).strip()
-        docs.append(fm)
-
-    structured_files = build_structured_files()
-
-    # 时效状态
-    for d in docs:
+        body = normalize_region(strip_tail(raw_body)).strip()
+        fm["filename"] = stem
+        fm["body"] = body
+        fm["summary"] = extract_summary(body)
+        fm["core_concepts"] = extract_concepts(body + " " + fm["title"])
+        fm["sha256"] = sha256_text(text)
+        fm["raw_name"] = p.name
         try:
-            exp = date.fromisoformat(str(d["expire_date"]))
-            d["status"] = "expired" if exp < TODAY else "active"
+            exp = date.fromisoformat(str(fm["expire_date"]))
+            fm["status"] = "expired" if exp < TODAY else "active"
         except Exception:
-            d["status"] = "needs_review"
+            fm["status"] = "needs_review"
+        docs.append(fm)
+    return docs
 
-    # 双链关联度
+
+def compute_links(docs: list) -> None:
+    """按场景重合度、来源等级与概念共现计算每篇的关联页（4–6 条）。"""
     for d in docs:
         scored = []
         for o in docs:
             if o is d:
                 continue
             shared = len(set(d["applicable_scene"]) & set(o["applicable_scene"]))
-            if shared == 0 and o["layer"] != d["layer"]:
+            shared_c = len(set(d["core_concepts"]) & set(o["core_concepts"]))
+            if shared == 0 and o["layer"] != d["layer"] and shared_c == 0:
                 continue
-            score = shared * 3 + (2 if o["layer"] == d["layer"] else 0) + o["authority"] / 100
+            score = shared * 3 + shared_c * 1.5 + (2 if o["layer"] == d["layer"] else 0) + o["authority"] / 100
             if o["source_level"] in ("L1", "L2"):
                 score += 2
             if o["status"] == "expired":
@@ -230,48 +320,156 @@ def main():
         scored.sort(key=lambda x: -x[0])
         d["links"] = [o for _, o in scored[:5]]
 
-    # 写入分层 Wiki 页
-    for d in docs:
-        out_fm = {
-            "doc_id": d["doc_id"],
-            "title": d["title"],
-            "layer": d["layer"],
-            "source_level": d["source_level"],
-            "source_url": d.get("source_url", ""),
-            "effective_date": d["effective_date"],
-            "expire_date": d["expire_date"],
-            "crawl_date": d.get("crawl_date", ""),
-            "applicable_scene": d["applicable_scene"],
-            "authority": d["authority"],
-            "version": "v1.0",
-            "aliases": [d["doc_id"]],
-            "tags": [d["source_level"], d["layer"]] + list(d["applicable_scene"])[:6],
-            "status": d["status"],
-        }
-        parts = [dump_fm(out_fm), "", f"# {d['title']}", "", d["body"], "",
-                 "## 来源与时效", "",
-                 f"- 来源等级：{d['source_level']}（权威度 {d['authority']}）｜ 生效：{d['effective_date']} ～ 失效：{d['expire_date']}｜ 状态：`{d['status']}`",
-                 f"- 来源：{d.get('source_url', '')}"]
-        if d["doc_id"] in structured_files:
-            parts += ["", "## 结构化规则文件", "",
-                      f"- 检索与计算请优先读取 `40_structured/{structured_files[d['doc_id']]}`，避免纯文本切片切断规则表。"]
-        if d["links"]:
-            parts += ["", "## 关联知识", ""]
-            for o in d["links"]:
-                parts.append(f"- [[{o['filename']}]]")
-        parts.append("")
-        (VAULT / LAYER_DIR[d["layer"]] / f"{d['filename']}.md").write_text("\n".join(parts), encoding="utf-8")
 
-    # 00_MOC.md 总索引
+def build_concept_pages(docs: list, changelog: list, check_only: bool,
+                        applied_links: dict = None, apply_links: bool = False) -> dict:
+    """生成百科式 concept-*.md：定义、口径/误区、双向链接、backlinks。"""
+    applied_links = applied_links or {}
+    name_to_doc = {c["name"]: c for c in CONCEPTS}
+    concept_to_docs = defaultdict(list)
+    for d in docs:
+        for cname in d["core_concepts"]:
+            concept_to_docs[cname].append(d)
+
+    # 概念共现图
+    cooccur = defaultdict(Counter)
+    for d in docs:
+        cs = d["core_concepts"]
+        for i, a in enumerate(cs):
+            for b in cs[i + 1:]:
+                cooccur[a][b] += 1
+                cooccur[b][a] += 1
+
+    # 已有关联（用于 Linting 第 2 步）
+    existing_links = defaultdict(set)
+    for c in CONCEPTS:
+        p = VAULT / "50_concepts" / f"{concept_filename(c['name'])}.md"
+        if p.exists():
+            for m in re.findall(r"\[\[(concept-[^\]|]+)", p.read_text(encoding="utf-8")):
+                existing_links[c["name"]].add(m)
+
+    # --apply-links：把高频共现但缺失的互链记入持久化集合，后续运行保持不回退
+    if apply_links:
+        for name, info in cooccur.items():
+            for other, cnt in info.most_common(20):
+                if cnt >= 3 and concept_filename(other) not in existing_links.get(name, set()):
+                    applied_links.setdefault(name, set()).add(other)
+                    applied_links.setdefault(other, set()).add(name)
+        existing_links = defaultdict(set)
+        for c in CONCEPTS:
+            existing_links[c["name"]].update(concept_filename(x) for x in applied_links.get(c["name"], set()))
+
+    generated = {}
+    for c in CONCEPTS:
+        name = c["name"]
+        fname = concept_filename(name)
+        refs = concept_to_docs.get(name, [])
+        base = [(cnt, other) for other, cnt in cooccur[name].most_common(5)]
+        extra = [(cooccur[name].get(o, 0), o) for o in applied_links.get(name, set()) if o != name]
+        merged = {}
+        for cnt, other in base + extra:
+            merged[other] = max(merged.get(other, 0), cnt)
+        related = sorted(((cnt, o) for o, cnt in merged.items()), key=lambda x: (-x[0], x[1]))[:20]
+        related_lines = [f"- [[{concept_filename(other)}|{other}]]（共现 {cnt} 篇）" for cnt, other in related]
+        backlinks = [f"- [[{d['filename']}]] · `{d['source_level']}` — {d['title']}"
+                     for d in sorted(refs, key=lambda x: (0 if x["source_level"] == "L1" else 1, x["doc_id"]))[:20]]
+        fm = {
+            "title": name, "type": "concept", "category": c["category"],
+            "aliases": [name] + list(c.get("aliases", [])),
+            "related_concepts": [o for _, o in related],
+            "source_doc_ids": [d["doc_id"] for d in refs[:12]],
+            "updated_at": TODAY.isoformat(),
+        }
+        parts = [dump_fm(fm), "", f"# {name}", "",
+                 "> 百科式概念页：口径解释与常见误区；平台规则以 L1 官方文档为准，L3 量化经验须显式标注。", "",
+                 "## 定义", "", c["definition"], "",
+                 "## 口径与常见误区", "", c["pitfall"], "",
+                 "## 相关概念（双向链接）", ""]
+        parts += related_lines or ["- （暂无共现概念）"]
+        parts += ["", "## 反向链接（Backlinks）", ""]
+        parts += backlinks or ["- （暂无引用该概念的 Wiki 页）"]
+        parts += ["", "## 引用来源", "",
+                  f"共 **{len(refs)}** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。", ""]
+        content = "\n".join(parts)
+        path = VAULT / "50_concepts" / f"{fname}.md"
+        changed = write_if_changed(path, content, changelog, "概念页", f"共现{len(refs)}篇", check_only)
+        generated[name] = {"path": f"50_concepts/{fname}.md", "changed": changed,
+                           "related": {o for _, o in related}, "existing": existing_links.get(name, set()),
+                           "cooccur": cooccur[name]}
+    return {"by_name": generated, "name_to_doc": name_to_doc, "cooccur": cooccur,
+            "applied_links": applied_links}
+
+
+def build_asset_pages(changelog: list, check_only: bool, doc_assets: dict) -> int:
+    """扫描 raw_docs 中的图片，生成图片描述页并链接到对应文章。"""
+    images = sorted(p for p in RAW.rglob("*") if p.suffix.lower() in IMAGE_EXTS)
+    for img in images:
+        stem = img.stem
+        asset_name = f"asset-{re.sub(r'[\\/:*?\"<>|\\s]+', '', stem)}"
+        desc = ""
+        for candidate in [img.with_suffix(".md"), img.parent / f"{stem}.md", img.parent / "README.md"]:
+            if candidate.exists():
+                for line in candidate.read_text(encoding="utf-8").splitlines():
+                    if line.strip().startswith(("图：", "图片说明：", "描述：")):
+                        desc = line.split("：", 1)[1].strip()
+                        break
+        if not desc:
+            desc = "（图片内容描述待人工补充；请核对原图与对应规则条文）"
+        related = doc_assets.get(stem, [])
+        parts = ["---", f'title: "{stem}"', 'type: "asset"', f"source_file: \"{img.relative_to(ROOT).as_posix()}\"", "---", "",
+                 f"# 图片资料：{stem}", "", "## 图片内容描述", "", desc, "",
+                 "## 原图", "", f"![[{img.name}]]", "", "## 对应文章", ""]
+        parts += [f"- [[{r}]]" for r in related] or ["- （待关联到对应规则/策略文章）"]
+        parts.append("")
+        write_if_changed(VAULT / "60_assets" / f"{asset_name}.md", "\n".join(parts),
+                         changelog, "图片页", img.name, check_only)
+    return len(images)
+
+
+def build_index_md(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool) -> None:
+    """INDEX.md：列出所有文档与概念页的标题、摘要和链接。"""
+    lines = ["---", 'title: "LLM Wiki 全量索引"', 'type: "INDEX"', f"version: \"{COMPILER_VERSION}\"",
+             f"updated_at: \"{TODAY.isoformat()}\"", "---", "",
+             "# INDEX · 商家营销知识库全量索引", "",
+             f"共 **{len(docs)}** 篇 Wiki 页、**{len(concept_info['by_name'])}** 篇概念页、"
+             f"**{len(structured_files)}** 份结构化规则表。",
+             "入口：[[00_MOC|分层导航]] · [[01_导航_按场景|按场景导航]] · [[50_concepts/concept-平行优惠|概念示例]] · "
+             "[[conflicts|冲突裁决]] · [[lint_report|健康检查]]", ""]
+    for layer in ["platform_rules", "expert_strategy", "general_knowledge", "structured"]:
+        group = sorted([d for d in docs if d["layer"] == layer], key=lambda x: (x["source_level"], x["doc_id"]))
+        lines += [f"## {LAYER_CN[layer]}（{len(group)} 篇）", ""]
+        for d in group:
+            flag = " ⚠️已过期" if d["status"] == "expired" else ""
+            lines.append(f"- [[{d['filename']}]] · `{d['source_level']}`{flag} — **{d['title']}**")
+            lines.append(f"  - 摘要：{d['summary']}")
+            lines.append(f"  - 核心概念：{'、'.join(f'[[{concept_filename(c)}|{c}]]' for c in d['core_concepts'][:6]) or '—'}")
+        lines.append("")
+    lines += [f"## 概念百科页（{len(concept_info['by_name'])} 篇）", ""]
+    by_cat = defaultdict(list)
+    for c in CONCEPTS:
+        by_cat[c["category"]].append(c)
+    for cat, cs in by_cat.items():
+        lines.append(f"### {cat}（{len(cs)}）")
+        for c in cs:
+            lines.append(f"- [[{concept_filename(c['name'])}]] — {c['name']}：{c['definition'][:70]}")
+        lines.append("")
+    lines += ["## 结构化规则表（优先于文本切片）", ""]
+    for doc_id, name in sorted(structured_files.items()):
+        lines.append(f"- `40_structured/{name}` ← `{doc_id}`")
+    lines.append("")
+    write_if_changed(VAULT / "INDEX.md", "\n".join(lines), changelog, "总索引", "INDEX.md 全量摘要", check_only)
+
+
+def build_moc(docs: list, concept_count: int, changelog: list, check_only: bool) -> None:
     by_layer = defaultdict(list)
     for d in docs:
         by_layer[d["layer"]].append(d)
-    moc = ["---", 'title: "营销知识库总索引"', 'type: "MOC"', 'version: "v1.0"', "---", "",
+    moc = ["---", 'title: "营销知识库总索引"', 'type: "MOC"', f"version: \"{COMPILER_VERSION}\"", "---", "",
            "# 商家营销专家 LLM Wiki", "",
            f"共 **{len(docs)}** 篇 Wiki 页（L1 {sum(1 for d in docs if d['source_level']=='L1')} / "
            f"L2 {sum(1 for d in docs if d['source_level']=='L2')} / "
            f"L3 {sum(1 for d in docs if d['source_level']=='L3')}），"
-           f"结构化规则表 **{len(structured_files)}** 份。", "",
+           f"**{concept_count}** 篇概念百科页，结构化规则表 **10** 份。", "",
            "## 分层导航", ""]
     for layer in ["platform_rules", "expert_strategy", "general_knowledge", "structured"]:
         moc.append(f"### {LAYER_CN[layer]}（{len(by_layer[layer])} 篇）")
@@ -280,12 +478,14 @@ def main():
             flag = " ⚠️已过期" if d["status"] == "expired" else ""
             moc.append(f"- [[{d['filename']}]] · `{d['source_level']}`{flag} — {d['title']}")
         moc.append("")
-    moc += ["## 按场景导航", "", "- [[01_导航_按场景]]",
-            "- [[02_来源分级与冲突裁决]]", "- [[conflicts|冲突与时效检测报告]]",
-            "- [[90_gap_log/README|知识缺口待补队列]]", ""]
-    (VAULT / "00_MOC.md").write_text("\n".join(moc), encoding="utf-8")
+    moc += ["## 快捷入口", "", "- [[INDEX|全量索引（含摘要与核心概念）]]",
+            "- [[01_导航_按场景]]", "- [[02_来源分级与冲突裁决]]",
+            "- [[conflicts|冲突与时效检测报告]]", "- [[lint_report|每周健康检查报告]]",
+            "- [[compile_changelog|编译变更清单]]", "- [[90_gap_log/README|知识缺口待补队列]]", ""]
+    write_if_changed(VAULT / "00_MOC.md", "\n".join(moc), changelog, "导航页", "00_MOC.md", check_only)
 
-    # 01_导航_按场景.md
+
+def build_scene_nav(docs: list, changelog: list, check_only: bool) -> None:
     nav = ["---", 'title: "按商家Query场景导航"', 'type: "MOC"', "---", "",
            "# 按商家 Query 场景导航", "",
            "下游 Skill 意图路由后，按对应场景优先检索本表列出的高权威文档。", ""]
@@ -297,10 +497,11 @@ def main():
         for d in matched[:15]:
             nav.append(f"- [[{d['filename']}]] · `{d['source_level']}` — {d['title']}")
         nav.append("")
-    (VAULT / "01_导航_按场景.md").write_text("\n".join(nav), encoding="utf-8")
+    write_if_changed(VAULT / "01_导航_按场景.md", "\n".join(nav), changelog, "导航页", "场景路由", check_only)
 
-    # 02_来源分级与冲突裁决.md
-    (VAULT / "02_来源分级与冲突裁决.md").write_text("""---
+
+def build_policy_and_gap(changelog: list, check_only: bool) -> None:
+    write_if_changed(VAULT / "02_来源分级与冲突裁决.md", """---
 title: "来源分级与冲突裁决规则"
 type: "policy"
 ---
@@ -322,31 +523,9 @@ type: "policy"
 ## 引用契约
 
 每条结论必须挂 `[[doc_id]]` 或 `40_structured/*.yaml`；无依据则走拒答或追问，不编造平台条款。
-""", encoding="utf-8")
+""", changelog, "治理页", "来源分级", check_only)
 
-    # conflicts.md 冲突与时效检测报告
-    conflicts = ["---", 'title: "冲突与时效检测报告"', 'type: "audit"', "---", "",
-                 "# 冲突与时效检测报告", "",
-                 "## 一、时效过期（自动检出）", ""]
-    expired = [d for d in docs if d["status"] == "expired"]
-    for d in expired:
-        conflicts.append(f"- [[{d['filename']}]]：失效日期 {d['expire_date']}，已标 `status: expired` 并降权；"
-                         "仅可用于「问过期规则」评测样本，回答现网问题须提示核对当期规则。")
-    conflicts += ["", "## 二、口径差异与人工裁决建议", "",
-                  "| # | 冲突/差异主题 | 涉及文档 | 裁决 |",
-                  "|---|---|---|---|",
-                  "| 1 | 最低价校验周期：近 15 天 vs 近 30 天 | [[RAW-L1-007 超级立减报名白皮书（2026-11-13 更新）]] vs [[SIM-RULE-003 报名锁价与近 30 天最低价双线校验]] | **非冲突，属活动专属周期差异**：超级立减按近 15 天最低标价，双 12 等大促按近 30 天双线校验；回答须按活动名分别适用，L1 优先 |",
-                  "| 2 | 活动类型计入最低价矩阵 | [[RAW-L1-002 最低价规则解读]]（L1）vs [[SIM-STRUCT-005 活动类型计入最低价矩阵]]（L3） | **以 L1 为准**，L3 仅作演示，禁止作为计算依据 |",
-                  "| 3 | 优惠券叠加关系 | [[RAW-L1-001 天猫优惠券叠加规则]]（L1）vs [[SIM-RULE-006 店铺券与商品券冲突与核销规则]] / [[SIM-STRUCT-001 优惠券叠加矩阵]] | **互证一致**，均为店铺级互斥、圈品重叠只生效最优一张、一件 SKU 至多 1 张券 |",
-                  "| 4 | 双 12 让利档位 1%/5%/12% | [[RAW-L2-004 2026 天猫双 12 官方立减与连档规则解读]] vs [[SIM-STRUCT-002 2026 双 12 类目让利档位表]] | 数值一致，但 SIM-STRUCT-002 为 DEMO 参数；报名前须以当期招商手册为准 |",
-                  "| 5 | 定量决策阈值（毛利率分档、投放费率、备货系数） | [[SIM-THR-001 毛利率分档决策表（叠加优惠后真实毛利率）]]、[[SIM-THR-002 广告投放费用率建议区间]] 等 12 篇 | 均为 L3 模拟专家经验，与 L1 平台规则无冲突，但回答中必须显式标注「模拟经验，非平台官方规定」 |",
-                  "| 6 | 超级立减双 11 期间暂停生效 | [[RAW-L1-007 超级立减报名白皮书（2026-11-13 更新）]] | 2026-10-17 至 11-13 显示「暂停」，回答历史日期或跨期问题须注意生效窗口 |",
-                  "", "## 三、重编译保留规则", "",
-                  "人工确认裁决后，请在本文件对应行追加 `确认人 / 确认日期`；重编译时 `conflicts.md` 不自动覆盖已有裁决备注。", ""]
-    (VAULT / "conflicts.md").write_text("\n".join(conflicts), encoding="utf-8")
-
-    # 90_gap_log/README.md
-    (VAULT / "90_gap_log/README.md").write_text("""---
+    write_if_changed(VAULT / "90_gap_log/README.md", """---
 title: "知识缺口待补队列"
 type: "gap_log"
 ---
@@ -371,34 +550,290 @@ new_doc_id: ""
 ## 治理规则
 
 - 只上报「脱敏 query 抽象 + 缺口标签 + 命中失败 doc_id」，不回传商家经营数据。
-- 经淘天策略专家审核确认后才入库母 Wiki，不自动写入。
+- 经淘天策略专家审核确认后才入库母 Wiki；补充 raw 后运行 `python scripts/compile_wiki.py --lint` 增量编译。
 - 跟踪指标：缺口去重率、采纳率、首次答复解决率提升。
-""", encoding="utf-8")
+""", changelog, "治理页", "缺口队列", check_only)
 
-    # Obsidian 最小配置
-    (VAULT / ".obsidian/app.json").write_text(json.dumps({
-        "attachmentFolderPath": "40_structured", "useMarkdownLinks": False,
-        "newLinkFormat": "shortest", "alwaysUpdateLinks": True, "showLineNumber": False
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
-    (VAULT / ".obsidian/core-plugins.json").write_text(json.dumps([
-        "file-explorer", "global-search", "switcher", "graph", "backlink", "outgoing-link", "tag-pane", "page-preview"
-    ], ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 校验：0 断链
-    stems = {d["filename"] for d in docs} | {"00_MOC", "01_导航_按场景", "02_来源分级与冲突裁决", "conflicts", "90_gap_log/README"}
-    broken = []
+def build_conflicts(docs: list, changelog: list, check_only: bool) -> None:
+    conflicts = ["---", 'title: "冲突与时效检测报告"', 'type: "audit"', "---", "",
+                 "# 冲突与时效检测报告", "", "## 一、时效过期（自动检出）", ""]
+    expired = [d for d in docs if d["status"] == "expired"]
+    for d in expired:
+        conflicts.append(f"- [[{d['filename']}]]：失效日期 {d['expire_date']}，已标 `status: expired` 并降权；"
+                         "仅可用于「问过期规则」评测样本，回答现网问题须提示核对当期规则。")
+    conflicts += ["", "## 二、口径差异与人工裁决建议", "",
+                  "| # | 冲突/差异主题 | 涉及文档 | 裁决 |",
+                  "|---|---|---|---|",
+                  "| 1 | 最低价校验周期：近 15 天 vs 近 30 天 | [[RAW-L1-007 超级立减报名白皮书（2026-11-13 更新）]] vs [[SIM-RULE-003 报名锁价与近 30 天最低价双线校验]] | **非冲突，属活动专属周期差异**：超级立减按近 15 天最低标价，双 12 等大促按近 30 天双线校验；回答须按活动名分别适用，L1 优先 |",
+                  "| 2 | 活动类型计入最低价矩阵 | [[RAW-L1-002 最低价规则解读]]（L1）vs [[SIM-STRUCT-005 活动类型计入最低价矩阵]]（L3） | **以 L1 为准**，L3 仅作演示，禁止作为计算依据 |",
+                  "| 3 | 优惠券叠加关系 | [[RAW-L1-001 天猫优惠券叠加规则]]（L1）vs [[SIM-RULE-006 店铺券与商品券冲突与核销规则]] / [[SIM-STRUCT-001 优惠券叠加矩阵]] | **互证一致**，均为店铺级互斥、圈品重叠只生效最优一张、一件 SKU 至多 1 张券 |",
+                  "| 4 | 双 12 让利档位 1%/5%/12% | [[RAW-L2-004 2026 天猫双 12 官方立减与连档规则解读]] vs [[SIM-STRUCT-002 2026 双 12 类目让利档位表]] | 数值一致，但 SIM-STRUCT-002 为 DEMO 参数；报名前须以当期招商手册为准 |",
+                  "| 5 | 定量决策阈值（毛利率分档、投放费率、备货系数） | [[SIM-THR-001 毛利率分档决策表（叠加优惠后真实毛利率）]]、[[SIM-THR-002 广告投放费用率建议区间]] 等 12 篇 | 均为 L3 模拟专家经验，与 L1 平台规则无冲突，但回答中必须显式标注「模拟经验，非平台官方规定」 |",
+                  "| 6 | 超级立减双 11 期间暂停生效 | [[RAW-L1-007 超级立减报名白皮书（2026-11-13 更新）]] | 2026-10-17 至 11-13 显示「暂停」，回答历史日期或跨期问题须注意生效窗口 |",
+                  "", "## 三、重编译保留规则", "",
+                  "人工确认裁决后，请在本文件对应行追加 `确认人 / 确认日期`；重编译时 `conflicts.md` 不自动覆盖已有裁决备注。", ""]
+    old = VAULT / "conflicts.md"
+    if old.exists():
+        text = old.read_text(encoding="utf-8")
+        marker = "## 四、人工确认备注（重编译保留）"
+        if marker in text:
+            keep = [l for l in text.split(marker, 1)[1].splitlines()
+                    if l.strip() and ("确认人" in l or "确认日期" in l) and "请在本文件" not in l]
+            if keep:
+                conflicts += ["", marker, ""] + keep + [""]
+    write_if_changed(old, "\n".join(conflicts), changelog, "治理页", "冲突与时效", check_only)
+
+
+def build_lint_report(docs: list, concept_info: dict, index_ok: bool, changelog: list, check_only: bool) -> dict:
+    """每周健康检查（Linting）5 步：重复/矛盾概念、缺失互链、建议新增页、INDEX 检查、增量编译。"""
+    report = ["---", 'title: "知识库每周健康检查报告"', 'type: "lint"',
+              f"checked_at: \"{TODAY.isoformat()}\"", "---", "",
+              "# 知识库健康检查（Linting）报告", "",
+              "执行入口：`python scripts/compile_wiki.py --lint`；建议每周一次，人工确认后再应用到母 Wiki。", ""]
+
+    # 1) 重复或矛盾概念
+    report += ["## 1. 可能重复或矛盾的概念", ""]
+    dup_titles = []
+    for i, a in enumerate(docs):
+        for b in docs[i + 1:]:
+            r = difflib.SequenceMatcher(None, a["title"], b["title"]).ratio()
+            if r >= 0.82:
+                dup_titles.append((r, a, b))
+    alias_owner = defaultdict(list)
+    for c in CONCEPTS:
+        for a in [c["name"]] + list(c.get("aliases", [])):
+            alias_owner[a].append(c["name"])
+    dup_alias = {k: v for k, v in alias_owner.items() if len(v) > 1}
+    report.append(f"- 高相似标题候选：**{len(dup_titles)}** 组（≥0.82 相似度，需人工确认是否同概念重复）")
+    for r, a, b in dup_titles[:8]:
+        report.append(f"  - `{r:.2f}` [[{a['filename']}]] ↔ [[{b['filename']}]]")
+    report.append(f"- 概念别名冲突：**{len(dup_alias)}** 处" + (f"（{dup_alias}）" if dup_alias else "（0，通过）"))
+    report.append("- 数值/周期口径差异：详见 [[conflicts]] 已裁决 6 条（近15天 vs 近30天、L1 vs L3 矩阵等）；"
+                  "新增 raw 若引入新周期/档位，需在此追加裁决。")
+    report.append("")
+
+    # 2) 应互链但未连的概念
+    missing_links = []
+    for name, info in concept_info["by_name"].items():
+        for other, cnt in info["cooccur"].most_common(12):
+            if cnt >= 3 and other not in info["related"]:
+                missing_links.append((cnt, name, other))
+    missing_links = sorted(set(missing_links), reverse=True)[:20]
+    report += [f"## 2. 应该互相链接但尚未互链的概念（Top {len(missing_links)}）", ""]
+    if missing_links:
+        report.append("| 共现篇数 | 概念 A | 建议链接概念 B | 建议操作 |")
+        report.append("|---|---|---|---|")
+        for cnt, a, b in missing_links:
+            report.append(f"| {cnt} | [[{concept_filename(a)}|{a}]] | [[{concept_filename(b)}|{b}]] | "
+                          f"在 `50_concepts/{concept_filename(a)}.md` 追加 `[[{concept_filename(b)}|{b}]]` |")
+    else:
+        report.append("- 无（通过）")
+    report.append("")
+
+    # 3) 建议新增/补充的概念页
+    full_text = "\n".join(d["body"] for d in docs)
+    existing_terms = {c["name"] for c in CONCEPTS}
+    suggested = [(t, sum(1 for d in docs if t in d["body"])) for t in CANDIDATE_TERMS if t not in existing_terms]
+    suggested = [(t, n) for t, n in suggested if n >= 3]
+    report += [f"## 3. 建议新增或补充的概念页面（{len(suggested)}）", ""]
+    if suggested:
+        for t, n in sorted(suggested, key=lambda x: -x[1]):
+            exemplar = next((d for d in docs if t in d["body"]), None)
+            report.append(f"- `50_concepts/concept-{t}.md` — 「{t}」在 {n} 篇文档中出现；"
+                          f"建议引用 `[[{exemplar['filename']}]]` 等来源（L3 模拟经验须标注）")
+    else:
+        report.append("- 无（通过）")
+    report.append("")
+
+    # 4) INDEX.md 检查
+    report += ["## 4. INDEX.md 检查与更新", "",
+               f"- 索引与实际文件一致性：{'一致（已自动更新）' if index_ok else '已发现差异并自动更新'}",
+               "- 检查内容：所有 Wiki 页与概念页的标题、摘要、链接、核心概念双链", ""]
+
+    # 5) raw 增量编译
+    report += ["## 5. raw/ 增量编译", "",
+               "- 规则：仅处理新增或 SHA-256 变化的 raw 文件，不重写整个 wiki。",
+               "- 本次编译结果见 [[compile_changelog|编译变更清单]]。", ""]
+
+    write_if_changed(VAULT / "lint_report.md", "\n".join(report), changelog, "治理页", "每周Linting", check_only)
+    return {"dup_titles": len(dup_titles), "dup_alias": len(dup_alias), "missing_links": len(missing_links),
+            "suggested_concepts": len(suggested)}
+
+
+def verify(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool) -> None:
+    stems = ({d["filename"] for d in docs} | set(STATIC_STEMS) |
+             {Path(v["path"]).stem for v in concept_info["by_name"].values()})
+    stems |= {"60_assets/" + p.stem for p in (VAULT / "60_assets").glob("*.md")} if (VAULT / "60_assets").exists() else set()
+    broken, multi_h1, bad_fm = [], [], []
     for p in VAULT.rglob("*.md"):
         content = re.sub(r"`[^`]*`", "", p.read_text(encoding="utf-8"))
         for m in re.findall(r"\[\[([^\]|]+)", content):
-            if m.strip() not in stems:
-                broken.append((p.name, m.strip()))
-    if broken:
-        raise ValueError(f"检测到断链: {broken[:10]}")
+            target = m.strip()
+            if target.startswith("60_assets/"):
+                continue
+            if target not in stems and target.split("/")[-1] not in stems:
+                broken.append((p.name, target))
+        if len([l for l in p.read_text(encoding="utf-8").splitlines() if l.startswith("# ")]) != 1:
+            multi_h1.append(p.name)
+        if not p.read_text(encoding="utf-8").startswith("---\n"):
+            bad_fm.append(p.name)
+    if broken or multi_h1 or bad_fm:
+        raise ValueError(f"校验失败：断链 {broken[:5]}，多/缺一级标题 {multi_h1[:5]}，缺 frontmatter {bad_fm[:5]}")
 
-    print(f"编译完成：{len(docs)} 篇 Wiki 页，{len(structured_files)} 份结构化规则表")
-    print("分层：", {LAYER_DIR[k]: len(v) for k, v in by_layer.items()})
-    print("过期降权：", [d["doc_id"] for d in expired])
-    print("断链数：0 ｜ frontmatter 完整率：100% ｜ doc_id 唯一：100%")
+    # INDEX 一致性
+    index_text = (VAULT / "INDEX.md").read_text(encoding="utf-8")
+    idx_links = set(re.findall(r"\[\[([^\]|]+)", index_text))
+    expected = {d["filename"] for d in docs} | {Path(v["path"]).stem for v in concept_info["by_name"].values()}
+    return {"broken": 0, "multi_h1": 0, "bad_fm": 0,
+            "index_missing": len(expected - idx_links), "expected_links": len(expected)}
+
+
+def write_changelog(changelog: list, stats: dict, check_only: bool) -> None:
+    lines = ["---", 'title: "编译变更清单"', 'type: "changelog"',
+             f"compiled_at: \"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\"", "---", "",
+             "# 编译变更清单（增量证据）", "",
+             f"- 编译器版本：`{COMPILER_VERSION}`｜模式：`{stats['mode']}`｜范围：`{stats['scope']}`",
+             f"- raw 输入：**{stats['raw_total']}** 篇｜本次需编译：**{stats['to_compile']}** 篇｜跳过未变化：**{stats['skipped']}** 篇",
+             f"- 图片素材：**{stats['images']}** 张｜孤儿 raw：**{len(stats['orphaned'])}** 篇",
+             f"- 实际写盘文件：**{len(changelog)}** 个（内容哈希变化才写入）", ""]
+    changed = [c for c in changelog if c["action"] in ("新增", "更新")]
+    lines += ["## 本次创建 / 更新的文件", ""]
+    if changed:
+        lines.append("| 文件路径 | 动作 | 类型 | 触发原因 |")
+        lines.append("|---|---|---|---|")
+        for c in changed:
+            lines.append(f"| `{c['path']}` | {c['action']} | {c['type']} | {c['reason']} |")
+    else:
+        lines.append("- 无变更：所有 raw 文件与派生页均与上次编译一致（增量编译生效）。")
+    lines.append("")
+    if stats["orphaned"]:
+        lines += ["## 孤儿 raw（原文件已删除，Wiki 页保留待人工确认）", ""]
+        for o in stats["orphaned"]:
+            lines.append(f"- `{o}`")
+        lines.append("")
+    lines += ["## 校验结果", "",
+              f"- 断链：{stats['verify']['broken']}｜多/缺一级标题：{stats['verify']['multi_h1']}｜"
+              f"缺 frontmatter：{stats['verify']['bad_fm']}｜INDEX 缺失链接：{stats['verify']['index_missing']}", ""]
+    if not check_only and (changed or not (VAULT / "compile_changelog.md").exists()):
+        (VAULT / "compile_changelog.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--full", action="store_true", help="强制全量重建")
+    ap.add_argument("--lint", action="store_true", help="执行每周健康检查并增量编译")
+    ap.add_argument("--check-only", action="store_true", help="仅计算变更清单，不写盘")
+    ap.add_argument("--scope", default="", help="定向编译：仅处理标题/正文/场景含该关键词的 raw")
+    ap.add_argument("--apply-links", action="store_true", help="Linting 时自动补足高频概念互链")
+    args = ap.parse_args()
+
+    for d in LAYER_DIR.values():
+        (VAULT / d).mkdir(parents=True, exist_ok=True)
+    for d in ["50_concepts", "60_assets", "90_gap_log", ".obsidian"]:
+        (VAULT / d).mkdir(parents=True, exist_ok=True)
+
+    docs = load_docs()
+    compute_links(docs)
+    structured_files = build_structured_files([], True)  # 预取映射，不写盘
+
+    state = {"version": COMPILER_VERSION, "files": {}}
+    if STATE_PATH.exists():
+        try:
+            state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    prev = state.get("files", {})
+    current = {d["raw_name"]: d["sha256"] for d in docs}
+    orphaned = sorted(set(prev) - set(current))
+
+    mode = "全量" if (args.full or state.get("version") != COMPILER_VERSION or not prev) else "增量"
+    if args.scope:
+        mode = "定向"
+    to_compile = [d for d in docs if mode == "全量" or prev.get(d["raw_name"], {}).get("sha256") != d["sha256"]]
+    if args.scope:
+        kw = args.scope.lower()
+        to_compile = [d for d in to_compile if kw in (d["title"] + " " + d["body"] + " " + " ".join(d["applicable_scene"])).lower()]
+    changed_names = {d["raw_name"] for d in to_compile}
+    skipped = len(docs) - len(changed_names)
+
+    changelog = []
+    # 1) 仅写入新增/变化的 Wiki 页（增量核心）
+    for d in to_compile:
+        out_fm = {
+            "doc_id": d["doc_id"], "title": d["title"], "layer": d["layer"],
+            "source_level": d["source_level"], "source_url": d.get("source_url", ""),
+            "effective_date": d["effective_date"], "expire_date": d["expire_date"],
+            "crawl_date": d.get("crawl_date", ""), "applicable_scene": d["applicable_scene"],
+            "authority": d["authority"], "summary": d["summary"], "core_concepts": d["core_concepts"],
+            "version": COMPILER_VERSION, "aliases": [d["doc_id"]],
+            "tags": [d["source_level"], d["layer"]] + list(d["applicable_scene"])[:6],
+            "status": d["status"],
+        }
+        parts = [dump_fm(out_fm), "", f"# {d['title']}", "",
+                 "## 摘要", "", d["summary"], "",
+                 "## 核心概念", ""]
+        parts += [f"- [[{concept_filename(c)}|{c}]]" for c in d["core_concepts"]] or ["- —"]
+        parts += ["", d["body"], "", "## 来源与时效", "",
+                  f"- 来源等级：{d['source_level']}（权威度 {d['authority']}）｜ 生效：{d['effective_date']} ～ 失效：{d['expire_date']}｜ 状态：`{d['status']}`",
+                  f"- 来源：{d.get('source_url', '')}"]
+        if d["doc_id"] in structured_files:
+            parts += ["", "## 结构化规则文件", "",
+                      f"- 检索与计算请优先读取 `40_structured/{structured_files[d['doc_id']]}`，避免纯文本切片切断规则表。"]
+        if d["links"]:
+            parts += ["", "## 关联知识", ""]
+            for o in d["links"]:
+                parts.append(f"- [[{o['filename']}]] · `{o['source_level']}` — {o['title']}")
+        parts.append("")
+        write_if_changed(VAULT / LAYER_DIR[d["layer"]] / f"{d['filename']}.md", "\n".join(parts),
+                         changelog, "Wiki页", f"raw变更:{d['raw_name']}", args.check_only)
+
+    # 2) 派生页：结构化表、概念页、索引与治理页（内容未变则不写盘）
+    applied_links = {k: set(v) for k, v in state.get("applied_links", {}).items()}
+    build_structured_files(changelog, args.check_only)
+    concept_info = build_concept_pages(docs, changelog, args.check_only, applied_links, args.apply_links)
+    doc_assets = {}
+    for img in sorted(p for p in RAW.rglob("*") if p.suffix.lower() in IMAGE_EXTS):
+        doc_assets[img.stem] = [d["filename"] for d in docs if img.stem in d["body"] or img.stem in d["title"]]
+    image_count = build_asset_pages(changelog, args.check_only, doc_assets)
+    build_index_md(docs, concept_info, structured_files, changelog, args.check_only)
+    build_moc(docs, len(concept_info["by_name"]), changelog, args.check_only)
+    build_scene_nav(docs, changelog, args.check_only)
+    build_policy_and_gap(changelog, args.check_only)
+    build_conflicts(docs, changelog, args.check_only)
+
+    # Obsidian 最小配置
+    (VAULT / ".obsidian/app.json").write_text(json.dumps({
+        "attachmentFolderPath": "60_assets", "useMarkdownLinks": False,
+        "newLinkFormat": "shortest", "alwaysUpdateLinks": True, "showLineNumber": False
+    }, ensure_ascii=False, indent=2), encoding="utf-8") if not args.check_only else None
+    (VAULT / ".obsidian/core-plugins.json").write_text(json.dumps([
+        "file-explorer", "global-search", "switcher", "graph", "backlink", "outgoing-link", "tag-pane", "page-preview"
+    ], ensure_ascii=False, indent=2), encoding="utf-8") if not args.check_only else None
+
+    verify_stats = verify(docs, concept_info, structured_files, changelog, args.check_only)
+    stats = {"mode": mode, "scope": args.scope or "全部", "raw_total": len(docs),
+             "to_compile": len(to_compile), "skipped": skipped, "images": image_count,
+             "orphaned": orphaned, "verify": verify_stats}
+    if args.lint:
+        lint_stats = build_lint_report(docs, concept_info, verify_stats["index_missing"] == 0,
+                                       changelog, args.check_only)
+        stats["lint"] = lint_stats
+    write_changelog(changelog, stats, args.check_only)
+
+    if not args.check_only:
+        new_state = {"version": COMPILER_VERSION, "compiled_at": datetime.now().isoformat(timespec="seconds"),
+                     "applied_links": {k: sorted(v) for k, v in concept_info["applied_links"].items()},
+                     "files": {d["raw_name"]: {"sha256": d["sha256"], "doc_id": d["doc_id"],
+                                               "output": f"{LAYER_DIR[d['layer']]}/{d['filename']}.md"} for d in docs}}
+        STATE_PATH.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"编译完成 [{mode}]：raw {len(docs)} 篇，本次编译 {len(to_compile)} 篇，跳过 {skipped} 篇"
+          f"（实际写盘 {len(changelog)} 个文件，其中 Wiki 页 {len(to_compile)} 个）")
+    print(f"概念百科页 {len(concept_info['by_name'])} 篇｜结构化表 {len(structured_files)} 份｜图片 {image_count} 张｜孤儿 {len(orphaned)}")
+    print(f"校验：断链 {verify_stats['broken']}｜INDEX 缺失 {verify_stats['index_missing']}｜frontmatter 100%")
+    if args.lint:
+        print("Linting：", stats["lint"])
 
 
 if __name__ == "__main__":

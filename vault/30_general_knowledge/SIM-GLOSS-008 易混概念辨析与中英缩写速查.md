@@ -9,13 +9,30 @@ expire_date: "2027-12-31"
 crawl_date: "2026-12-25"
 applicable_scene: ["SKU", "SPU", "GMV", "ROI", "ROAS", "术语"]
 authority: 40
-version: "v1.0"
+summary: "| 易混对 | 区别 | 决策影响 |；|---|---|---|；| SKU vs SPU | SKU 是具体规格，SPU 是商品集合 | 库存、成本、优惠核销按 SKU；选品与类目按 SPU |。"
+core_concepts: ["SKU", "SPU", "净成交", "CVR", "毛利率", "真实毛利率", "净利率", "保本ROI"]
+version: "v2.0"
 aliases: ["SIM-GLOSS-008"]
 tags: ["L3", "general_knowledge", "SKU", "SPU", "GMV", "ROI", "ROAS", "术语"]
 status: "active"
 ---
 
 # 易混概念辨析与中英缩写速查
+
+## 摘要
+
+| 易混对 | 区别 | 决策影响 |；|---|---|---|；| SKU vs SPU | SKU 是具体规格，SPU 是商品集合 | 库存、成本、优惠核销按 SKU；选品与类目按 SPU |。
+
+## 核心概念
+
+- [[concept-SKU|SKU]]
+- [[concept-SPU|SPU]]
+- [[concept-净成交|净成交]]
+- [[concept-CVR|CVR]]
+- [[concept-毛利率|毛利率]]
+- [[concept-真实毛利率|真实毛利率]]
+- [[concept-净利率|净利率]]
+- [[concept-保本ROI|保本ROI]]
 
 ## 核心规则与要点
 
@@ -48,8 +65,8 @@ status: "active"
 
 ## 关联知识
 
-- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]]
-- [[SIM-GLOSS-003 投放与广告指标口径]]
-- [[SIM-GEN-011 推广核心指标口径词典（PPCCPAROAS增量ROI）]]
-- [[SIM-GEN-016 净成交与 GMV 口径区分]]
-- [[SIM-GLOSS-002 流量与转化指标口径]]
+- [[SIM-GLOSS-001 电商基础术语：货品与交易模式]] · `L3` — 电商基础术语：货品与交易模式
+- [[SIM-GLOSS-003 投放与广告指标口径]] · `L3` — 投放与广告指标口径
+- [[SIM-GLOSS-004 成本、费用与利润口径]] · `L3` — 成本、费用与利润口径
+- [[SIM-GEN-002 保本 ROI 与可承受投放费率]] · `L3` — 保本 ROI 与可承受投放费率
+- [[RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配]] · `L2` — 2026 天猫双11备战全攻略：目标拆解与预算分配

@@ -9,13 +9,30 @@ expire_date: "2027-12-31"
 crawl_date: "2026-12-25"
 applicable_scene: ["SKU", "SPU", "B2B", "B2C", "GMV", "术语"]
 authority: 40
-version: "v1.0"
+summary: "| 术语 | 全称 / 含义 | 商家场景中的用法 |；|---|---|---|；| SKU | Stock Keeping Unit，库存量单位 | 最小货品颗粒度，含规格/颜色/尺码，如「连衣裙-红色-M」；库存、成本、报名、优惠核销均按 SKU 核算 |。"
+core_concepts: ["SKU", "SPU", "GMV", "净成交", "有效订单", "B2B", "C2C", "客单价"]
+version: "v2.0"
 aliases: ["SIM-GLOSS-001"]
 tags: ["L3", "general_knowledge", "SKU", "SPU", "B2B", "B2C", "GMV", "术语"]
 status: "active"
 ---
 
 # 电商基础术语：货品与交易模式
+
+## 摘要
+
+| 术语 | 全称 / 含义 | 商家场景中的用法 |；|---|---|---|；| SKU | Stock Keeping Unit，库存量单位 | 最小货品颗粒度，含规格/颜色/尺码，如「连衣裙-红色-M」；库存、成本、报名、优惠核销均按 SKU 核算 |。
+
+## 核心概念
+
+- [[concept-SKU|SKU]]
+- [[concept-SPU|SPU]]
+- [[concept-GMV|GMV]]
+- [[concept-净成交|净成交]]
+- [[concept-有效订单|有效订单]]
+- [[concept-B2B|B2B]]
+- [[concept-C2C|C2C]]
+- [[concept-客单价|客单价]]
 
 ## 核心规则与要点
 
@@ -47,8 +64,8 @@ status: "active"
 
 ## 关联知识
 
-- [[SIM-GLOSS-008 易混概念辨析与中英缩写速查]]
-- [[SIM-GEN-016 净成交与 GMV 口径区分]]
-- [[SIM-GLOSS-002 流量与转化指标口径]]
-- [[SIM-GLOSS-003 投放与广告指标口径]]
-- [[SIM-GLOSS-004 成本、费用与利润口径]]
+- [[SIM-GLOSS-008 易混概念辨析与中英缩写速查]] · `L3` — 易混概念辨析与中英缩写速查
+- [[SIM-GLOSS-002 流量与转化指标口径]] · `L3` — 流量与转化指标口径
+- [[SIM-GEN-016 净成交与 GMV 口径区分]] · `L3` — 净成交与 GMV 口径区分
+- [[SIM-GLOSS-005 优惠与价格术语对照]] · `L3` — 优惠与价格术语对照
+- [[RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配]] · `L2` — 2026 天猫双11备战全攻略：目标拆解与预算分配

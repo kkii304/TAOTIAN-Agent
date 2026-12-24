@@ -104,12 +104,21 @@
 
 ```
 vault/
-├── 00_MOC.md                    # 总索引页（Obsidian 首页）
+├── INDEX.md                     # 全量索引：所有文档与概念页的标题、摘要、链接
+├── 00_MOC.md                    # 分层导航首页（Obsidian 首页）
+├── 01_导航_按场景.md            # 5 类商家 Query 的检索路由
+├── 02_来源分级与冲突裁决.md     # 知识优先级与引用契约
+├── conflicts.md                 # 冲突与时效检测报告（保留人工裁决备注）
+├── compile_changelog.md         # 增量编译变更清单
+├── lint_report.md               # 每周健康检查报告
 ├── 10_platform_rules/           # 平台规则层：报名、叠加、锁价、价保、运费险
 ├── 20_expert_strategy/          # 专家策略层：定价防线、备货系数、大促中动态调整
-├── 30_general_knowledge/        # 通用知识层：毛利/ROI/CVR 口径、后台操作
+├── 30_general_knowledge/        # 通用知识层：毛利/ROI/CVR 口径、术语、后台操作
 ├── 40_structured/               # 结构化规则：券叠加矩阵、让利档位（YAML/CSV）
-└── 90_gap_log/                  # 知识缺口待补队列
+├── 50_concepts/                 # 百科式概念页 concept-*.md（定义、误区、双向链接、backlinks）
+├── 60_assets/                   # 图片描述页（有图片时生成）
+├── 90_gap_log/                  # 知识缺口待补队列
+└── .compile_state.json          # 增量编译状态（raw SHA-256 → 输出路径）
 ```
 
 每篇 Wiki 页强制 frontmatter：
@@ -129,7 +138,10 @@ tags: [优惠叠加, 平行优惠, 到手价]
 ---
 ```
 
-关键约束：**表格类规则用 YAML/CSV 单独存放，不做纯文本切片**，避免检索到半张表导致计算错误；用 `[[双链]]` 与 MOC 组织关联，由 Skill A（`wiki-compiler`）自动编译并输出冲突清单。
+关键约束：
+- **表格类规则用 YAML/CSV 单独存放，不做纯文本切片**，避免检索到半张表导致计算错误；用 `[[双链]]`、`concept-*.md` 概念页与 backlinks 组织知识网络，由 Skill A（`wiki-compiler`）自动编译并输出冲突清单。
+- **增量编译**：`.compile_state.json` 记录 raw 文件 SHA-256，只编译新增/变化文件，不重写整个 Wiki；支持 `--full` / `--check-only` / `--scope`。
+- **每周 Linting 更新流程**：`--lint` 执行 5 步健康检查（重复/矛盾概念、缺失互链、建议新增概念页、INDEX 一致性、raw 增量编译），输出 `lint_report.md`，人工审核后应用到母 Wiki；知识缺口经 `90_gap_log` 专家审核后走同一增量流程。
 
 ---
 
@@ -163,9 +175,9 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 | 阶段 | 内容 | 产出 | 状态 |
 |---|---|---|---|
-| 0 | PRD 与范围锁定 | `docs/PRD.md` | 进行中 |
-| 1 | 轻量爬取 5–6 篇公开文档，其余自编 | `raw_docs/`、`docs/source_manifest.csv` | 待开始 |
-| 2 | 写 `wiki-compiler` Skill，编译 Obsidian Wiki | `vault/`（40–50 篇） | 待开始 |
+| 0 | PRD 与范围锁定 | `docs/PRD.md` | 已完成 |
+| 1 | 轻量采集 + 自编补齐 146 份素材 | `raw_docs/`、`docs/source_manifest.csv` | 已完成 |
+| 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki | `vault/`（146 篇 Wiki 页 + 88 篇概念页 + 10 份结构化表 + INDEX/Linting） | 已完成 |
 | 3 | 造 300 商家数据、建 MySQL 表、封装只读 CLI | `scripts/`、`data/` | 待开始 |
 | 4 | 写 `merchant-marketing-agent` Skill | `skills/` | 待开始 |
 | 5 | 三层评测 + 基线对照 | `eval/` 评测报告 | 待开始 |

@@ -1,0 +1,1330 @@
+{
+  "version": "v2.0",
+  "compiled_at": "2026-12-25T01:05:30",
+  "applied_links": {
+    "SKU": [
+      "CVR",
+      "价保",
+      "净成交",
+      "加购成本",
+      "单品宝",
+      "品类券",
+      "客单价",
+      "履约成本",
+      "店铺宝",
+      "最低价校验",
+      "最低标价",
+      "核销",
+      "消费券",
+      "爆发期",
+      "超级立减",
+      "退货损耗",
+      "锁价"
+    ],
+    "客单价": [
+      "CVR",
+      "GMV",
+      "SKU",
+      "UV",
+      "价保",
+      "净利率",
+      "净成交",
+      "加购成本",
+      "商品券",
+      "官方立减",
+      "履约成本",
+      "平行优惠",
+      "店铺券",
+      "投放费率",
+      "最低价校验",
+      "核销",
+      "消费券",
+      "爆发期",
+      "边际ROI",
+      "退货损耗"
+    ],
+    "单品宝": [
+      "SKU",
+      "品类券",
+      "商品券",
+      "官方立减",
+      "平行优惠",
+      "店铺券",
+      "消费券",
+      "跨店满减"
+    ],
+    "消费券": [
+      "SKU",
+      "单品宝",
+      "双报冲突",
+      "品类券",
+      "商品券",
+      "国补",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "店铺券",
+      "百亿补贴",
+      "聚划算",
+      "跨店满减"
+    ],
+    "超级立减": [
+      "SKU",
+      "双报冲突",
+      "履约成本",
+      "平行优惠",
+      "店铺券",
+      "普惠券后价",
+      "最低价校验",
+      "最低标价",
+      "百亿补贴",
+      "聚划算",
+      "资损",
+      "跨店满减"
+    ],
+    "核销": [
+      "0元单分摊",
+      "SKU",
+      "优惠分摊",
+      "净成交",
+      "客单价",
+      "履约成本",
+      "平行优惠",
+      "店铺券",
+      "资损",
+      "跨店满减"
+    ],
+    "店铺宝": [
+      "SKU",
+      "平行优惠",
+      "店铺券",
+      "跨店满减"
+    ],
+    "履约成本": [
+      "SKU",
+      "优惠分摊",
+      "保本ROI",
+      "净成交",
+      "千牛",
+      "安全库存",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "店铺券",
+      "有效订单",
+      "核销",
+      "毛利率",
+      "爆发期",
+      "真实毛利率",
+      "超级立减",
+      "跨店满减",
+      "退货率",
+      "锁价"
+    ],
+    "加购成本": [
+      "SKU",
+      "UV",
+      "万相台",
+      "价保",
+      "保本ROI",
+      "净利率",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "投放费率",
+      "毛利率",
+      "真实毛利率",
+      "资损",
+      "跨店满减",
+      "边际ROI",
+      "限购"
+    ],
+    "商品券": [
+      "优惠分摊",
+      "净成交",
+      "单品宝",
+      "官方立减",
+      "客单价",
+      "消费券",
+      "爆发期",
+      "资损",
+      "跨店满减"
+    ],
+    "CVR": [
+      "SKU",
+      "UV价值",
+      "价保",
+      "净成交",
+      "客单价",
+      "爆发期",
+      "资损",
+      "限购"
+    ],
+    "价保": [
+      "CVR",
+      "SKU",
+      "价格力",
+      "加购成本",
+      "千牛",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "爆发期",
+      "跨店满减",
+      "返场期"
+    ],
+    "净成交": [
+      "CVR",
+      "GMV",
+      "SKU",
+      "净利率",
+      "商品券",
+      "客单价",
+      "履约成本",
+      "平行优惠",
+      "投放费率",
+      "核销",
+      "毛利率",
+      "爆发期",
+      "真实毛利率",
+      "跨店满减",
+      "退货损耗",
+      "退货率",
+      "限购"
+    ],
+    "平行优惠": [
+      "价保",
+      "保本ROI",
+      "净利率",
+      "净成交",
+      "加购成本",
+      "千牛",
+      "单品宝",
+      "客单价",
+      "履约成本",
+      "店铺宝",
+      "投放费率",
+      "最低价校验",
+      "核销",
+      "毛利率",
+      "消费券",
+      "爆发期",
+      "真实毛利率",
+      "资损",
+      "超级立减",
+      "退货损耗",
+      "锁价",
+      "限购"
+    ],
+    "保本ROI": [
+      "保本单量",
+      "加购成本",
+      "官方立减",
+      "履约成本",
+      "平行优惠",
+      "投放费率",
+      "爆发期",
+      "资损",
+      "边际ROI",
+      "退款率",
+      "退货损耗",
+      "退货率",
+      "锁价",
+      "限购"
+    ],
+    "资损": [
+      "0元单分摊",
+      "CVR",
+      "保本ROI",
+      "加购成本",
+      "千牛",
+      "周转天数",
+      "商品券",
+      "官方立减",
+      "平行优惠",
+      "店铺券",
+      "最低价校验",
+      "核销",
+      "营销健康中心",
+      "超级立减",
+      "跨店满减",
+      "限购"
+    ],
+    "跨店满减": [
+      "0元单分摊",
+      "价保",
+      "优惠分摊",
+      "净成交",
+      "加购成本",
+      "千牛",
+      "单品宝",
+      "品类券",
+      "商品券",
+      "履约成本",
+      "店铺宝",
+      "最低价校验",
+      "核销",
+      "消费券",
+      "爆发期",
+      "资损",
+      "超级立减",
+      "退货损耗",
+      "退货率",
+      "限购"
+    ],
+    "优惠分摊": [
+      "商品券",
+      "履约成本",
+      "核销",
+      "跨店满减"
+    ],
+    "退货损耗": [
+      "SKU",
+      "保本ROI",
+      "净成交",
+      "千牛",
+      "备货系数",
+      "安全库存",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "店铺券",
+      "毛利率",
+      "爆发期",
+      "真实毛利率",
+      "跨店满减"
+    ],
+    "店铺券": [
+      "单品宝",
+      "客单价",
+      "履约成本",
+      "店铺宝",
+      "最低价校验",
+      "最低标价",
+      "核销",
+      "消费券",
+      "资损",
+      "超级立减",
+      "退货损耗",
+      "锁价"
+    ],
+    "官方立减": [
+      "价保",
+      "保本ROI",
+      "加购成本",
+      "单品宝",
+      "双报冲突",
+      "商品券",
+      "客单价",
+      "履约成本",
+      "普惠券后价",
+      "最低价校验",
+      "最低标价",
+      "消费券",
+      "爆发期",
+      "真实毛利率",
+      "蓄水期",
+      "资损",
+      "退货损耗",
+      "锁价",
+      "限购"
+    ],
+    "品类券": [
+      "SKU",
+      "单品宝",
+      "消费券",
+      "跨店满减"
+    ],
+    "百亿补贴": [
+      "消费券",
+      "超级立减"
+    ],
+    "国补": [
+      "消费券"
+    ],
+    "最低标价": [
+      "SKU",
+      "价格力",
+      "千牛",
+      "官方立减",
+      "店铺券",
+      "超级立减",
+      "锁价",
+      "限购"
+    ],
+    "限购": [
+      "CVR",
+      "保本ROI",
+      "净成交",
+      "加购成本",
+      "千牛",
+      "发货时效",
+      "周转天数",
+      "售罄率",
+      "备货系数",
+      "官方立减",
+      "平行优惠",
+      "最低标价",
+      "蓄水期",
+      "资损",
+      "跨店满减",
+      "返场期"
+    ],
+    "最低价校验": [
+      "SKU",
+      "千牛",
+      "官方立减",
+      "客单价",
+      "平行优惠",
+      "店铺券",
+      "资损",
+      "超级立减",
+      "跨店满减",
+      "锁价"
+    ],
+    "双报冲突": [
+      "官方立减",
+      "消费券",
+      "超级立减"
+    ],
+    "普惠券后价": [
+      "官方立减",
+      "超级立减",
+      "锁价"
+    ],
+    "锁价": [
+      "SKU",
+      "保本ROI",
+      "安全库存",
+      "官方立减",
+      "履约成本",
+      "平行优惠",
+      "店铺券",
+      "普惠券后价",
+      "最低价校验",
+      "最低标价",
+      "爆发期"
+    ],
+    "千牛": [
+      "价保",
+      "履约成本",
+      "平行优惠",
+      "最低价校验",
+      "最低标价",
+      "爆发期",
+      "资损",
+      "跨店满减",
+      "退货损耗",
+      "退货率",
+      "限购"
+    ],
+    "价格力": [
+      "价保",
+      "最低标价"
+    ],
+    "爆发期": [
+      "CVR",
+      "SKU",
+      "万相台",
+      "价保",
+      "保本ROI",
+      "净成交",
+      "千牛",
+      "售罄率",
+      "商品券",
+      "官方立减",
+      "客单价",
+      "履约成本",
+      "平行优惠",
+      "生意参谋",
+      "补货触发点",
+      "跨店满减",
+      "返场期",
+      "退货损耗",
+      "退货率",
+      "锁价"
+    ],
+    "0元单分摊": [
+      "核销",
+      "资损",
+      "跨店满减"
+    ],
+    "净利率": [
+      "净成交",
+      "加购成本",
+      "客单价",
+      "平行优惠",
+      "边际ROI"
+    ],
+    "GMV": [
+      "净成交",
+      "客单价"
+    ],
+    "投放费率": [
+      "保本ROI",
+      "净成交",
+      "加购成本",
+      "客单价",
+      "平行优惠",
+      "边际ROI"
+    ],
+    "毛利率": [
+      "净成交",
+      "加购成本",
+      "履约成本",
+      "平台服务费",
+      "平行优惠",
+      "边际ROI",
+      "退货损耗"
+    ],
+    "真实毛利率": [
+      "净成交",
+      "加购成本",
+      "官方立减",
+      "履约成本",
+      "平台服务费",
+      "平行优惠",
+      "边际ROI",
+      "退货损耗"
+    ],
+    "营销健康中心": [
+      "资损"
+    ],
+    "退货率": [
+      "保本ROI",
+      "净成交",
+      "千牛",
+      "备货系数",
+      "安全库存",
+      "履约成本",
+      "爆发期",
+      "跨店满减",
+      "运费险"
+    ],
+    "安全库存": [
+      "周转天数",
+      "售罄率",
+      "履约成本",
+      "退货损耗",
+      "退货率",
+      "锁价"
+    ],
+    "备货系数": [
+      "售罄率",
+      "退货损耗",
+      "退货率",
+      "限购"
+    ],
+    "售罄率": [
+      "备货系数",
+      "安全库存",
+      "爆发期",
+      "补货触发点",
+      "限购"
+    ],
+    "周转天数": [
+      "安全库存",
+      "资损",
+      "限购"
+    ],
+    "UV价值": [
+      "CVR"
+    ],
+    "UV": [
+      "加购成本",
+      "客单价"
+    ],
+    "边际ROI": [
+      "保本ROI",
+      "净利率",
+      "加购成本",
+      "客单价",
+      "投放费率",
+      "毛利率",
+      "真实毛利率"
+    ],
+    "补货触发点": [
+      "售罄率",
+      "爆发期"
+    ],
+    "运费险": [
+      "退货率"
+    ],
+    "返场期": [
+      "价保",
+      "爆发期",
+      "限购"
+    ],
+    "蓄水期": [
+      "官方立减",
+      "直通车",
+      "赛马机制",
+      "限购"
+    ],
+    "赛马机制": [
+      "蓄水期"
+    ],
+    "直通车": [
+      "蓄水期"
+    ],
+    "平台服务费": [
+      "毛利率",
+      "真实毛利率"
+    ],
+    "聚划算": [
+      "消费券",
+      "超级立减"
+    ],
+    "有效订单": [
+      "履约成本"
+    ],
+    "发货时效": [
+      "限购"
+    ],
+    "万相台": [
+      "加购成本",
+      "爆发期"
+    ],
+    "生意参谋": [
+      "爆发期"
+    ],
+    "退款率": [
+      "保本ROI"
+    ],
+    "保本单量": [
+      "保本ROI"
+    ]
+  },
+  "files": {
+    "RAW-L1-001.md": {
+      "sha256": "162cb2cd8095d269",
+      "doc_id": "RAW-L1-001",
+      "output": "10_platform_rules/RAW-L1-001 天猫优惠券叠加规则.md"
+    },
+    "RAW-L1-002.md": {
+      "sha256": "e4214b5210cb72af",
+      "doc_id": "RAW-L1-002",
+      "output": "10_platform_rules/RAW-L1-002 最低价规则解读.md"
+    },
+    "RAW-L1-003.md": {
+      "sha256": "7d9f2a355012a3a1",
+      "doc_id": "RAW-L1-003",
+      "output": "10_platform_rules/RAW-L1-003 优惠券使用规则（多件核销升级）.md"
+    },
+    "RAW-L1-004.md": {
+      "sha256": "89d0564c4d7c8b8c",
+      "doc_id": "RAW-L1-004",
+      "output": "10_platform_rules/RAW-L1-004 优惠叠加规则--平行式门槛计算规则.md"
+    },
+    "RAW-L1-005.md": {
+      "sha256": "44cf85aa80466b51",
+      "doc_id": "RAW-L1-005",
+      "output": "10_platform_rules/RAW-L1-005 叠加互斥规则.md"
+    },
+    "RAW-L1-006.md": {
+      "sha256": "2ae2acf735c04588",
+      "doc_id": "RAW-L1-006",
+      "output": "10_platform_rules/RAW-L1-006 0元订单-平行满减优惠分摊计算逻辑.md"
+    },
+    "RAW-L1-007.md": {
+      "sha256": "02953b8db6960cd7",
+      "doc_id": "RAW-L1-007",
+      "output": "10_platform_rules/RAW-L1-007 超级立减报名白皮书（2026-11-13 更新）.md"
+    },
+    "RAW-L1-008.md": {
+      "sha256": "1b236a5cc2b9676d",
+      "doc_id": "RAW-L1-008",
+      "output": "10_platform_rules/RAW-L1-008 天天满减营销场规则.md"
+    },
+    "RAW-L1-009.md": {
+      "sha256": "18d587949a43f940",
+      "doc_id": "RAW-L1-009",
+      "output": "10_platform_rules/RAW-L1-009 优惠券与多件优惠叠加补充规则.md"
+    },
+    "RAW-L1-010.md": {
+      "sha256": "c931395801e9758e",
+      "doc_id": "RAW-L1-010",
+      "output": "10_platform_rules/RAW-L1-010 惊喜红包活动规则（消费者侧参考）.md"
+    },
+    "RAW-L2-001.md": {
+      "sha256": "2739ec8577bbfb27",
+      "doc_id": "RAW-L2-001",
+      "output": "20_expert_strategy/RAW-L2-001 2026 天猫大促连档与商家利润压力分析.md"
+    },
+    "RAW-L2-002.md": {
+      "sha256": "c9a13d3d95617689",
+      "doc_id": "RAW-L2-002",
+      "output": "20_expert_strategy/RAW-L2-002 2026 电商广告 ROI 难打正的原因与应对打法.md"
+    },
+    "RAW-L2-003.md": {
+      "sha256": "a82cfe1e4e469946",
+      "doc_id": "RAW-L2-003",
+      "output": "10_platform_rules/RAW-L2-003 大促价格锁死后的避坑与自查清单.md"
+    },
+    "RAW-L2-004.md": {
+      "sha256": "5ca3df2985b1d46b",
+      "doc_id": "RAW-L2-004",
+      "output": "10_platform_rules/RAW-L2-004 2026 天猫双 12 官方立减与连档规则解读.md"
+    },
+    "RAW-L2-005.md": {
+      "sha256": "a1cccfa000184458",
+      "doc_id": "RAW-L2-005",
+      "output": "20_expert_strategy/RAW-L2-005 2026 天猫双11备战全攻略：目标拆解与预算分配.md"
+    },
+    "RAW-L2-006.md": {
+      "sha256": "26d5cd3e6f360eba",
+      "doc_id": "RAW-L2-006",
+      "output": "20_expert_strategy/RAW-L2-006 天猫大促报名与蓄水到爆发完整节奏.md"
+    },
+    "RAW-L2-007.md": {
+      "sha256": "97bc2751a5fe7f6c",
+      "doc_id": "RAW-L2-007",
+      "output": "20_expert_strategy/RAW-L2-007 2026 天猫618与双11备战手册：备货、折扣结构与退货管理.md"
+    },
+    "RAW-L2-008.md": {
+      "sha256": "d5d7c0ca8f351e1d",
+      "doc_id": "RAW-L2-008",
+      "output": "20_expert_strategy/RAW-L2-008 2026 淘宝天猫双11定档与招商规则要点.md"
+    },
+    "RAW-L2-009.md": {
+      "sha256": "3dc6e08929b53d15",
+      "doc_id": "RAW-L2-009",
+      "output": "20_expert_strategy/RAW-L2-009 2026年10月电商实操增长策论：规则重构与AI提效.md"
+    },
+    "RAW-L2-010.md": {
+      "sha256": "3e24faa7005cbd85",
+      "doc_id": "RAW-L2-010",
+      "output": "20_expert_strategy/RAW-L2-010 淘宝天猫618玩法解读：2026核心变化与AI用法.md"
+    },
+    "RAW-L2-011.md": {
+      "sha256": "351b089959227ecf",
+      "doc_id": "RAW-L2-011",
+      "output": "20_expert_strategy/RAW-L2-011 大促蓄水预热如何提升商品赛马排名.md"
+    },
+    "RAW-L2-012.md": {
+      "sha256": "7ca253a76ad3f22f",
+      "doc_id": "RAW-L2-012",
+      "output": "20_expert_strategy/RAW-L2-012 618大促淘宝商家设置与爆款玩法.md"
+    },
+    "SIM-GEN-001.md": {
+      "sha256": "b939bd2348ceb947",
+      "doc_id": "SIM-GEN-001",
+      "output": "30_general_knowledge/SIM-GEN-001 毛利率与到手价口径定义.md"
+    },
+    "SIM-GEN-002.md": {
+      "sha256": "180d78ee0ce77350",
+      "doc_id": "SIM-GEN-002",
+      "output": "30_general_knowledge/SIM-GEN-002 保本 ROI 与可承受投放费率.md"
+    },
+    "SIM-GEN-003.md": {
+      "sha256": "0ae22aca307172c5",
+      "doc_id": "SIM-GEN-003",
+      "output": "30_general_knowledge/SIM-GEN-003 转化率、点击率、客单价与 UV 价值.md"
+    },
+    "SIM-GEN-004.md": {
+      "sha256": "bdcb8ca40248b213",
+      "doc_id": "SIM-GEN-004",
+      "output": "30_general_knowledge/SIM-GEN-004 有效订单与退款率对真实利润的影响.md"
+    },
+    "SIM-GEN-005.md": {
+      "sha256": "8a7a9b638d5f7e5f",
+      "doc_id": "SIM-GEN-005",
+      "output": "30_general_knowledge/SIM-GEN-005 三档情景推演与敏感性分析.md"
+    },
+    "SIM-GEN-006.md": {
+      "sha256": "a60124df14bc3e2a",
+      "doc_id": "SIM-GEN-006",
+      "output": "30_general_knowledge/SIM-GEN-006 保本单量与保本转化率反推.md"
+    },
+    "SIM-GEN-007.md": {
+      "sha256": "6942388a507e575f",
+      "doc_id": "SIM-GEN-007",
+      "output": "30_general_knowledge/SIM-GEN-007 淘宝天猫大促报名后台操作流程.md"
+    },
+    "SIM-GEN-008.md": {
+      "sha256": "5878676baf15edec",
+      "doc_id": "SIM-GEN-008",
+      "output": "30_general_knowledge/SIM-GEN-008 千牛营销中心与优惠券配置操作.md"
+    },
+    "SIM-GEN-009.md": {
+      "sha256": "f76a7f950f516c74",
+      "doc_id": "SIM-GEN-009",
+      "output": "30_general_knowledge/SIM-GEN-009 万相台与直通车基础概念.md"
+    },
+    "SIM-GEN-010.md": {
+      "sha256": "386597f70db5929c",
+      "doc_id": "SIM-GEN-010",
+      "output": "30_general_knowledge/SIM-GEN-010 内容营销与搜索回流基础口径.md"
+    },
+    "SIM-GEN-011.md": {
+      "sha256": "67b98838e35a3c3f",
+      "doc_id": "SIM-GEN-011",
+      "output": "30_general_knowledge/SIM-GEN-011 推广核心指标口径词典（PPCCPAROAS增量ROI）.md"
+    },
+    "SIM-GEN-012.md": {
+      "sha256": "20c7f67926d59eab",
+      "doc_id": "SIM-GEN-012",
+      "output": "30_general_knowledge/SIM-GEN-012 加购成本与收藏加购率口径.md"
+    },
+    "SIM-GEN-013.md": {
+      "sha256": "2824549639d14fab",
+      "doc_id": "SIM-GEN-013",
+      "output": "30_general_knowledge/SIM-GEN-013 净利与综合成本构成口径.md"
+    },
+    "SIM-GEN-014.md": {
+      "sha256": "2c0cc88918daac7c",
+      "doc_id": "SIM-GEN-014",
+      "output": "30_general_knowledge/SIM-GEN-014 活动系数、波动系数与补货提前期.md"
+    },
+    "SIM-GEN-015.md": {
+      "sha256": "61be3618d85d4301",
+      "doc_id": "SIM-GEN-015",
+      "output": "30_general_knowledge/SIM-GEN-015 安全库存、售罄率与周转天数.md"
+    },
+    "SIM-GEN-016.md": {
+      "sha256": "5299136810b34da9",
+      "doc_id": "SIM-GEN-016",
+      "output": "30_general_knowledge/SIM-GEN-016 净成交与 GMV 口径区分.md"
+    },
+    "SIM-GEN-017.md": {
+      "sha256": "667cced01ea8530a",
+      "doc_id": "SIM-GEN-017",
+      "output": "30_general_knowledge/SIM-GEN-017 最低标价与最低普惠券后价定义.md"
+    },
+    "SIM-GEN-018.md": {
+      "sha256": "e93a5dbd1c54d872",
+      "doc_id": "SIM-GEN-018",
+      "output": "30_general_knowledge/SIM-GEN-018 平行式门槛与优惠层级定义.md"
+    },
+    "SIM-GEN-019.md": {
+      "sha256": "afd5c7e39cfee8bb",
+      "doc_id": "SIM-GEN-019",
+      "output": "30_general_knowledge/SIM-GEN-019 商家数据常用表与字段口径.md"
+    },
+    "SIM-GEN-020.md": {
+      "sha256": "38ffa796322433e1",
+      "doc_id": "SIM-GEN-020",
+      "output": "30_general_knowledge/SIM-GEN-020 平台经营分析工具词典.md"
+    },
+    "SIM-GLOSS-001.md": {
+      "sha256": "e0326dc209c7fa36",
+      "doc_id": "SIM-GLOSS-001",
+      "output": "30_general_knowledge/SIM-GLOSS-001 电商基础术语：货品与交易模式.md"
+    },
+    "SIM-GLOSS-002.md": {
+      "sha256": "3802f50415097cf2",
+      "doc_id": "SIM-GLOSS-002",
+      "output": "30_general_knowledge/SIM-GLOSS-002 流量与转化指标口径.md"
+    },
+    "SIM-GLOSS-003.md": {
+      "sha256": "4cc211d003e7af9b",
+      "doc_id": "SIM-GLOSS-003",
+      "output": "30_general_knowledge/SIM-GLOSS-003 投放与广告指标口径.md"
+    },
+    "SIM-GLOSS-004.md": {
+      "sha256": "a3b32bb544153ee4",
+      "doc_id": "SIM-GLOSS-004",
+      "output": "30_general_knowledge/SIM-GLOSS-004 成本、费用与利润口径.md"
+    },
+    "SIM-GLOSS-005.md": {
+      "sha256": "795078e93aff8566",
+      "doc_id": "SIM-GLOSS-005",
+      "output": "30_general_knowledge/SIM-GLOSS-005 优惠与价格术语对照.md"
+    },
+    "SIM-GLOSS-006.md": {
+      "sha256": "f5485b56e0de3e3d",
+      "doc_id": "SIM-GLOSS-006",
+      "output": "30_general_knowledge/SIM-GLOSS-006 人群、资产与内容营销术语.md"
+    },
+    "SIM-GLOSS-007.md": {
+      "sha256": "c9ed4359f9bafd5c",
+      "doc_id": "SIM-GLOSS-007",
+      "output": "30_general_knowledge/SIM-GLOSS-007 淘天平台工具与组织角色词典.md"
+    },
+    "SIM-GLOSS-008.md": {
+      "sha256": "0c03544d97128f28",
+      "doc_id": "SIM-GLOSS-008",
+      "output": "30_general_knowledge/SIM-GLOSS-008 易混概念辨析与中英缩写速查.md"
+    },
+    "SIM-OPS-001.md": {
+      "sha256": "d8ba2d0e316aeaaf",
+      "doc_id": "SIM-OPS-001",
+      "output": "30_general_knowledge/SIM-OPS-001 大促活动报名操作指引.md"
+    },
+    "SIM-OPS-002.md": {
+      "sha256": "9393c19e15e12bbf",
+      "doc_id": "SIM-OPS-002",
+      "output": "30_general_knowledge/SIM-OPS-002 超级立减报名与建议价设置.md"
+    },
+    "SIM-OPS-003.md": {
+      "sha256": "40947b0b8aa942f0",
+      "doc_id": "SIM-OPS-003",
+      "output": "30_general_knowledge/SIM-OPS-003 店铺券与商品券配置操作.md"
+    },
+    "SIM-OPS-004.md": {
+      "sha256": "817a679b87f6699e",
+      "doc_id": "SIM-OPS-004",
+      "output": "30_general_knowledge/SIM-OPS-004 跨店满减 天天满减报名配置.md"
+    },
+    "SIM-OPS-005.md": {
+      "sha256": "656f61d222a2d856",
+      "doc_id": "SIM-OPS-005",
+      "output": "30_general_knowledge/SIM-OPS-005 单品宝与店铺宝（多件优惠）配置.md"
+    },
+    "SIM-OPS-006.md": {
+      "sha256": "c3e7c161cbbff27e",
+      "doc_id": "SIM-OPS-006",
+      "output": "30_general_knowledge/SIM-OPS-006 活动商品管理与自助退出 撤销报名.md"
+    },
+    "SIM-OPS-007.md": {
+      "sha256": "30b2f1d06f123dc0",
+      "doc_id": "SIM-OPS-007",
+      "output": "30_general_knowledge/SIM-OPS-007 价保服务与退差查询.md"
+    },
+    "SIM-OPS-008.md": {
+      "sha256": "57d9a6a84e02123b",
+      "doc_id": "SIM-OPS-008",
+      "output": "30_general_knowledge/SIM-OPS-008 运费险与退货宝开关与费用查看.md"
+    },
+    "SIM-OPS-009.md": {
+      "sha256": "db1a3b17fd024792",
+      "doc_id": "SIM-OPS-009",
+      "output": "30_general_knowledge/SIM-OPS-009 活动库存与限购设置.md"
+    },
+    "SIM-OPS-010.md": {
+      "sha256": "f502be0acff5cbaa",
+      "doc_id": "SIM-OPS-010",
+      "output": "30_general_knowledge/SIM-OPS-010 生意参谋与营销健康中心 优惠监控查看.md"
+    },
+    "SIM-OPS-011.md": {
+      "sha256": "a43d77a6a732fbc1",
+      "doc_id": "SIM-OPS-011",
+      "output": "30_general_knowledge/SIM-OPS-011 万相台与直通车建计划基础操作.md"
+    },
+    "SIM-OPS-012.md": {
+      "sha256": "c210b7ec5d58a016",
+      "doc_id": "SIM-OPS-012",
+      "output": "30_general_knowledge/SIM-OPS-012 退款与优惠分摊核对操作.md"
+    },
+    "SIM-OPS-013.md": {
+      "sha256": "1accdea4ceb6b4d1",
+      "doc_id": "SIM-OPS-013",
+      "output": "30_general_knowledge/SIM-OPS-013 违规申诉与异常商品整改流程.md"
+    },
+    "SIM-OPS-014.md": {
+      "sha256": "f80c8bf5d6a83b77",
+      "doc_id": "SIM-OPS-014",
+      "output": "30_general_knowledge/SIM-OPS-014 批量导入模板与批量设价操作.md"
+    },
+    "SIM-OPS-015.md": {
+      "sha256": "7aed9059432aef50",
+      "doc_id": "SIM-OPS-015",
+      "output": "30_general_knowledge/SIM-OPS-015 达摩盘人群圈选与投放绑定.md"
+    },
+    "SIM-RULE-001.md": {
+      "sha256": "bc2ec9438bbe1e0f",
+      "doc_id": "SIM-RULE-001",
+      "output": "10_platform_rules/SIM-RULE-001 2026 双 12 官方立减招商规则要点.md"
+    },
+    "SIM-RULE-002.md": {
+      "sha256": "c419b385267bdebf",
+      "doc_id": "SIM-RULE-002",
+      "output": "10_platform_rules/SIM-RULE-002 大促连档与营销日历机制.md"
+    },
+    "SIM-RULE-003.md": {
+      "sha256": "da755e32512f8982",
+      "doc_id": "SIM-RULE-003",
+      "output": "10_platform_rules/SIM-RULE-003 报名锁价与近 30 天最低价双线校验.md"
+    },
+    "SIM-RULE-004.md": {
+      "sha256": "ddd785143982ffc8",
+      "doc_id": "SIM-RULE-004",
+      "output": "10_platform_rules/SIM-RULE-004 价保服务与违规处罚.md"
+    },
+    "SIM-RULE-005.md": {
+      "sha256": "da77b0a21262377a",
+      "doc_id": "SIM-RULE-005",
+      "output": "10_platform_rules/SIM-RULE-005 平行优惠计算逻辑.md"
+    },
+    "SIM-RULE-006.md": {
+      "sha256": "852bb5ccf9341ef6",
+      "doc_id": "SIM-RULE-006",
+      "output": "10_platform_rules/SIM-RULE-006 店铺券与商品券冲突与核销规则.md"
+    },
+    "SIM-RULE-007.md": {
+      "sha256": "849f846c59cddab3",
+      "doc_id": "SIM-RULE-007",
+      "output": "10_platform_rules/SIM-RULE-007 运费险与促销捆绑合规边界.md"
+    },
+    "SIM-RULE-008.md": {
+      "sha256": "234aa683f59fa1e6",
+      "doc_id": "SIM-RULE-008",
+      "output": "10_platform_rules/SIM-RULE-008 活动自助退出与申诉机制.md"
+    },
+    "SIM-RULE-009.md": {
+      "sha256": "6047bdf3f56aba66",
+      "doc_id": "SIM-RULE-009",
+      "output": "10_platform_rules/SIM-RULE-009 最低价承诺与补贴披露合规.md"
+    },
+    "SIM-RULE-010.md": {
+      "sha256": "755215efb63617c7",
+      "doc_id": "SIM-RULE-010",
+      "output": "10_platform_rules/SIM-RULE-010 营销健康中心与优惠监控工具.md"
+    },
+    "SIM-RULE-011.md": {
+      "sha256": "a9b9da2270ddbef3",
+      "doc_id": "SIM-RULE-011",
+      "output": "10_platform_rules/SIM-RULE-011 超级立减设价与普惠券后价计算.md"
+    },
+    "SIM-RULE-012.md": {
+      "sha256": "9a9146b12e2aa2c4",
+      "doc_id": "SIM-RULE-012",
+      "output": "10_platform_rules/SIM-RULE-012 超级立减与各类活动双报关系.md"
+    },
+    "SIM-RULE-013.md": {
+      "sha256": "4ffd39c7f46d1a12",
+      "doc_id": "SIM-RULE-013",
+      "output": "10_platform_rules/SIM-RULE-013 大促活动库存只增不减与限购规则.md"
+    },
+    "SIM-RULE-014.md": {
+      "sha256": "7f5a470e6b3aeaca",
+      "doc_id": "SIM-RULE-014",
+      "output": "10_platform_rules/SIM-RULE-014 商品价格力与赛马机制.md"
+    },
+    "SIM-RULE-015.md": {
+      "sha256": "9f31e2e096e2dce6",
+      "doc_id": "SIM-RULE-015",
+      "output": "10_platform_rules/SIM-RULE-015 优惠竞争力校验与会员券.md"
+    },
+    "SIM-RULE-016.md": {
+      "sha256": "b24c5895c092799c",
+      "doc_id": "SIM-RULE-016",
+      "output": "10_platform_rules/SIM-RULE-016 大促报名准入基础规则.md"
+    },
+    "SIM-RULE-017.md": {
+      "sha256": "cb3a6a06b9cda966",
+      "doc_id": "SIM-RULE-017",
+      "output": "10_platform_rules/SIM-RULE-017 退款与优惠分摊计算规则.md"
+    },
+    "SIM-RULE-018.md": {
+      "sha256": "3c3ee9c9f498c25c",
+      "doc_id": "SIM-RULE-018",
+      "output": "10_platform_rules/SIM-RULE-018 预售定金、尾款与保价规则.md"
+    },
+    "SIM-RULE-019.md": {
+      "sha256": "a5229c042225bb94",
+      "doc_id": "SIM-RULE-019",
+      "output": "10_platform_rules/SIM-RULE-019 消费券联合营销计划与出资模式.md"
+    },
+    "SIM-RULE-020.md": {
+      "sha256": "a474c90fa34a42c4",
+      "doc_id": "SIM-RULE-020",
+      "output": "10_platform_rules/SIM-RULE-020 风险与异常商品整改流程.md"
+    },
+    "SIM-RULE-021.md": {
+      "sha256": "98b56caa65d4635b",
+      "doc_id": "SIM-RULE-021",
+      "output": "10_platform_rules/SIM-RULE-021 超级立减优惠金额取整规则.md"
+    },
+    "SIM-RULE-022.md": {
+      "sha256": "2904ea068384b559",
+      "doc_id": "SIM-RULE-022",
+      "output": "10_platform_rules/SIM-RULE-022 88VIP 与会员折扣叠加口径.md"
+    },
+    "SIM-RULE-023.md": {
+      "sha256": "05b2263ed7aa8c15",
+      "doc_id": "SIM-RULE-023",
+      "output": "10_platform_rules/SIM-RULE-023 国补商品优惠叠加链路.md"
+    },
+    "SIM-RULE-024.md": {
+      "sha256": "c88c2b25d134990e",
+      "doc_id": "SIM-RULE-024",
+      "output": "10_platform_rules/SIM-RULE-024 0元单与税负代扣缴注意事项.md"
+    },
+    "SIM-RULE-025.md": {
+      "sha256": "1018f4431310481a",
+      "doc_id": "SIM-RULE-025",
+      "output": "10_platform_rules/SIM-RULE-025 发货时效与包邮服务要求.md"
+    },
+    "SIM-STRAT-001.md": {
+      "sha256": "5f6f530a21e5b44d",
+      "doc_id": "SIM-STRAT-001",
+      "output": "20_expert_strategy/SIM-STRAT-001 报名前连档总让利预估方法.md"
+    },
+    "SIM-STRAT-002.md": {
+      "sha256": "8aacf56a5962714d",
+      "doc_id": "SIM-STRAT-002",
+      "output": "20_expert_strategy/SIM-STRAT-002 价格防线与最坏场景反推.md"
+    },
+    "SIM-STRAT-003.md": {
+      "sha256": "6e966b1894f6caa8",
+      "doc_id": "SIM-STRAT-003",
+      "output": "20_expert_strategy/SIM-STRAT-003 大促报品分层策略.md"
+    },
+    "SIM-STRAT-004.md": {
+      "sha256": "0d9616e320edc57f",
+      "doc_id": "SIM-STRAT-004",
+      "output": "20_expert_strategy/SIM-STRAT-004 优惠券面额分层设计.md"
+    },
+    "SIM-STRAT-005.md": {
+      "sha256": "2254526d1c6654a9",
+      "doc_id": "SIM-STRAT-005",
+      "output": "20_expert_strategy/SIM-STRAT-005 大促中动态调价与调券节奏.md"
+    },
+    "SIM-STRAT-006.md": {
+      "sha256": "fd2378100f37ec5c",
+      "doc_id": "SIM-STRAT-006",
+      "output": "20_expert_strategy/SIM-STRAT-006 备货量测算与连档周期系数.md"
+    },
+    "SIM-STRAT-007.md": {
+      "sha256": "a708fbae9b3148a0",
+      "doc_id": "SIM-STRAT-007",
+      "output": "20_expert_strategy/SIM-STRAT-007 大促中补货触发阈值与安全库存.md"
+    },
+    "SIM-STRAT-008.md": {
+      "sha256": "3f8aaa2d2f5d6e57",
+      "doc_id": "SIM-STRAT-008",
+      "output": "20_expert_strategy/SIM-STRAT-008 长周期大促人力与履约成本控制.md"
+    },
+    "SIM-STRAT-009.md": {
+      "sha256": "d92bd3cdf9031ddc",
+      "doc_id": "SIM-STRAT-009",
+      "output": "20_expert_strategy/SIM-STRAT-009 大促后价保期与复购承接.md"
+    },
+    "SIM-STRAT-010.md": {
+      "sha256": "70cb156e09d78943",
+      "doc_id": "SIM-STRAT-010",
+      "output": "20_expert_strategy/SIM-STRAT-010 中小商家私域沉淀策略.md"
+    },
+    "SIM-STRAT-011.md": {
+      "sha256": "0aa475a51162a413",
+      "doc_id": "SIM-STRAT-011",
+      "output": "20_expert_strategy/SIM-STRAT-011 大商家多品类优惠与库存协同.md"
+    },
+    "SIM-STRAT-012.md": {
+      "sha256": "96a645a07769e521",
+      "doc_id": "SIM-STRAT-012",
+      "output": "20_expert_strategy/SIM-STRAT-012 投放与活动联动的预算分层.md"
+    },
+    "SIM-STRAT-013.md": {
+      "sha256": "9bdc4d9427111044",
+      "doc_id": "SIM-STRAT-013",
+      "output": "20_expert_strategy/SIM-STRAT-013 大促核心目标四选一决策法.md"
+    },
+    "SIM-STRAT-014.md": {
+      "sha256": "5cd6cafe297c266a",
+      "doc_id": "SIM-STRAT-014",
+      "output": "20_expert_strategy/SIM-STRAT-014 销售额倒推与预算测算链路.md"
+    },
+    "SIM-STRAT-015.md": {
+      "sha256": "3976e0dfa13139ec",
+      "doc_id": "SIM-STRAT-015",
+      "output": "20_expert_strategy/SIM-STRAT-015 OAIPL 人群资产倒推与拉新测算.md"
+    },
+    "SIM-STRAT-016.md": {
+      "sha256": "028ba45e30288a76",
+      "doc_id": "SIM-STRAT-016",
+      "output": "20_expert_strategy/SIM-STRAT-016 五类人群打法与出价阶段匹配.md"
+    },
+    "SIM-STRAT-017.md": {
+      "sha256": "12300fe88a8ae31e",
+      "doc_id": "SIM-STRAT-017",
+      "output": "20_expert_strategy/SIM-STRAT-017 蓄水期加购成本策略.md"
+    },
+    "SIM-STRAT-018.md": {
+      "sha256": "834eeb39add1c725",
+      "doc_id": "SIM-STRAT-018",
+      "output": "20_expert_strategy/SIM-STRAT-018 预热期预售与到手价公布策略.md"
+    },
+    "SIM-STRAT-019.md": {
+      "sha256": "6143a97ff3cefc53",
+      "doc_id": "SIM-STRAT-019",
+      "output": "20_expert_strategy/SIM-STRAT-019 爆发期盯盘与动态纠偏 SOP.md"
+    },
+    "SIM-STRAT-020.md": {
+      "sha256": "c70590b293564d05",
+      "doc_id": "SIM-STRAT-020",
+      "output": "20_expert_strategy/SIM-STRAT-020 返场维稳与复盘机制.md"
+    },
+    "SIM-STRAT-021.md": {
+      "sha256": "adeb94b4d67aa8a7",
+      "doc_id": "SIM-STRAT-021",
+      "output": "20_expert_strategy/SIM-STRAT-021 90 天大促倒排作战表.md"
+    },
+    "SIM-STRAT-022.md": {
+      "sha256": "d8248477ec693980",
+      "doc_id": "SIM-STRAT-022",
+      "output": "20_expert_strategy/SIM-STRAT-022 1.5 倍备货规则与分批入仓.md"
+    },
+    "SIM-STRAT-023.md": {
+      "sha256": "4e18d579834993c7",
+      "doc_id": "SIM-STRAT-023",
+      "output": "20_expert_strategy/SIM-STRAT-023 折扣结构组合与毛利影响.md"
+    },
+    "SIM-STRAT-024.md": {
+      "sha256": "342fd7cff7762461",
+      "doc_id": "SIM-STRAT-024",
+      "output": "20_expert_strategy/SIM-STRAT-024 预售定金比例与膨胀设计.md"
+    },
+    "SIM-STRAT-025.md": {
+      "sha256": "5d06972605657869",
+      "doc_id": "SIM-STRAT-025",
+      "output": "20_expert_strategy/SIM-STRAT-025 直播时段排程策略.md"
+    },
+    "SIM-STRAT-026.md": {
+      "sha256": "d51cc0fa0bf20d2c",
+      "doc_id": "SIM-STRAT-026",
+      "output": "20_expert_strategy/SIM-STRAT-026 退货率预测与大促后退货管理.md"
+    },
+    "SIM-STRAT-027.md": {
+      "sha256": "13d7fa1da9666a55",
+      "doc_id": "SIM-STRAT-027",
+      "output": "20_expert_strategy/SIM-STRAT-027 渠道预算分配模型.md"
+    },
+    "SIM-STRAT-028.md": {
+      "sha256": "7f6bfb9b31a5952b",
+      "doc_id": "SIM-STRAT-028",
+      "output": "20_expert_strategy/SIM-STRAT-028 货品角色分层与占比.md"
+    },
+    "SIM-STRAT-029.md": {
+      "sha256": "c89c5d4753c1f2a9",
+      "doc_id": "SIM-STRAT-029",
+      "output": "20_expert_strategy/SIM-STRAT-029 竞品价格带分析与阶梯式优惠设计.md"
+    },
+    "SIM-STRAT-030.md": {
+      "sha256": "ee34bcdeb3bea3af",
+      "doc_id": "SIM-STRAT-030",
+      "output": "20_expert_strategy/SIM-STRAT-030 大促前 15 天锁价与价格力维护.md"
+    },
+    "SIM-STRAT-031.md": {
+      "sha256": "d2fdfee634318862",
+      "doc_id": "SIM-STRAT-031",
+      "output": "20_expert_strategy/SIM-STRAT-031 相似品跟投五种目的.md"
+    },
+    "SIM-STRAT-032.md": {
+      "sha256": "21901035d8b558d5",
+      "doc_id": "SIM-STRAT-032",
+      "output": "20_expert_strategy/SIM-STRAT-032 边际 ROI 拐点与止损放量决策.md"
+    },
+    "SIM-STRAT-033.md": {
+      "sha256": "37d8b8a6227f1312",
+      "doc_id": "SIM-STRAT-033",
+      "output": "20_expert_strategy/SIM-STRAT-033 素材疲劳检测与周度迭代流水线.md"
+    },
+    "SIM-STRAT-034.md": {
+      "sha256": "8f8aed340d0fe753",
+      "doc_id": "SIM-STRAT-034",
+      "output": "20_expert_strategy/SIM-STRAT-034 中小商家轻量参与 SOP.md"
+    },
+    "SIM-STRAT-035.md": {
+      "sha256": "8be6f91d1fea1041",
+      "doc_id": "SIM-STRAT-035",
+      "output": "20_expert_strategy/SIM-STRAT-035 中商家大促中动态调整 SOP.md"
+    },
+    "SIM-STRAT-036.md": {
+      "sha256": "16a2ef433800644a",
+      "doc_id": "SIM-STRAT-036",
+      "output": "20_expert_strategy/SIM-STRAT-036 大商家多品类备货补货与履约协同 SOP.md"
+    },
+    "SIM-STRUCT-001.md": {
+      "sha256": "b7c5707cd20ce853",
+      "doc_id": "SIM-STRUCT-001",
+      "output": "40_structured/SIM-STRUCT-001 优惠券叠加矩阵.md"
+    },
+    "SIM-STRUCT-002.md": {
+      "sha256": "a72644199029df5e",
+      "doc_id": "SIM-STRUCT-002",
+      "output": "40_structured/SIM-STRUCT-002 2026 双 12 类目让利档位表.md"
+    },
+    "SIM-STRUCT-003.md": {
+      "sha256": "f22d2f9df8b460e4",
+      "doc_id": "SIM-STRUCT-003",
+      "output": "40_structured/SIM-STRUCT-003 优惠与保本计算公式集.md"
+    },
+    "SIM-STRUCT-004.md": {
+      "sha256": "ca0d0bf19a22181d",
+      "doc_id": "SIM-STRUCT-004",
+      "output": "40_structured/SIM-STRUCT-004 备货系数与补货阈值参数表.md"
+    },
+    "SIM-STRUCT-005.md": {
+      "sha256": "050ee58332cc719d",
+      "doc_id": "SIM-STRUCT-005",
+      "output": "40_structured/SIM-STRUCT-005 活动类型计入最低价矩阵.md"
+    },
+    "SIM-STRUCT-006.md": {
+      "sha256": "16f0168db83d474f",
+      "doc_id": "SIM-STRUCT-006",
+      "output": "40_structured/SIM-STRUCT-006 活动双报冲突矩阵.md"
+    },
+    "SIM-STRUCT-007.md": {
+      "sha256": "5f96618efff124c6",
+      "doc_id": "SIM-STRUCT-007",
+      "output": "40_structured/SIM-STRUCT-007 优惠层级与叠加规则表.md"
+    },
+    "SIM-STRUCT-008.md": {
+      "sha256": "f76d4b988bbe9fe8",
+      "doc_id": "SIM-STRUCT-008",
+      "output": "40_structured/SIM-STRUCT-008 类目退货率与备货参数基线.md"
+    },
+    "SIM-THR-001.md": {
+      "sha256": "60d1db0cb2db257f",
+      "doc_id": "SIM-THR-001",
+      "output": "20_expert_strategy/SIM-THR-001 毛利率分档决策表（叠加优惠后真实毛利率）.md"
+    },
+    "SIM-THR-002.md": {
+      "sha256": "4c0239b347ce3b2c",
+      "doc_id": "SIM-THR-002",
+      "output": "20_expert_strategy/SIM-THR-002 广告投放费用率建议区间.md"
+    },
+    "SIM-THR-003.md": {
+      "sha256": "9e13a2c4f7748584",
+      "doc_id": "SIM-THR-003",
+      "output": "20_expert_strategy/SIM-THR-003 保本 ROI 安全边际与止损放量规则.md"
+    },
+    "SIM-THR-004.md": {
+      "sha256": "51e3663afb415053",
+      "doc_id": "SIM-THR-004",
+      "output": "20_expert_strategy/SIM-THR-004 退款率与退货率红线.md"
+    },
+    "SIM-THR-005.md": {
+      "sha256": "7ee4737d209ec1eb",
+      "doc_id": "SIM-THR-005",
+      "output": "20_expert_strategy/SIM-THR-005 备货量、库存周转与断货风险阈值.md"
+    },
+    "SIM-THR-006.md": {
+      "sha256": "9142cdd0a837732b",
+      "doc_id": "SIM-THR-006",
+      "output": "20_expert_strategy/SIM-THR-006 加购成本与蓄水期达标阈值.md"
+    },
+    "SIM-THR-007.md": {
+      "sha256": "9e12e7a41ae0e7d1",
+      "doc_id": "SIM-THR-007",
+      "output": "20_expert_strategy/SIM-THR-007 CTR CVR 异常诊断阈值.md"
+    },
+    "SIM-THR-008.md": {
+      "sha256": "b68c2fb5b10b65ef",
+      "doc_id": "SIM-THR-008",
+      "output": "20_expert_strategy/SIM-THR-008 边际 ROI 拐点与预算调整步长.md"
+    },
+    "SIM-THR-009.md": {
+      "sha256": "ccc78bffdf8f3634",
+      "doc_id": "SIM-THR-009",
+      "output": "20_expert_strategy/SIM-THR-009 价格力与优惠竞争力阈值.md"
+    },
+    "SIM-THR-010.md": {
+      "sha256": "163a94006d62052c",
+      "doc_id": "SIM-THR-010",
+      "output": "20_expert_strategy/SIM-THR-010 中小商家现金流与资损警戒线.md"
+    },
+    "SIM-THR-011.md": {
+      "sha256": "c5ef1731088f976a",
+      "doc_id": "SIM-THR-011",
+      "output": "20_expert_strategy/SIM-THR-011 大促三阶段量化盯盘阈值.md"
+    },
+    "SIM-THR-012.md": {
+      "sha256": "9301f256ef794928",
+      "doc_id": "SIM-THR-012",
+      "output": "20_expert_strategy/SIM-THR-012 营销专家决策阈值一页速查表.md"
+    }
+  }
+}
