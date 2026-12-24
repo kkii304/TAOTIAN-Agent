@@ -864,7 +864,8 @@ def main():
     write_changelog(changelog, stats, args.check_only)
 
     if not args.check_only:
-        new_state = {"version": COMPILER_VERSION, "compiled_at": datetime.now().isoformat(timespec="seconds"),
+        new_state = {"version": COMPILER_VERSION,
+                     "compiled_at": state.get("compiled_at") if not changelog else datetime.now().isoformat(timespec="seconds"),
                      "applied_links": {k: sorted(v) for k, v in concept_info["applied_links"].items()},
                      "files": {d["raw_name"]: {"sha256": d["sha256"], "doc_id": d["doc_id"],
                                                "output": f"{LAYER_DIR[d['layer']]}/{d['filename']}.md"} for d in docs}}
