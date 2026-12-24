@@ -803,13 +803,14 @@ def main():
     build_conflicts(docs, changelog, args.check_only)
 
     # Obsidian 最小配置
-    (VAULT / ".obsidian/app.json").write_text(json.dumps({
-        "attachmentFolderPath": "60_assets", "useMarkdownLinks": False,
-        "newLinkFormat": "shortest", "alwaysUpdateLinks": True, "showLineNumber": False
-    }, ensure_ascii=False, indent=2), encoding="utf-8") if not args.check_only else None
-    (VAULT / ".obsidian/core-plugins.json").write_text(json.dumps([
-        "file-explorer", "global-search", "switcher", "graph", "backlink", "outgoing-link", "tag-pane", "page-preview"
-    ], ensure_ascii=False, indent=2), encoding="utf-8") if not args.check_only else None
+    if not args.check_only:
+        (VAULT / ".obsidian/app.json").write_bytes(json.dumps({
+            "attachmentFolderPath": "60_assets", "useMarkdownLinks": False,
+            "newLinkFormat": "shortest", "alwaysUpdateLinks": True, "showLineNumber": False
+        }, ensure_ascii=False, indent=2).encode("utf-8"))
+        (VAULT / ".obsidian/core-plugins.json").write_bytes(json.dumps([
+            "file-explorer", "global-search", "switcher", "graph", "backlink", "outgoing-link", "tag-pane", "page-preview"
+        ], ensure_ascii=False, indent=2).encode("utf-8"))
 
     verify_stats = verify(docs, concept_info, structured_files, changelog, args.check_only)
     stats = {"mode": mode, "scope": args.scope or "全部", "raw_total": len(docs),
@@ -826,7 +827,7 @@ def main():
                      "applied_links": {k: sorted(v) for k, v in concept_info["applied_links"].items()},
                      "files": {d["raw_name"]: {"sha256": d["sha256"], "doc_id": d["doc_id"],
                                                "output": f"{LAYER_DIR[d['layer']]}/{d['filename']}.md"} for d in docs}}
-        STATE_PATH.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        STATE_PATH.write_bytes(json.dumps(new_state, ensure_ascii=False, indent=2).encode("utf-8"))
 
     print(f"编译完成 [{mode}]：raw {len(docs)} 篇，本次编译 {len(to_compile)} 篇，跳过 {skipped} 篇"
           f"（实际写盘 {len(changelog)} 个文件，其中 Wiki 页 {len(to_compile)} 个）")
