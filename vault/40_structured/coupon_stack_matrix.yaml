@@ -1,0 +1,14 @@
+# 优惠券叠加矩阵
+source_doc_id: "SIM-STRUCT-001"
+source_level: "L3"
+effective_date: "2026-11-01"
+expire_date: "2027-12-31"
+note: "L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准"
+rules:
+  - {left: "店铺级优惠券", right: "跨店级优惠(跨店满减/品类券/消费券)", stackable: true}
+  - {left: "店铺级优惠券", right: "单品级优惠(单品宝)", stackable: true}
+  - {left: "店铺级优惠券", right: "赠品/淘金币/红包", stackable: true}
+  - {left: "店铺级优惠券", right: "其他店铺级优惠券", stackable: false}
+  - {left: "店铺级优惠券", right: "店铺宝(多件优惠)", stackable: false}
+  - {left: "店铺券", right: "商品券(圈品重叠)", stackable: false, rule: "只生效最优一张"}
+  - {left: "一件SKU", right: "优惠券核销上限", stackable: false, rule: "至多核销1张券"}

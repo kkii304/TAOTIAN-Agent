@@ -1,0 +1,11 @@
+# 活动类型计入最低价矩阵
+source_doc_id: "SIM-STRUCT-005"
+source_level: "L3"
+effective_date: "2026-11-01"
+expire_date: "2027-12-31"
+note: "L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准"
+rules:
+  - {activity: "平台特大型(双11/618/超级88)", counts_into: "超级立减最低价: 否(活动商品); 是(非活动商品/官方立减)"}
+  - {activity: "主题营销", counts_into: "超级立减最低价: 是"}
+  - {activity: "超级立减", counts_into: "行业大型/平台大型/平台特大型: 是; 主题营销/聚划算/百亿补贴/天天热卖/淘宝秒杀: 否"}
+  - {note: "以 RAW-L1-002 与 RAW-L1-007 官方矩阵为准，本表仅作演示"}

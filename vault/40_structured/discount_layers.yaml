@@ -1,0 +1,11 @@
+# 优惠层级与叠加规则表
+source_doc_id: "SIM-STRUCT-007"
+source_level: "L3"
+effective_date: "2026-11-01"
+expire_date: "2027-12-31"
+note: "L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准"
+rules:
+  - {layer: "跨店级", items: "跨店满减/品类券/消费券", rule: "独立判门槛, 与店铺级平行叠加"}
+  - {layer: "店铺级", items: "店铺券/商品券/店铺宝", rule: "同级互斥, 一件SKU至多1张券"}
+  - {layer: "单品级", items: "单品宝/活动价", rule: "部分与活动价互斥, 活动价优先"}
+  - {layer: "其他", items: "赠品/淘金币/红包", rule: "通常与上述可叠加"}

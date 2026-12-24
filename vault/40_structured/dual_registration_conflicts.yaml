@@ -1,0 +1,10 @@
+# 活动双报冲突矩阵
+source_doc_id: "SIM-STRUCT-006"
+source_level: "L3"
+effective_date: "2026-11-01"
+expire_date: "2027-12-31"
+note: "L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准"
+rules:
+  - {activity: "超级立减", pair: "双11预售/现货、大促现货、聚划算/百亿补贴、超级品类日", dual: true}
+  - {activity: "超级立减", pair: "主题营销、服饰夏上新", dual: false}
+  - {note: "以当期招商规则为准"}

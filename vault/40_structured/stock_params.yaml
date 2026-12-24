@@ -1,0 +1,11 @@
+# 备货系数与补货阈值参数表
+source_doc_id: "SIM-STRUCT-004"
+source_level: "L3"
+effective_date: "2026-11-01"
+expire_date: "2027-12-31"
+note: "L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准"
+rules:
+  - {segment: "小商家", flow_factor: "1.3-1.6", volatility_factor: 1.2}
+  - {segment: "中商家", flow_factor: "1.5-2.0", volatility_factor: 1.3}
+  - {segment: "大商家爆品", flow_factor: "2.0-3.0", volatility_factor: 1.4}
+  - {name: "补货触发点", expr: "活动期日均销量 * (补货提前期 + 复核周期) * 波动系数"}
