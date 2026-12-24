@@ -3,8 +3,8 @@ title: "OAIPL"
 type: "concept"
 category: "人群与工具"
 aliases: ["OAIPL"]
-related_concepts: ["DMP", "AIPL", "万相台", "加购成本", "达摩盘"]
-source_doc_ids: ["SIM-GEN-020", "SIM-GLOSS-006", "SIM-OPS-015"]
+related_concepts: ["DMP", "万相台", "达摩盘", "AIPL", "加购成本"]
+source_doc_ids: ["RAW-L2-018", "SIM-GEN-020", "SIM-GLOSS-006", "SIM-OPS-015"]
 updated_at: "2026-12-25"
 ---
 
@@ -22,18 +22,19 @@ updated_at: "2026-12-25"
 
 ## 相关概念（双向链接）
 
-- [[concept-DMP|DMP]]（共现 3 篇）
+- [[concept-DMP|DMP]]（共现 4 篇）
+- [[concept-万相台|万相台]]（共现 3 篇）
+- [[concept-达摩盘|达摩盘]]（共现 3 篇）
 - [[concept-AIPL|AIPL]]（共现 2 篇）
-- [[concept-万相台|万相台]]（共现 2 篇）
 - [[concept-加购成本|加购成本]]（共现 2 篇）
-- [[concept-达摩盘|达摩盘]]（共现 2 篇）
 
 ## 反向链接（Backlinks）
 
+- [[RAW-L2-018 阿里妈妈 2026 618 AI万相投放真实数据与商家案例]] · `L2` — 阿里妈妈 2026 618 AI万相投放真实数据与商家案例
 - [[SIM-GEN-020 平台经营分析工具词典]] · `L3` — 平台经营分析工具词典
 - [[SIM-GLOSS-006 人群、资产与内容营销术语]] · `L3` — 人群、资产与内容营销术语
 - [[SIM-OPS-015 达摩盘人群圈选与投放绑定]] · `L3` — 达摩盘人群圈选与投放绑定
 
 ## 引用来源
 
-共 **3** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
+共 **4** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。

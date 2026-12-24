@@ -3,8 +3,8 @@ title: "全站推广"
 type: "concept"
 category: "人群与工具"
 aliases: ["全站推广"]
-related_concepts: ["SKU", "加购成本", "爆发期", "蓄水期"]
-source_doc_ids: ["SIM-STRAT-027"]
+related_concepts: ["爆发期", "CTR", "DMP", "OAIPL", "消费券"]
+source_doc_ids: ["RAW-L2-018", "SIM-STRAT-027"]
 updated_at: "2026-12-25"
 ---
 
@@ -22,15 +22,17 @@ updated_at: "2026-12-25"
 
 ## 相关概念（双向链接）
 
-- [[concept-SKU|SKU]]（共现 1 篇）
-- [[concept-加购成本|加购成本]]（共现 1 篇）
-- [[concept-爆发期|爆发期]]（共现 1 篇）
-- [[concept-蓄水期|蓄水期]]（共现 1 篇）
+- [[concept-爆发期|爆发期]]（共现 2 篇）
+- [[concept-CTR|CTR]]（共现 1 篇）
+- [[concept-DMP|DMP]]（共现 1 篇）
+- [[concept-OAIPL|OAIPL]]（共现 1 篇）
+- [[concept-消费券|消费券]]（共现 1 篇）
 
 ## 反向链接（Backlinks）
 
+- [[RAW-L2-018 阿里妈妈 2026 618 AI万相投放真实数据与商家案例]] · `L2` — 阿里妈妈 2026 618 AI万相投放真实数据与商家案例
 - [[SIM-STRAT-027 渠道预算分配模型]] · `L3` — 渠道预算分配模型
 
 ## 引用来源
 
-共 **1** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
+共 **2** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。

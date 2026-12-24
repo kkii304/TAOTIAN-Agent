@@ -172,20 +172,23 @@ def build_structured_files(changelog: list, check_only: bool = False) -> dict:
     out = VAULT / "40_structured"
     files = {}
 
-    def yml(name, doc_id, title, data):
-        lines = [f"# {title}", f"source_doc_id: \"{doc_id}\"", "source_level: \"L3\"",
+    def yml(name, doc_id, title, data, source_level="L3"):
+        note = ("L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准" if source_level == "L3"
+                else "L2 公开真实数据整理，非平台官方统计承诺；引用须标注来源与口径")
+        lines = [f"# {title}", f"source_doc_id: \"{doc_id}\"", f"source_level: \"{source_level}\"",
                  "effective_date: \"2026-11-01\"", "expire_date: \"2027-12-31\"",
-                 "note: \"L3 自编模拟，非平台官方规定；冲突时以 L1 官方规则为准\"", "rules:"]
+                 f"note: \"{note}\"", "rules:"]
         for item in data:
             lines.append(f"  - {item}")
         write_if_changed(out / name, "\n".join(lines) + "\n", changelog, "结构化表", doc_id, check_only)
         files[doc_id] = name
 
-    def tbl(name, doc_id, title, header, rows):
+    def tbl(name, doc_id, title, header, rows, source_level="L3"):
         import io
+        note = "DEMO/模拟专家经验，非平台官方规定" if source_level == "L3" else "L2 公开真实数据整理，非平台官方统计承诺"
         buf = io.StringIO()
         w = csv.writer(buf)
-        w.writerow(["# source_doc_id:" + doc_id, "# source_level:L3", "# note:DEMO/模拟专家经验，非平台官方规定"])
+        w.writerow(["# source_doc_id:" + doc_id, "# source_level:" + source_level, "# note:" + note])
         w.writerow(header)
         w.writerows(rows)
         write_if_changed(out / name, buf.getvalue().replace("\r\n", "\n"), changelog, "结构化表", doc_id, check_only)
@@ -261,6 +264,44 @@ def build_structured_files(changelog: list, check_only: bool = False) -> dict:
         [["小商家", "日常", "5%-10%", "10-20"], ["小商家", "大促爆发", "8%-15%", "6.7-12.5"],
          ["中商家", "蓄水期", "10%-18%", "5.6-10"], ["中商家", "爆发期", "12%-22%", "4.5-8.3"],
          ["大商家", "全周期", "10%-25%", "4-10"], ["新品", "冷启动(限预算)", "15%-30%", "3.3-6.7"]])
+
+    # L2 公开真实数据整理（非平台官方统计承诺）
+    tbl("category_ad_benchmark.csv", "RAW-L2-023", "淘宝天猫类目投放基准参考（第三方整理，非官方）",
+        ["category", "metric", "low", "mean", "high", "excellent", "note"],
+        [["服饰鞋包", "CVR", "1.0%", "2.5%", "4.0%", "6.0%", "易通整理，非平台官方"],
+         ["服饰鞋包", "CTR", "3.0%", "5.0%", "8.0%", "12.0%", "CTR 提升降低 CPC"],
+         ["服饰鞋包", "加购率", "8.0%", "12.0%", "18.0%", "25.0%", "高加购低转化=等大促"],
+         ["服饰鞋包", "CPC", "0.3元", "0.8元", "1.8元", "3.0元", "越低越好"],
+         ["服饰鞋包", "ROAS", "1.5", "3.0", "5.0", "8.0", "盈亏平衡ROAS=1÷毛利率"],
+         ["服饰鞋包", "毛利率", "40%", "55%", "65%", "75%", "非平台官方"],
+         ["数码3C", "CVR", "0.5%", "1.5%", "3.0%", "5.0%", "易通整理，非平台官方"],
+         ["数码3C", "CTR", "1.5%", "3.0%", "5.0%", "7.0%", "非平台官方"],
+         ["数码3C", "加购率", "3.0%", "6.0%", "10.0%", "15.0%", "非平台官方"],
+         ["数码3C", "CPC", "0.8元", "2.0元", "4.0元", "8.0元", "参数比价决策链长"],
+         ["数码3C", "ROAS", "2.0", "4.0", "6.0", "10.0", "盈亏平衡ROAS=1÷毛利率"],
+         ["数码3C", "毛利率", "5%", "15%", "25%", "40%", "非平台官方"]],
+        source_level="L2")
+
+    tbl("real_2026_campaign_metrics.csv", "RAW-L2-018", "2026 天猫大促与阿里妈妈真实公开数据汇总",
+        ["source_doc_id", "event", "metric", "value", "caveat"],
+        [["RAW-L2-016", "2026双11", "参与规模", "100万品牌/7200万款商品/6万新商家", "天猫发布会，初步统计"],
+         ["RAW-L2-016", "2026双11", "88VIP会员", "约6400万（截至2026年6月）", "同比双位数增长"],
+         ["RAW-L2-016", "2026双11", "开卖4小时", "124品牌破亿/27681品牌超去年全天", "阶段数据"],
+         ["RAW-L2-017", "2026 618", "第一阶段", "4万+品牌翻倍/破亿品牌+40%/千万新品+60%", "天猫披露，非全周期"],
+         ["RAW-L2-017", "2026 618", "复购率", "美妆、服饰均突破40%", "核心消费品类"],
+         ["RAW-L2-018", "2026 618", "AI万相", "30亿次决策/超百万商家/整体ROI同比+20%", "含大促水位抬升，非全归因AI"],
+         ["RAW-L2-018", "2026 618", "分工具ROI", "关键词+30%/货品全站+20%/人群+27%", "同比提升"],
+         ["RAW-L2-018", "2026 618", "无界智惠券", "超10亿补贴/日均增量成交超3亿/惠及20万商家", "平台披露"],
+         ["RAW-L2-018", "2026 618", "内容场", "超级短视频成交+110%新客>80%/店播商家+25% ROI+25%", "平台披露"],
+         ["RAW-L2-019", "2026双11", "大盘增速", "首轮综合电商10263亿同比+2.4%（星图）", "花旗口径>4%，含即时零售约10%"],
+         ["RAW-L2-019", "2026双11", "商家现实", "AI效率约3倍，但天猫店首周成交仅+15%~20%", "单个多平台商家访谈"],
+         ["RAW-L2-020", "2026双11", "生意管家", "累计帮500万商家省千亿级成本/效率+80%/增量+30%", "截至2026财年，平台披露"],
+         ["RAW-L2-022", "2026", "快消市场", "1-8月销售额+0.1%/户均花费-1%/频次+4.2%", "CTR报告"],
+         ["RAW-L2-022", "2026", "新品存活率", "2022年31%→2024年22%", "CTR演讲"],
+         ["RAW-L2-022", "2026", "货架vs直播复购", "营养保健品30天：货架15%-20%，直播<5%", "行业调研"],
+         ["RAW-L2-024", "2026双11", "万相点睛案例", "珀莱雅支付ROI>13占GMV45%；桂格新客近60%", "平台遴选头部样本，不可外推"],
+         ["RAW-L2-026", "2026 618", "类目格局", "天猫宠物份额64%/成交+60%；淘天美妆44.8%", "网经社/易观口径"]],
+        source_level="L2")
 
     return files
 
@@ -460,7 +501,7 @@ def build_index_md(docs: list, concept_info: dict, structured_files: dict, chang
     write_if_changed(VAULT / "INDEX.md", "\n".join(lines), changelog, "总索引", "INDEX.md 全量摘要", check_only)
 
 
-def build_moc(docs: list, concept_count: int, changelog: list, check_only: bool) -> None:
+def build_moc(docs: list, concept_count: int, structured_count: int, changelog: list, check_only: bool) -> None:
     by_layer = defaultdict(list)
     for d in docs:
         by_layer[d["layer"]].append(d)
@@ -469,7 +510,7 @@ def build_moc(docs: list, concept_count: int, changelog: list, check_only: bool)
            f"共 **{len(docs)}** 篇 Wiki 页（L1 {sum(1 for d in docs if d['source_level']=='L1')} / "
            f"L2 {sum(1 for d in docs if d['source_level']=='L2')} / "
            f"L3 {sum(1 for d in docs if d['source_level']=='L3')}），"
-           f"**{concept_count}** 篇概念百科页，结构化规则表 **10** 份。", "",
+           f"**{concept_count}** 篇概念百科页，结构化规则表 **{structured_count}** 份。", "",
            "## 分层导航", ""]
     for layer in ["platform_rules", "expert_strategy", "general_knowledge", "structured"]:
         moc.append(f"### {LAYER_CN[layer]}（{len(by_layer[layer])} 篇）")
@@ -797,7 +838,7 @@ def main():
         doc_assets[img.stem] = [d["filename"] for d in docs if img.stem in d["body"] or img.stem in d["title"]]
     image_count = build_asset_pages(changelog, args.check_only, doc_assets)
     build_index_md(docs, concept_info, structured_files, changelog, args.check_only)
-    build_moc(docs, len(concept_info["by_name"]), changelog, args.check_only)
+    build_moc(docs, len(concept_info["by_name"]), len(structured_files), changelog, args.check_only)
     build_scene_nav(docs, changelog, args.check_only)
     build_policy_and_gap(changelog, args.check_only)
     build_conflicts(docs, changelog, args.check_only)
