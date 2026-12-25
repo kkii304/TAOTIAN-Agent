@@ -11,7 +11,7 @@ applicable_scene: ["相似品跟投", "竞争拉新", "拦截"]
 authority: 40
 summary: "新品跟投快速打标、借爆款建立人群画像；抢夺相似商品的搜索流量人群；竞争拉新，撬动竞争商品的客群。"
 core_concepts: []
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-031"]
 tags: ["L3", "expert_strategy", "相似品跟投", "竞争拉新", "拦截"]
 status: "active"

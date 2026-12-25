@@ -11,7 +11,7 @@ applicable_scene: ["活动退出", "申诉", "止损"]
 authority: 40
 summary: "天猫帮助中心提供「天猫活动自助退出」入口，商品玩法与全店玩法均可提交退出申请；发现报名价设错或连档让利超预算时，应优先核查是否仍可撤报名重报；不可撤报名时，联系行业小二或平台客服提交价格错误截图与说明，争取特例处理。"
 core_concepts: ["锁价", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-008"]
 tags: ["L3", "platform_rules", "活动退出", "申诉", "止损"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["补货", "安全库存", "中大规模"]
 authority: 40
 summary: "计算补货提前期 L（供应商生产 + 物流 + 入仓上架天数）；安全库存 = 活动期日均销量 × L × 波动系数；当可用库存 ≤ 安全库存 + L 内预计销量时触发补货。"
 core_concepts: ["安全库存", "补货触发点", "限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-007"]
 tags: ["L3", "expert_strategy", "补货", "安全库存", "中大规模"]
 status: "active"

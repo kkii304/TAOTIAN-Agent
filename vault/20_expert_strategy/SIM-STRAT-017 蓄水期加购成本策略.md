@@ -11,7 +11,7 @@ applicable_scene: ["蓄水期", "加购成本", "人群蓄水"]
 authority: 40
 summary: "蓄水期唯一核心指标是加购成本，而非当天ROI；用直通车、万相台拉意向流量，逛逛与短视频做内容种草，老客名单大促前一周做专属预告；案例：家居店加购成本从18元压至11元，爆发期同预算成交翻倍。"
 core_concepts: ["加购成本", "赛马机制", "万相台", "直通车", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-017"]
 tags: ["L3", "expert_strategy", "蓄水期", "加购成本", "人群蓄水"]
 status: "active"

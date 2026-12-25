@@ -11,7 +11,7 @@ applicable_scene: ["情景推演", "敏感性", "不确定性"]
 authority: 40
 summary: "不做单点流量/CTR/CVR 预测，改用保守 / 基准 / 乐观三档情景输出盈亏区间；三档参数可由商家历史 30 天基线 ± 浮动比例生成，并允许商家手改；敏感性矩阵回答「转化率每降 0.1pp 少赚多少」「ROI 每降 1 亏多少」。"
 core_concepts: ["净成交", "有效订单", "CVR", "保本单量"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-005"]
 tags: ["L3", "general_knowledge", "情景推演", "敏感性", "不确定性"]
 status: "active"

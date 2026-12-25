@@ -11,7 +11,7 @@ applicable_scene: ["0元单", "税负", "退款"]
 authority: 40
 summary: "大额店铺券与跨店满减叠加可能导致0元订单，跨店满减按子订单剩余金额继续分摊直至0元；产生0元单需按相关法律法规履行税负代扣缴义务；实付款0元订单不可部分退款，仅支持全部退款。"
 core_concepts: ["平行优惠", "跨店满减", "店铺券", "核销", "优惠分摊", "0元单分摊", "资损", "营销健康中心"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-024"]
 tags: ["L3", "platform_rules", "0元单", "税负", "退款"]
 status: "active"

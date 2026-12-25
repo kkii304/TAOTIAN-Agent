@@ -11,7 +11,7 @@ applicable_scene: ["返场", "复盘", "达成率"]
 authority: 40
 summary: "返场期收缩大力度优惠、清理库存、承接预热剩余加购人群、对未成交潜客小额召回；预算阶梯下调，不直接关停推广，承接大促剩余流量；复盘重点看达成率：既定指标是否达成、同比去年整体变化、差评与退货归因。"
 core_concepts: ["加购成本", "限购", "蓄水期", "爆发期", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-020"]
 tags: ["L3", "expert_strategy", "返场", "复盘", "达成率"]
 status: "active"

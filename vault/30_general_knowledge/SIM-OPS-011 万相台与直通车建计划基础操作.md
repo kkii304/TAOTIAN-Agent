@@ -11,7 +11,7 @@ applicable_scene: ["万相台", "直通车", "投放", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 万相台 / 直通车 → 新建推广计划；选择投放目标：上新、拉新、促成交或收割，与活动阶段匹配；选择货品与人群/关键词，设置日预算与出价方式。"
 core_concepts: ["净成交", "毛利率", "真实毛利率", "保本ROI", "边际ROI", "退货损耗", "平行优惠", "限购"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-011"]
 tags: ["L3", "general_knowledge", "万相台", "直通车", "投放", "操作"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["小商家", "参与SOP", "避坑"]
 authority: 40
 summary: "只选1–2个与店铺人群契合的活动，不广撒网；报名前用体检表逐 SKU 核对近30天最低价、类目让利档位与叠加后毛利；优先少SKU、稳利润的货盘，避免连档让利摊薄精力与资金。"
 core_concepts: ["平行优惠", "官方立减", "锁价", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-034"]
 tags: ["L3", "expert_strategy", "小商家", "参与SOP", "避坑"]
 status: "active"

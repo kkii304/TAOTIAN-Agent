@@ -11,7 +11,7 @@ applicable_scene: ["备货公式", "分批入仓", "断货代价"]
 authority: 40
 summary: "建议备货量 = 去年同期大促销量 × 1.5 × 预期增长系数；首次参加大促：平日月均销量 × 3 作保守估算，再 × 1.5 作安全库存缓冲；分批入仓：D-30前70%入前置仓，30%留中央仓作补货缓冲。"
 core_concepts: ["售罄率", "安全库存", "备货系数", "补货触发点", "限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-022"]
 tags: ["L3", "expert_strategy", "备货公式", "分批入仓", "断货代价"]
 status: "active"

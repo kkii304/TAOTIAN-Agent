@@ -11,7 +11,7 @@ applicable_scene: ["活动库存", "限购", "超卖"]
 authority: 40
 summary: "大促报名后，活动周期内库存只允许增加、不允许向下调低，编辑框不可下调；预估缺货时不应强行调低库存，可设置每人限购1/2件控制爆单与超卖；预售订单支付定金不占用现货库存，支付尾款后才扣减库存。"
 core_concepts: ["限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-013"]
 tags: ["L3", "platform_rules", "活动库存", "限购", "超卖"]
 status: "active"

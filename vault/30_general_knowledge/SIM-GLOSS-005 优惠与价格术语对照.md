@@ -11,7 +11,7 @@ applicable_scene: ["平行优惠", "最低标价", "普惠券后价", "官方立
 authority: 40
 summary: "| 术语 | 含义 | 关键边界 |；|---|---|---|；| 标价 / 活动价 | 商品页面展示价格 / 报名活动后生效的价格 | 报名后锁价，活动价不可上调，部分活动可降价 |。"
 core_concepts: ["SKU", "客单价", "履约成本", "平行优惠", "官方立减", "超级立减", "跨店满减", "店铺券"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-005"]
 tags: ["L3", "general_knowledge", "平行优惠", "最低标价", "普惠券后价", "官方立减", "术语"]
 status: "active"

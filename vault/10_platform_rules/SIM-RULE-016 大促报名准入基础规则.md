@@ -11,7 +11,7 @@ applicable_scene: ["准入", "体验分", "违规扣分"]
 authority: 40
 summary: "准入门槛通常包含店铺综合体验分、违规扣分、发货时效等硬指标；报不上应先核查准入条件，不要反复提交报名；承诺48小时内发货却无法履约，可能导致下链接与权重下降，重上链接后销量恢复困难。"
 core_concepts: ["安全库存", "备货系数", "发货时效", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-016"]
 tags: ["L3", "platform_rules", "准入", "体验分", "违规扣分"]
 status: "active"

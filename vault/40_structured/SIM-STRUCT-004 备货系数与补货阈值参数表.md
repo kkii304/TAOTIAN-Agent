@@ -11,7 +11,7 @@ applicable_scene: ["备货系数", "补货阈值", "结构化"]
 authority: 40
 summary: "小商家：流量系数 1.3–1.6，波动系数 1.2；中商家：流量系数 1.5–2.0，波动系数 1.3；大商家爆品：流量系数 2.0–3.0，波动系数 1.4。"
 core_concepts: ["安全库存", "备货系数", "补货触发点"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-004"]
 tags: ["L3", "structured", "备货系数", "补货阈值", "结构化"]
 status: "active"

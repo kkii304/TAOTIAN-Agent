@@ -11,7 +11,7 @@ applicable_scene: ["活动退出", "撤销报名", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 活动报名 → 已报名活动 → 活动商品管理 → 撤销报名；筛选需要退出的活动与 SKU，查看退出截止时间与是否支持自助退出；核对退出后是否影响连档后续场次与已承诺库存。"
 core_concepts: ["最低标价", "最低价校验", "价保", "锁价", "资损", "限购", "千牛", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-006"]
 tags: ["L3", "general_knowledge", "活动退出", "撤销报名", "操作"]
 status: "active"

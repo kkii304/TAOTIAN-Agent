@@ -11,7 +11,7 @@ applicable_scene: ["渠道预算", "全站推广", "关键词"]
 authority: 40
 summary: "适合80%店铺的渠道预算模型：全站推广（单品+全店）占比最大，承担综合拉新与收割；关键词计划20%–25%：做词路与控词路精准性；超级短视频10%–15%：内容拉新与种草。"
 core_concepts: ["SKU", "加购成本", "全站推广", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-027"]
 tags: ["L3", "expert_strategy", "渠道预算", "全站推广", "关键词"]
 status: "active"

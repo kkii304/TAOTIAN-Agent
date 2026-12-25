@@ -11,7 +11,7 @@ applicable_scene: ["优惠券", "面额分层", "毛利保护"]
 authority: 40
 summary: "小面值券（5–10 元）用于首页引流与全店覆盖，门槛低但资损可控；大面值券（50–100 元）仅绑定高毛利商品或特定货盘，避免被低毛利爆款核销；按「券面额 ÷ 商品毛利」计算券消耗率，超过阈值需收紧适用品范围。"
 core_concepts: ["平行优惠", "店铺券", "商品券", "核销", "资损"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-004"]
 tags: ["L3", "expert_strategy", "优惠券", "面额分层", "毛利保护"]
 status: "active"

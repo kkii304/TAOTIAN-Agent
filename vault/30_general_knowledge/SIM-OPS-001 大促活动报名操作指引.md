@@ -11,7 +11,7 @@ applicable_scene: ["报名流程", "入口", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 活动报名 / 招商中心 → 选择对应大促场次（也可从官方招商页面链接直达）；阅读招商规则与让利档位，记录报名起止时间、售卖期与是否连档；选择报名商品，按 SKU 核对标价、活动价、库存与近 30 天最低价。"
 core_concepts: ["SKU", "退货损耗", "平行优惠", "官方立减", "跨店满减", "店铺券", "商品券", "单品宝"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-001"]
 tags: ["L3", "general_knowledge", "报名流程", "入口", "操作"]
 status: "active"

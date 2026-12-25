@@ -11,7 +11,7 @@ applicable_scene: ["PPC", "CPA", "ROAS", "增量ROI"]
 authority: 40
 summary: "PPC（平均点击花费）= 推广消耗 ÷ 点击量；CPA（获客成本）= 推广消耗 ÷ 转化数；有效获客成本按有效订单（扣退款）计算；ROAS / 推广ROI = 成交额 ÷ 广告消耗；真实ROAS应基于有效成交额并计入平台费、物流、退货折损。"
 core_concepts: ["净成交", "有效订单"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-011"]
 tags: ["L3", "general_knowledge", "PPC", "CPA", "ROAS", "增量ROI"]
 status: "active"

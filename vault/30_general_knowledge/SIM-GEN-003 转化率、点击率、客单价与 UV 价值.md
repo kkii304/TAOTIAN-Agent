@@ -11,7 +11,7 @@ applicable_scene: ["转化率", "点击率", "UV价值"]
 authority: 40
 summary: "点击率 CTR = 点击量 ÷ 曝光量；转化率 CVR = 支付订单数 ÷ 访客数（或点击量，须注明口径）；客单价 = 支付金额 ÷ 支付订单数。"
 core_concepts: ["GMV", "UV", "CTR", "CVR", "UV价值", "客单价", "加购成本", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-003"]
 tags: ["L3", "general_knowledge", "转化率", "点击率", "UV价值"]
 status: "active"

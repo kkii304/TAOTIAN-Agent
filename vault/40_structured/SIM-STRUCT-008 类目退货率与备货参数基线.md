@@ -11,7 +11,7 @@ applicable_scene: ["退货率", "备货参数", "结构化"]
 authority: 40
 summary: "服饰：退货率基线 35%，备货系数 1.5，波动系数 1.4；美妆：退货率基线 18%，备货系数 1.4，波动系数 1.3；保健食品：退货率基线 12%，备货系数 1.3，波动系数 1.2。"
 core_concepts: ["退货损耗", "安全库存", "备货系数", "退货率"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-008"]
 tags: ["L3", "structured", "退货率", "备货参数", "结构化"]
 status: "active"

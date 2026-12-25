@@ -11,7 +11,7 @@ applicable_scene: ["爆发期", "盯盘", "纠偏"]
 authority: 40
 summary: "爆发期最少30分钟盯一次盘，成熟大店10–15分钟一次；重点监控：预算是否充足/超配、投产表现、库存预警、小时GMV与实时转化率；流量缺口补预算；转化下滑核查价格与详情页；库存报警立刻对接供应链补货。"
 core_concepts: ["CVR", "补货触发点", "限购", "千牛", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-019"]
 tags: ["L3", "expert_strategy", "爆发期", "盯盘", "纠偏"]
 status: "active"

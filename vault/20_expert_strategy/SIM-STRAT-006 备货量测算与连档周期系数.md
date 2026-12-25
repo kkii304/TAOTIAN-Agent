@@ -11,7 +11,7 @@ applicable_scene: ["备货", "库存", "大促系数"]
 authority: 40
 summary: "基础备货 = 近 30 天日均销量 × 活动预计天数 × 大促流量系数；连档周期越长，资金占用越久，需引入资金周转约束而非只看销量；高退货类目按「预计销量 ÷ (1 − 退货率)」修正备货，避免净成交不足。"
 core_concepts: ["净成交", "退货损耗", "安全库存", "备货系数", "退货率", "限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-006"]
 tags: ["L3", "expert_strategy", "备货", "库存", "大促系数"]
 status: "active"

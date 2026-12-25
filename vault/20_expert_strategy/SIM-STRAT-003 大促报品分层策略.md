@@ -11,7 +11,7 @@ applicable_scene: ["选品", "报品", "货盘分层"]
 authority: 40
 summary: "爆款引流层：高转化、低毛利，承担流量与榜单任务，严控优惠叠加避免资损；利润款层：中等转化、高毛利，承担利润，配置小面额券而非大额满减；清仓款层：高库存、低周转，可用较高让利换现金与库存周转。"
 core_concepts: ["加购成本", "保本ROI", "平行优惠", "官方立减", "跨店满减", "资损", "周转天数", "限购"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-003"]
 tags: ["L3", "expert_strategy", "选品", "报品", "货盘分层"]
 status: "active"

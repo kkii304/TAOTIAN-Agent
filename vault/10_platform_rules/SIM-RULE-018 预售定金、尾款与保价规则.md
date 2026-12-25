@@ -11,7 +11,7 @@ applicable_scene: ["预售", "定金", "尾款", "保价"]
 authority: 40
 summary: "预售商品标价与券后价均不得高于现货活动价；预售自尾款支付起算保价，现货自付款起算保价；价保期内若同店同商品更低价，消费者可申请退差；定金膨胀（如付100抵150）需注意定金不退条款与尾款支付提醒。"
 core_concepts: ["价保"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-018"]
 tags: ["L3", "platform_rules", "预售", "定金", "尾款", "保价"]
 status: "active"

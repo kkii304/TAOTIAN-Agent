@@ -11,7 +11,7 @@ applicable_scene: ["净利", "综合成本", "退货损耗"]
 authority: 40
 summary: "净利 = 售价 − 货品成本 − 平台扣点 − 推广费 − 退货损耗 − 履约与人工分摊；综合成本 = 货品成本 + 平台扣点 + 推广费 + 快递 + 包装耗材 + 退货损耗 + 人工分摊；常见漏算项：退货损耗、推广费、包装耗材、运费险、资金占用。"
 core_concepts: ["净利率", "履约成本", "退货损耗", "跨店满减", "优惠分摊", "运费险"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-013"]
 tags: ["L3", "general_knowledge", "净利", "综合成本", "退货损耗"]
 status: "active"

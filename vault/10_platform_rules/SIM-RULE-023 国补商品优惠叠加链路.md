@@ -11,7 +11,7 @@ applicable_scene: ["国补", "叠加", "大促"]
 authority: 40
 summary: "国补商品典型叠加链路：原价 → 国补20% → 国补消费券 → 品类券9折 → 官方立减85折；国补与平台优惠叠加后让利幅度显著，极易击穿成本线；测算时须逐层复现叠加顺序，并单独校验国补商品的毛利底线。"
 core_concepts: ["平行优惠", "官方立减", "品类券", "消费券", "国补"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-023"]
 tags: ["L3", "platform_rules", "国补", "叠加", "大促"]
 status: "active"

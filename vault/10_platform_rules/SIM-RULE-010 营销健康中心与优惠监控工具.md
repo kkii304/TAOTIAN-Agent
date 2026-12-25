@@ -11,7 +11,7 @@ applicable_scene: ["营销健康中心", "优惠监控", "资损预警"]
 authority: 40
 summary: "千牛「营销健康中心」可设置资损风险预警，对到手价低于成本线的 SKU 提前提示；「优惠监控」可查询未来 30 天内任一 SKU 的预测最低到手价；工具预测值可作为交叉核验依据，但最终以平台结算与实时规则为准。"
 core_concepts: ["资损", "营销健康中心", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-010"]
 tags: ["L3", "platform_rules", "营销健康中心", "优惠监控", "资损预警"]
 status: "active"

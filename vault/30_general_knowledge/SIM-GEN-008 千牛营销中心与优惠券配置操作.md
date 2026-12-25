@@ -11,7 +11,7 @@ applicable_scene: ["千牛", "优惠券配置", "操作"]
 authority: 40
 summary: "入口：千牛 → 营销中心 → 优惠券 / 店铺营销工具；配置要素：券类型、面额、门槛、生效时间、适用商品范围、单用户限领张数；店铺券圈选全店，商品券圈选指定商品；二者圈品重叠时只生效最优一张。"
 core_concepts: ["店铺券", "商品券", "资损", "营销健康中心", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-008"]
 tags: ["L3", "general_knowledge", "千牛", "优惠券配置", "操作"]
 status: "active"

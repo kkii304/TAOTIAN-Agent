@@ -11,7 +11,7 @@ applicable_scene: ["预热期", "预售", "到手价"]
 authority: 40
 summary: "预热期目标是把「想买」变成「等着买」，不是降价，而是给明确购买理由；提前公布到手价，让用户明确大促当天便宜多少；用预售定金锁定人群，定金门槛不要过高；定金比例建议售价20%–30%。"
 core_concepts: ["CVR", "加购成本", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-018"]
 tags: ["L3", "expert_strategy", "预热期", "预售", "到手价"]
 status: "active"

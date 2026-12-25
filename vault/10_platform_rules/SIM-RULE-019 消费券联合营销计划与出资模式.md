@@ -11,7 +11,7 @@ applicable_scene: ["消费券", "平台补贴", "出资模式"]
 authority: 40
 summary: "报名超级立减等活动的商品有机会参与「消费券联合营销计划」；出资模式分平台全资、平台与商家混合出资、商家全资三种；商家应优先核对可申报的平台补贴与国补适配品类，避免全部让利自担。"
 core_concepts: ["官方立减", "超级立减", "消费券", "国补"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-019"]
 tags: ["L3", "platform_rules", "消费券", "平台补贴", "出资模式"]
 status: "active"

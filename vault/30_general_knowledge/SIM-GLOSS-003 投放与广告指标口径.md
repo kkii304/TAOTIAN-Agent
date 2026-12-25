@@ -11,7 +11,7 @@ applicable_scene: ["ROI", "ROAS", "PPC", "CPA", "CPC", "CPM", "术语"]
 authority: 40
 summary: "| 术语 | 含义 | 商家决策中的用法 |；|---|---|---|；| CPC | Cost Per Click，单次点击成本 | 出价与素材质量的综合结果 |。"
 core_concepts: ["净成交", "加购成本", "毛利率", "真实毛利率", "净利率", "保本ROI", "投放费率", "CPM"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-003"]
 tags: ["L3", "general_knowledge", "ROI", "ROAS", "PPC", "CPA", "CPC", "CPM"]
 status: "active"

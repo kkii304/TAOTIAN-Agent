@@ -11,7 +11,7 @@ applicable_scene: ["最低标价", "最低普惠券后价", "定义"]
 authority: 40
 summary: "最低标价：校验期内商品在店铺内的最低页面标价，不以存在成交订单为前提；最低普惠券后价：校验期内面向普通消费者（不限特定人群）的最低券后实付价；两类价格均按 SKU 维度校验；新增SKU在店铺有同款时需满足≤同款最低价。"
 core_concepts: ["最低标价", "普惠券后价"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-017"]
 tags: ["L3", "general_knowledge", "最低标价", "最低普惠券后价", "定义"]
 status: "active"

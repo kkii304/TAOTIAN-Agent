@@ -11,7 +11,7 @@ applicable_scene: ["中商家", "动态调整", "调价调券"]
 authority: 40
 summary: "预热期看加购成本与人群蓄水，不急于加码让利；开场期按小时监控到手价、转化率与毛利，发现资损SKU优先收紧未锁定店铺券而非改活动价；连档切换节点前复核下一场让利档位与联动场次，防止重复让利。"
 core_concepts: ["CVR", "加购成本", "官方立减", "店铺券", "价保", "资损", "限购", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-035"]
 tags: ["L3", "expert_strategy", "中商家", "动态调整", "调价调券"]
 status: "active"

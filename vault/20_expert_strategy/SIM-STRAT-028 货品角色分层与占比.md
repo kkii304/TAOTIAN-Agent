@@ -11,7 +11,7 @@ applicable_scene: ["货品分层", "主推款", "承接款"]
 authority: 40
 summary: "货品分引流款、利润款、形象款/承接款，单一爆款占比过高不健康；承接款不足会拉高整体费比并压缩利润；蓄水预算参考：主力爆款占用60%，利润款与潜力新品分配剩余。"
 core_concepts: ["平行优惠", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-028"]
 tags: ["L3", "expert_strategy", "货品分层", "主推款", "承接款"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["SKU", "SPU", "GMV", "ROI", "ROAS", "术语"]
 authority: 40
 summary: "| 易混对 | 区别 | 决策影响 |；|---|---|---|；| SKU vs SPU | SKU 是具体规格，SPU 是商品集合 | 库存、成本、优惠核销按 SKU；选品与类目按 SPU |。"
 core_concepts: ["SKU", "SPU", "净成交", "CVR", "毛利率", "真实毛利率", "净利率", "保本ROI"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-008"]
 tags: ["L3", "general_knowledge", "SKU", "SPU", "GMV", "ROI", "ROAS", "术语"]
 status: "active"

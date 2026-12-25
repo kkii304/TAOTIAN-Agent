@@ -11,7 +11,7 @@ applicable_scene: ["现金流", "资损", "小商家", "决策阈值"]
 authority: 40
 summary: "| 指标 | 警戒线 | 建议动作 |；|---|---|---|；| 单 SKU 预计活动亏损额 | 店铺活动总预算的 5% | 该 SKU 退出或调券，禁止「用爆款亏钱换流量」无上限 |。"
 core_concepts: ["履约成本", "退货损耗", "平行优惠", "价保", "锁价", "资损", "安全库存", "周转天数"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-010"]
 tags: ["L3", "expert_strategy", "现金流", "资损", "小商家", "决策阈值"]
 status: "active"

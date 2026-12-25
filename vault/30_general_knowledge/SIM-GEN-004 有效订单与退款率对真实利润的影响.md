@@ -11,7 +11,7 @@ applicable_scene: ["有效订单", "退款率", "真实利润"]
 authority: 40
 summary: "有效订单 = 支付订单 − 退款订单 − 异常单；高退款率同时侵蚀成交额、增加运费险与退货处理成本；平台报表 ROI 常按支付口径计算，与真实利润口径存在 20%–50% 差距。"
 core_concepts: ["GMV", "净成交", "有效订单", "保本ROI", "履约成本", "退货损耗", "退货率", "退款率"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-004"]
 tags: ["L3", "general_knowledge", "有效订单", "退款率", "真实利润"]
 status: "active"

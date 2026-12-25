@@ -11,7 +11,7 @@ applicable_scene: ["直播", "时段", "转化"]
 authority: 40
 summary: "20:00–22:00 全天观看峰值，头部主播聚集、竞争最激烈，适合预算充足冲量；12:00–13:00 午休流量，转化率高且竞争相对较小，适合中小型品牌；10:00–11:00 职场用户碎片时间，适合高客单价商品。"
 core_concepts: ["CVR", "客单价", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-025"]
 tags: ["L3", "expert_strategy", "直播", "时段", "转化"]
 status: "active"

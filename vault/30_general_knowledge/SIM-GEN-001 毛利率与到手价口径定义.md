@@ -11,7 +11,7 @@ applicable_scene: ["毛利率", "到手价", "口径"]
 authority: 40
 summary: "标价：商品页面展示价格；到手价：消费者实际支付金额 = 标价 − 各级优惠叠加额；商家实收：到手价 − 平台佣金/技术服务费 − 运费险 − 履约与退货损耗。"
 core_concepts: ["GMV", "毛利率", "真实毛利率", "CPS", "平台服务费", "佣金", "履约成本", "退货损耗"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-001"]
 tags: ["L3", "general_knowledge", "毛利率", "到手价", "口径"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["目标设定", "净利润", "现金流", "人群资产"]
 authority: 40
 summary: "大促目标只能四选一：净利润、现金流、店铺人群资产、赛道市场定位；判断依据：年度目标缺口 + 当前库存与现金流状态；定利润守价格底线不跟风降价；定规模留15%–20%库存冗余防断货；定人群须算清拉新成本；定清货看周转天数且避免贱卖损伤新品。"
 core_concepts: ["净利率", "售罄率", "周转天数", "限购", "AIPL", "爆发期", "DEEPLINK"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-013"]
 tags: ["L3", "expert_strategy", "目标设定", "净利润", "现金流", "人群资产"]
 status: "active"

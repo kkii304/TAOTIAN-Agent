@@ -11,7 +11,7 @@ applicable_scene: ["单品宝", "店铺宝", "叠加互斥", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 营销工具 → 单品宝 / 店铺宝（多件优惠）；选择优惠方式（折扣/立减/多件多折）与适用 SKU；设置生效时间与人群/限购条件。"
 core_concepts: ["SKU", "客单价", "平行优惠", "官方立减", "店铺券", "店铺宝", "单品宝", "最低价校验"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-005"]
 tags: ["L3", "general_knowledge", "单品宝", "店铺宝", "叠加互斥", "操作"]
 status: "active"

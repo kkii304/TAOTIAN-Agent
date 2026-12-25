@@ -11,7 +11,7 @@ applicable_scene: ["88VIP", "会员券", "叠加"]
 authority: 40
 summary: "88VIP 95折属个人资产类优惠，不参与平行式满减门槛计算，符合条件即可享受；会员券纳入大促优惠竞争力校验，活动期间会员优惠力度不得缩水；会员券核销规则可能存在特殊状态，配置前需单独核对。"
 core_concepts: ["SKU", "平行优惠", "跨店满减", "商品券", "核销", "88VIP", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-022"]
 tags: ["L3", "platform_rules", "88VIP", "会员券", "叠加"]
 status: "active"

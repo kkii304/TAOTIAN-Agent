@@ -11,7 +11,7 @@ applicable_scene: ["安全库存", "售罄率", "周转天数"]
 authority: 40
 summary: "安全库存 = 活动期日均销量 × 补货提前期 × 波动系数；售罄率 = 售出数量 ÷ 备货总量，用于判断备货是否过量或不足；库存周转天数 = 平均库存 ÷ 日均销售成本。"
 core_concepts: ["售罄率", "安全库存", "周转天数", "备货系数", "补货触发点", "限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-015"]
 tags: ["L3", "general_knowledge", "安全库存", "售罄率", "周转天数"]
 status: "active"

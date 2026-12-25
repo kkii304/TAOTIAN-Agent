@@ -11,7 +11,7 @@ applicable_scene: ["优惠券", "核销", "冲突"]
 authority: 40
 summary: "店铺券适用于全店商品，商品券圈选部分商品；同一商品被二者同时圈选时只生效最优一张，不叠加；一件商品/SKU 至多使用 1 张优惠券，不可拆出部分金额再次凑单；一笔订单多件商品可核销多张券，按子订单金额与件数判断是否达门槛。"
 core_concepts: ["SKU", "客单价", "平行优惠", "店铺券", "商品券", "核销"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-006"]
 tags: ["L3", "platform_rules", "优惠券", "核销", "冲突"]
 status: "active"

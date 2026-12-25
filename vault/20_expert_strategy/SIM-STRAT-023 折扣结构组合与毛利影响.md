@@ -11,7 +11,7 @@ applicable_scene: ["折扣结构", "满减", "捆绑", "赠品"]
 authority: 40
 summary: "直接打七折：消费者感知中等，损失约30%毛利，不建议；满减（满300减50）：感知高有游戏感，损失约16%毛利，适合中等客单价；捆绑套组加购价：感知高，损失8%–12%毛利，适合保健、护肤、食品。"
 core_concepts: ["客单价", "加购成本", "跨店满减", "限购", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-023"]
 tags: ["L3", "expert_strategy", "折扣结构", "满减", "捆绑", "赠品"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["价保", "售后", "违规"]
 authority: 40
 summary: "价保期内若同店同商品订单总价低于活动期成交价，消费者可申请补差价；常见价保期为活动结束后 15 天，具体以当期招商规则为准；活动结束后立即回调价格属于常见违规行为，处罚力度可能高于让利本身。"
 core_concepts: ["跨店满减", "价保"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-004"]
 tags: ["L3", "platform_rules", "价保", "售后", "违规"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["平行式门槛", "优惠层级", "定义"]
 authority: 40
 summary: "单品级优惠：直接体现在详情页的价格优惠，如活动价、前N价、单品宝；店铺级优惠：优惠券、店铺宝、多件优惠等；跨店级优惠：跨店满减、品类券、消费券等。"
 core_concepts: ["SKU", "平行优惠", "跨店满减", "品类券", "消费券", "店铺宝", "单品宝"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-018"]
 tags: ["L3", "general_knowledge", "平行式门槛", "优惠层级", "定义"]
 status: "active"

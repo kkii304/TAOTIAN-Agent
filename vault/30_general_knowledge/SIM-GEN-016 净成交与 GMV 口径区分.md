@@ -11,7 +11,7 @@ applicable_scene: ["净成交", "GMV", "剔退"]
 authority: 40
 summary: "GMV 通常指支付口径成交总额，未扣退款；净成交（剔退GMV）= 支付成交额 − 退款金额；淘天 2025 年 618 起将核心北极星指标从支付GMV改为剔除退款后的真实成交金额。"
 core_concepts: ["GMV", "净成交"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-016"]
 tags: ["L3", "general_knowledge", "净成交", "GMV", "剔退"]
 status: "active"

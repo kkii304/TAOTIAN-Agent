@@ -11,7 +11,7 @@ applicable_scene: ["万相台", "直通车", "投放"]
 authority: 40
 summary: "直通车：关键词搜索与人群定向投放，按点击扣费，适合精准收割与测款；万相台：面向货品与场景的智能化投放产品，覆盖上新、测款、拉新、加速等场景；引力魔方：侧重推荐域的人群触达与种草。"
 core_concepts: ["净成交", "保本ROI", "边际ROI", "千牛", "万相台", "直通车", "引力魔方"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-009"]
 tags: ["L3", "general_knowledge", "万相台", "直通车", "投放"]
 status: "active"

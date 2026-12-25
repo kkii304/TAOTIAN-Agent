@@ -11,7 +11,7 @@ applicable_scene: ["取整", "超级立减", "设价"]
 authority: 40
 summary: "活动价 100 元：优惠金额向上取整到个位数；10 元 < 活动价 ≤ 100 元：向上取整到 1 位小数；活动价 ≤ 10 元：保留 2 位小数四舍五入。"
 core_concepts: ["官方立减", "超级立减"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-021"]
 tags: ["L3", "platform_rules", "取整", "超级立减", "设价"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["合规", "最低价", "百亿补贴"]
 authority: 40
 summary: "2026 年 5 月及 6 月 11 日，北京市监局联合多部门约谈重点平台，要求杜绝非理性大额补贴，禁止「全网最低价」等内卷式表述；监管公开指出「百亿补贴」存在规则不透明、出资比例未披露等问题；商家在签署最低价承诺、比价条款时应核对当期合规口径，并可依规提出异议。"
 core_concepts: ["消费券", "百亿补贴"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-009"]
 tags: ["L3", "platform_rules", "合规", "最低价", "百亿补贴"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["加购成本", "蓄水", "加购率", "决策阈值"]
 authority: 40
 summary: "| 指标 | 建议阈值 | 判定与动作 |；|---|---|---|；| 加购率（蓄水期） | 主推款 ≥ 8%，行业鞭策线 5% | 低于 5% 时先改主图/价格/卖点，不要直接加预算 |。"
 core_concepts: ["CVR", "加购成本", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-006"]
 tags: ["L3", "expert_strategy", "加购成本", "蓄水", "加购率", "决策阈值"]
 status: "active"

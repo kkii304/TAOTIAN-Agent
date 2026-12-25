@@ -11,7 +11,7 @@ applicable_scene: ["退款", "优惠分摊", "合并付款"]
 authority: 40
 summary: "合并付款订单退款时，优惠按比例分摊到每个商品，退款金额为商品实付款；消费者实际支付与退款时的优惠分摊，与核销张数计算逻辑不同；需符合支付卡控：优惠后支付金额不能为0元，单件商品优惠金额不能超出对应券面额。"
 core_concepts: ["GMV", "净成交", "跨店满减", "商品券", "核销", "优惠分摊", "0元单分摊"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-017"]
 tags: ["L3", "platform_rules", "退款", "优惠分摊", "合并付款"]
 status: "active"

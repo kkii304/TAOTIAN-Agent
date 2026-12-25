@@ -11,7 +11,7 @@ applicable_scene: ["生意参谋", "达摩盘", "营销健康中心"]
 authority: 40
 summary: "生意参谋：商品/流量/转化/竞品价格带与活动数据查看（超级立减无独立看板，通过生意参谋查看）；达摩盘：人群资产（OAIPL）各层级人数与流转率分析，用于大促人群倒推；营销健康中心：资损风险预警、到手价折扣范围/0元商品风险监控。"
 core_concepts: ["官方立减", "超级立减", "0元单分摊", "资损", "营销健康中心", "AIPL", "OAIPL", "DMP"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-020"]
 tags: ["L3", "general_knowledge", "生意参谋", "达摩盘", "营销健康中心"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["平台服务费", "佣金", "履约成本", "毛利率", "�
 authority: 40
 summary: "| 术语 | 含义 | 计算时的处理 |；|---|---|---|；| 平台服务费 / 软件服务费 | 平台按成交收取的技术服务费 | 按类目费率计入单件成本，注意与「佣金」是否重复计 |。"
 core_concepts: ["毛利率", "真实毛利率", "净利率", "保本ROI", "保本单量", "投放费率", "CPS", "平台服务费"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-004"]
 tags: ["L3", "general_knowledge", "平台服务费", "佣金", "履约成本", "毛利率", "净利率", "术语"]
 status: "active"

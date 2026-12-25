@@ -11,7 +11,7 @@ applicable_scene: ["决策阈值", "速查", "毛利率", "投放费率"]
 authority: 40
 summary: "一张表汇总 Skill 回答营销策略时必须引用的量化红线（均为 L3 模拟专家经验，非平台官方规定）：；| 决策问题 | 关键阈值 |；|---|---|。"
 core_concepts: ["客单价", "加购成本", "毛利率", "真实毛利率", "净利率", "保本ROI", "投放费率", "边际ROI"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-012"]
 tags: ["L3", "expert_strategy", "决策阈值", "速查", "毛利率", "投放费率"]
 status: "active"

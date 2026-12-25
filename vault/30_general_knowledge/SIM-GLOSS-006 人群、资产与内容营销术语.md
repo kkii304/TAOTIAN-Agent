@@ -11,7 +11,7 @@ applicable_scene: ["AIPL", "OAIPL", "DMP", "私域", "术语"]
 authority: 40
 summary: "| 术语 | 含义 | 商家用法 |；|---|---|---|；| AIPL | Awareness 认知 / Interest 兴趣 / Purchase 购买 / Loyalty 忠诚 | 品牌人群资产分层模型 |。"
 core_concepts: ["加购成本", "AIPL", "OAIPL", "DMP", "达摩盘", "万相台", "直通车", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-006"]
 tags: ["L3", "general_knowledge", "AIPL", "OAIPL", "DMP", "私域", "术语"]
 status: "active"

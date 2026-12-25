@@ -11,7 +11,7 @@ applicable_scene: ["报名流程", "操作", "入口"]
 authority: 40
 summary: "入口：千牛工作台 → 营销中心 → 活动报名（或招商页面链接）；流程：查看招商规则 → 选择活动与报名商品 → 设置玩法与价格 → 确认让利成本 → 提交报名；提交前核对：类目让利档位、近 30 天最低价、是否联动后续场次、券是否冲突。"
 core_concepts: ["官方立减", "锁价", "千牛", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-007"]
 tags: ["L3", "general_knowledge", "报名流程", "操作", "入口"]
 status: "active"

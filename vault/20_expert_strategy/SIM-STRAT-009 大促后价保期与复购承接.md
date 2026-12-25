@@ -11,7 +11,7 @@ applicable_scene: ["价保期", "复购", "承接"]
 authority: 40
 summary: "价保期内维持价格稳定，避免补差纠纷与差评；通过会员券、专属客服与包裹卡片等合规方式承接大促新客；按 RFM 分层识别高价值新客，日常复购运营降低对单一大促的依赖。"
 core_concepts: ["价保", "88VIP", "爆发期", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-009"]
 tags: ["L3", "expert_strategy", "价保期", "复购", "承接"]
 status: "active"

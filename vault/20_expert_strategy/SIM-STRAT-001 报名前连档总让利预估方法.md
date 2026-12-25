@@ -11,7 +11,7 @@ applicable_scene: ["让利预估", "连档", "报名决策"]
 authority: 40
 summary: "第一步：列出本次报名直接联动的所有场次及其实际售卖天数；第二步：按 SKU 估算各场次日均单量（基于近 30 天日均销量 × 活动系数）；第三步：按最坏场景计算单均到手价与单均让利额。"
 core_concepts: []
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-001"]
 tags: ["L3", "expert_strategy", "让利预估", "连档", "报名决策"]
 status: "active"

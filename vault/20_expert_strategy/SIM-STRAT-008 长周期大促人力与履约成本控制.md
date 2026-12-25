@@ -11,7 +11,7 @@ applicable_scene: ["长周期", "人力成本", "履约成本"]
 authority: 40
 summary: "大促从 3 天延长至 16 天以上，客服排班、运营盯盘、打包发货转为持续驻场；备货周期拉长导致资金周转效率下降，应核算资金占用成本；运费险单均 3–4.5 元，高退货品类需单独测算其对净利的侵蚀。"
 core_concepts: ["履约成本", "退货损耗", "安全库存", "备货系数", "运费险", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-008"]
 tags: ["L3", "expert_strategy", "长周期", "人力成本", "履约成本"]
 status: "active"

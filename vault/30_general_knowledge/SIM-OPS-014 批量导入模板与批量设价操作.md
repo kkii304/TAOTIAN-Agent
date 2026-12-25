@@ -11,7 +11,7 @@ applicable_scene: ["批量导入", "设价", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 活动报名 / 超级立减 → 批量导入 → 下载模板；下载当期批量导入模板，确认字段与校验规则版本；按 SKU ID 填写活动价、立减金额与活动库存，禁止用 SPU 维度填写。"
 core_concepts: ["平行优惠", "官方立减", "超级立减", "最低标价", "最低价校验", "双报冲突", "限购", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-014"]
 tags: ["L3", "general_knowledge", "批量导入", "设价", "操作"]
 status: "active"

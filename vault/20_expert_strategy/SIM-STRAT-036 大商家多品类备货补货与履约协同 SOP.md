@@ -11,7 +11,7 @@ applicable_scene: ["大商家", "补货", "协同"]
 authority: 40
 summary: "按类目拆分官方立减档位，避免统一档位造成高毛利类目过度让利；打通库存与优惠配置：库存紧张的高毛利SKU收紧大额券，滞销SKU提高让利；分批入仓 + 补货触发点监控 + 活动库存只增不减约束下的限购预案。"
 core_concepts: ["履约成本", "官方立减", "安全库存", "周转天数", "备货系数", "补货触发点", "限购", "发货时效"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-036"]
 tags: ["L3", "expert_strategy", "大商家", "补货", "协同"]
 status: "active"

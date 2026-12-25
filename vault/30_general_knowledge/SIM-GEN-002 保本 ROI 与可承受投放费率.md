@@ -11,7 +11,7 @@ applicable_scene: ["保本ROI", "投放费率", "公式"]
 authority: 40
 summary: "保本 ROI 指广告投入产出刚好覆盖商品与经营成本、净利为零时的 ROI；可承受投放费率 = 真实毛利率 − 目标净利率；保本 ROI = 1 ÷ 可承受投放费率（而非 1 ÷ 标价毛利率）。"
 core_concepts: ["净成交", "毛利率", "真实毛利率", "净利率", "保本ROI", "投放费率", "平行优惠", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-002"]
 tags: ["L3", "general_knowledge", "保本ROI", "投放费率", "公式"]
 status: "active"

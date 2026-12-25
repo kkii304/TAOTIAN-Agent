@@ -11,7 +11,7 @@ applicable_scene: ["SKU", "SPU", "B2B", "B2C", "GMV", "术语"]
 authority: 40
 summary: "| 术语 | 全称 / 含义 | 商家场景中的用法 |；|---|---|---|；| SKU | Stock Keeping Unit，库存量单位 | 最小货品颗粒度，含规格/颜色/尺码，如「连衣裙-红色-M」；库存、成本、报名、优惠核销均按 SKU 核算 |。"
 core_concepts: ["SKU", "SPU", "GMV", "净成交", "有效订单", "B2B", "C2C", "客单价"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-001"]
 tags: ["L3", "general_knowledge", "SKU", "SPU", "B2B", "B2C", "GMV", "术语"]
 status: "active"

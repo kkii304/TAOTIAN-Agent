@@ -11,7 +11,7 @@ applicable_scene: ["运费险", "退货宝", "操作"]
 authority: 40
 summary: "千牛工作台 → 商家中心 → 服务管理 → 运费险 / 退货宝 → 开通与账单查询；查看当前开通状态、单均保费与类目费率；按退款率测算单均退货损耗（运费险保费 + 往返运费 + 折损）。"
 core_concepts: ["保本ROI", "履约成本", "退货损耗", "退货率", "退款率", "运费险", "退货宝", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-008"]
 tags: ["L3", "general_knowledge", "运费险", "退货宝", "操作"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["数据口径", "表结构", "字段"]
 authority: 40
 summary: "sellers：商家ID、规模档位、类目、体验分、开通服务；skus：SKU ID、标价、成本、库存、类目让利档位、近30天最低标价与最低普惠券后价；ordersdaily：日期、SKU、支付单量、支付金额、退款单量、退款金额。"
 core_concepts: ["GMV", "净成交", "加购成本", "官方立减", "最低标价", "普惠券后价", "补货触发点", "限购"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-019"]
 tags: ["L3", "general_knowledge", "数据口径", "表结构", "字段"]
 status: "active"

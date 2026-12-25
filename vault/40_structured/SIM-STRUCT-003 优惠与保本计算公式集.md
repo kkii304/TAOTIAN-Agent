@@ -11,7 +11,7 @@ applicable_scene: ["公式", "保本ROI", "结构化"]
 authority: 40
 summary: "平行优惠到手价 = 标价 − 店铺券 − 标价×官方立减比例 − 跨店满减分摊；真实毛利率 = (到手价 − 平台费 − 履约损耗 − 商品成本) ÷ 到手价；可承受投放费率 = 真实毛利率 − 目标净利率。"
 core_concepts: ["毛利率", "真实毛利率", "净利率", "保本ROI", "保本单量", "投放费率", "平行优惠", "官方立减"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-003"]
 tags: ["L3", "structured", "公式", "保本ROI", "结构化"]
 status: "active"

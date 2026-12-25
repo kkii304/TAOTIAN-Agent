@@ -11,7 +11,7 @@ applicable_scene: ["退货率", "退货管理", "差评"]
 authority: 40
 summary: "退货率预测基线：服饰35%、美妆18%、保健食品12%、3C电子22%；外箱加印「开箱前请确认尺寸/效期」提示可降低5%–8%非质量退货；大促后48小时内主动联系购买3件以上客户确认收货，可降低10%–15%退货率。"
 core_concepts: ["履约成本", "退货损耗", "退货率", "运费险", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-026"]
 tags: ["L3", "expert_strategy", "退货率", "退货管理", "差评"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["投放预算", "保本ROI", "联动"]
 authority: 40
 summary: "活动期投放目标须按「叠加优惠后的真实毛利率」重算保本 ROI，不能用日常毛利率；爆品层：目标 ROAS 高于保本 ROI 并留安全边际；利润层：卡死利润底线；引流层：以进店与加购为目标；边际 ROI 跌破保本线时停止加码，避免「大促爆单但投流亏损」。"
 core_concepts: ["加购成本", "毛利率", "真实毛利率", "保本ROI", "平行优惠", "资损", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-012"]
 tags: ["L3", "expert_strategy", "投放预算", "保本ROI", "联动"]
 status: "active"

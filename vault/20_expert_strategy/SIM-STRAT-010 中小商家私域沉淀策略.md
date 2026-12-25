@@ -11,7 +11,7 @@ applicable_scene: ["私域", "中小商家", "降低依赖"]
 authority: 40
 summary: "以包裹卡片、售后触达等合规方式引导消费者进入店铺会员或社群；以老客复购与内容运营提高日常销售占比，降低对大促付费流量的依赖；小规模商家优先做「少 SKU + 稳利润」，避免多活动连档摊薄运营精力。"
 core_concepts: ["爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-010"]
 tags: ["L3", "expert_strategy", "私域", "中小商家", "降低依赖"]
 status: "active"

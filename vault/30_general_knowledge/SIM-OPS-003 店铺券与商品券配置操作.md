@@ -11,7 +11,7 @@ applicable_scene: ["优惠券", "配置", "入口", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 优惠券 / 店铺营销工具 → 新建优惠券；选择券类型：店铺券（圈全店）或商品券（圈指定商品）；设置面额、使用门槛、生效时间与有效期、适用商品范围。"
 core_concepts: ["保本ROI", "平行优惠", "官方立减", "店铺券", "商品券", "双报冲突", "叠加互斥", "核销"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-003"]
 tags: ["L3", "general_knowledge", "优惠券", "配置", "入口", "操作"]
 status: "active"

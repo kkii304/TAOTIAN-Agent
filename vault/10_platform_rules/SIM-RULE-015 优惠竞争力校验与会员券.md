@@ -11,7 +11,7 @@ applicable_scene: ["优惠竞争力", "会员券", "资源位"]
 authority: 40
 summary: "2026 新增大促优惠竞争力校验：若活动优惠力度低于校验期最佳优惠力度，平台判定「优惠投入变差」；后果是掉会场、推荐池等资源位，而非直接取消活动资格；会员券纳入校验，活动期间给会员的优惠力度不得缩水。"
 core_concepts: ["88VIP", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-015"]
 tags: ["L3", "platform_rules", "优惠竞争力", "会员券", "资源位"]
 status: "active"

@@ -1,6 +1,6 @@
 ---
 name: wiki-compiler
-description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与自编模拟件）增量编译为 Obsidian 可打开的 LLM Wiki vault，统一 frontmatter、生成每篇摘要与核心概念、百科式 concept 概念页、双向链接与 backlinks、INDEX.md 总索引、结构化 YAML/CSV、冲突检测与定期 Linting 健康检查。当用户要求「编译 Wiki」「更新知识库」「增量编译」「知识库健康检查/Linting」「把素材整理成 Obsidian 库」或 raw_docs 新增/修改素材后触发。
+description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与自编模拟件）增量编译为 Obsidian 可打开的 LLM Wiki vault，统一 frontmatter、生成每篇摘要与核心概念、百科式 concept 概念页、实体聚合页、预设问题页、双向链接与 backlinks、INDEX.md 总索引、结构化 YAML/CSV、冲突检测与定期 Linting 健康检查。当用户要求「编译 Wiki」「更新知识库」「增量编译」「知识库健康检查/Linting」「把素材整理成 Obsidian 库」或 raw_docs 新增/修改素材后触发。
 ---
 
 # wiki-compiler · 营销知识库编译与维护 Skill
@@ -23,6 +23,8 @@ description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与�
 | `40_structured/*.yaml` / `*.csv` | 结构化规则表（带 `source_doc_id`，不走纯文本切片） |
 | `50_concepts/concept-*.md` | **百科式概念页**：解释关键概念、双向链接、backlinks |
 | `60_assets/asset-*.md` | 图片描述页（有图片时生成，链接回对应文章） |
+| `70_entities/entity-*.md` | **实体聚合页**：把散落在多篇原文中的同一活动/工具/指标/权益聚为一页，证据自动聚合自 `source_doc_ids` |
+| `80_faq/FAQ-*.md` | **预设问题页**：按 5 类商家 Query × 三档商家画像生成商家常见问法、回答骨架、必查原文与数据/计算依赖；可直接作为评测集候选池 |
 | `90_gap_log/README.md` | 知识缺口待补队列 |
 | `.compile_state.json` | **增量编译状态**：raw 文件 SHA-256 → 输出路径、编译版本、时间 |
 | `.obsidian/` | Obsidian 最小配置（启用 graph / backlink / outgoing-link） |
@@ -34,9 +36,10 @@ description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与�
   - 试运行看变更清单：`python scripts/compile_wiki.py --check-only`
   - 进阶定向编译：`python scripts/compile_wiki.py --scope "毛利率"`
 
-## 2. 增量编译流程（默认模式，7 步）
+## 2. 增量编译流程（默认模式，9 步）
 
 > 核心原则：**只处理新文件或有变化的文件，不重写整个 wiki**。由 `.compile_state.json` 比对每个 `raw_docs/*.md` 的 SHA-256 决定。
+> **双层架构**：`10~40/` 是「保真层」（1 份 raw → 1 篇结构化镜像页，保证溯源、增量与评测锚点）；`50/70/80/` 是「知识重组层」（按概念、实体、商家问题重组，回答时优先命中）。重组层**只能从已有原文聚合，禁止补写平台规则**，引用的 `doc_id` 由编译期强校验必须存在。
 
 1. **前置校验**：扫描 `raw_docs/*.md`，检查 `doc_id` 全局唯一、frontmatter 必需字段齐全、正文长度 ≥ 300 字。缺失即停机并列出文件清单，不猜测补全。
 2. **变更判定（增量核心）**：读取 `.compile_state.json`，对每个 raw 文件计算 SHA-256：
@@ -56,10 +59,11 @@ description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与�
    - 为关键概念生成/更新百科式 `50_concepts/concept-<概念名>.md`：定义、口径与常见误区、关联概念 `[[concept-yyy|概念名]]`、**反向链接（Backlinks）**（列出所有引用该概念的 Wiki 页）
    - 基于 `applicable_scene` 重合度、来源等级、概念共现，为每篇 Wiki 页生成 4–6 条 `[[关联知识]]`，优先 L1/L2 与同场景
    - 概念之间的关系按共现频次自动加权，写入概念页「相关概念」
-7. **图片与索引维护**：
+7. **实体聚合页生成（`70_entities/`）**：按词典 `scripts/wiki_entities_faq.py:ENTITIES` 将 169 篇原文重组为活动/工具/指标/权益实体页（定义 + 按 `L1 > L2 > L3` 自动聚合的原文摘要证据 + 关联概念 + 关联预设问题 + 引用时效统计）。每个 `source_doc_ids` 必须真实存在，缺失即停机，不允许臆造来源；新增 raw 后若涉及既有实体，重编译会自动把新证据聚合进对应实体页
+8. **预设问题页生成（`80_faq/`）**：按 `scripts/wiki_entities_faq.py:FAQ_ITEMS` 生成 5 类 Query × 三档商家画像的预设问题页（商家常见问法、回答骨架、必查原文、是否需 CLI 取数 / 确定性计算、溯源与兜底）。命中已过期原文时自动标 `status: needs_review` 并在页面给告警；预设问题同时作为阶段 5 评测集与下游 Agent 意图路由的候选样本
+9. **图片与索引维护**：
    - **图片处理**：扫描 `raw_docs/` 下图片（`png/jpg/jpeg/webp/gif`），为每张生成 `60_assets/asset-<name>.md`，含 `![[图片文件]]` 嵌入、图片内容描述（取自同名说明或标注「待人工补充」）与「对应文章」链接；同时在对应 Wiki 页追加「图片资料」区块。无图片时跳过并记录 `images: 0`
-   - **INDEX.md**：创建或更新，列出所有 Wiki 页与概念页的**标题、摘要、链接**、层级与来源等级，按目录分组
-   - **00_MOC.md / 01_导航_按场景.md**：仅在内容实际变化时重写
+   - **索引与导航**：更新 `70_entities/00_实体索引.md`、`80_faq/00_预设问题索引.md`、`INDEX.md`（169 篇 Wiki 页 + 98 篇概念页 + 26 篇实体页 + 45 条预设问题的标题、摘要、链接）、`00_MOC.md` 与 `01_导航_按场景.md`；仅在内容哈希变化时重写
    - **输出变更清单**：`compile_changelog.md` 记录本次 `新增 / 更新 / 跳过 / 孤儿` 的文件路径与触发原因；仅当内容哈希变化时才写盘，保证增量可验证
 
 ## 3. 定期维护与更新流程（Linting，建议每周一次）
@@ -71,7 +75,7 @@ description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与�
 
 **执行入口**：`python scripts/compile_wiki.py --lint`（等价于「知识库维护专家」Prompt 的确定性落地）
 
-**5 步健康检查**：
+**6 步健康检查**：
 
 | 步骤 | 检查项 | 输出位置与处理 |
 |---|---|---|
@@ -80,6 +84,7 @@ description: 把 raw_docs/ 中的营销原始素材（公开规则采集件与�
 | 3 | **建议新增或需要补充的概念页面**：正文高频出现但词典未收录的术语、缺定义/缺口径的薄页 | 输出「建议新增概念页」清单（含建议文件名 `concept-xxx.md` 与应引用的 `doc_id`） |
 | 4 | **检查并更新 INDEX.md**：比对索引与实际文件，补漏摘要与链接、剔除孤儿项 | 自动增量更新 `INDEX.md` 与 `00_MOC.md` |
 | 5 | **raw/ 有新内容则增量编译**：执行第 2 节增量流程，只处理新增/变更文件 | 更新 `compile_changelog.md` 与 `.compile_state.json` |
+| 6 | **实体与预设问题层健康检查**：原文覆盖率、5 类场景与三档画像分布、需取数/需计算题数、引用过期原文的风险项、未被实体/FAQ 直接引用的原文清单 | 写入 `lint_report.md` 第 6 节；过期引用对应 FAQ 标 `needs_review`，新增 raw 后按需补充实体/FAQ 挂接 |
 
 **输出契约**：`lint_report.md` 必须给出「需要创建 / 修改的文件路径 + 完整 Markdown 内容建议」，同时在终端打印变更清单；人工审核通过后才写入母 Wiki（与 `90_gap_log` 的专家审核闸口一致）。
 
@@ -106,12 +111,16 @@ tags: ["L1", "platform_rules", "优惠券"]
 status: "active"               # active / expired / needs_review / orphaned
 ```
 
-概念页 `50_concepts/concept-*.md` 使用轻量 Schema：`title / type: concept / aliases / category / related_concepts / source_doc_ids / updated_at`。
+派生页轻量 Schema：
+- 概念页 `50_concepts/concept-*.md`：`title / type: concept / aliases / category / related_concepts / source_doc_ids / updated_at`
+- 实体页 `70_entities/entity-*.md`：`doc_id / title / type: entity / category / aliases / source_doc_ids / related_concepts / related_faq_ids / version / updated_at / status`
+- 预设问题页 `80_faq/FAQ-*.md`：`doc_id / title / type: faq / scene / segment / aliases / hit_doc_ids / related_concepts / needs_sql / needs_calc / version / updated_at / status`
 
 ## 5. LLM Wiki 检索约定（供下游 Skill 消费）
 
 - 检索按「关键词 + 向量」混合召回，过滤条件：`status == active`、当前日期在 `[effective_date, expire_date]`、`applicable_scene` 匹配。
 - 排序权重：`authority` × 时效因子 × 场景匹配度；结构化 YAML/CSV 优先于文本页；概念页用于术语消歧与概念解释，不单独作为平台规则依据。
+- **检索优先级**：商家 query 先按意图命中 `80_faq/`（预设问题）与 `70_entities/`（实体聚合）拿到回答骨架与证据清单，再回溯 `10~40/` 原文与结构化表核验数值；概念页辅助消歧。任何派生页结论都必须可回溯到 `source_doc_ids` / `hit_doc_ids`。
 - 每条结论必须挂 `[WIKI:doc_id]` 或 `40_structured/*.yaml` 作为溯源，无依据则走拒答/追问。
 - 自编阈值页一律标注「L3 模拟专家经验，非平台官方规定」，不得被当成平台条款引用。
 - 真实数据引用遵循「L1 官方规则/手册 > L2 权威公开数据与案例 > L3 自编模拟」；不同机构统计口径（如 618 全网增速 4.0% vs 9.16%、双11 大盘 +2.4% vs +4%）不得混用相加，须注明来源与口径。
@@ -120,6 +129,7 @@ status: "active"               # active / expired / needs_review / orphaned
 ## 6. 质量红线与失败兜底
 
 - 不使用 LLM 自由心算或改写规则条文；数值一律以结构化文件为准。
+- 实体页与预设问题页只允许聚合已有原文证据，禁止补写平台规则；所有 `doc_id` 引用在编译期强校验，不存在即停机。
 - 增量编译不得覆写未变化的 Wiki 页；`conflicts.md` 中已人工确认的裁决备注必须保留。
 - 不删除过期文档与孤儿页，只标 `expired` / `orphaned` 并降权（过期页可用于「问过期规则」评测样本）。
 - 所有文件保持干净 Markdown：单一一级标题、规范 frontmatter、无断链、无裸 HTML、无「港澳台」等非规范地域表述。

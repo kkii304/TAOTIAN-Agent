@@ -11,7 +11,7 @@ applicable_scene: ["价格力", "赛马", "会场流量"]
 authority: 40
 summary: "商品价格力 = 活动预计普惠到手价 ÷ 校验期历史最低成交价，分高、中、低三档；价格力低会限制会场展示并压制自然流量；预热蓄水阶段赛马看加购总量、加购金额、加购率、收藏人数、券领取量；正式售卖期看小时GMV、实时转化率、UV价值、加购释放转化、退款率。"
 core_concepts: ["CVR", "UV价值", "加购成本", "价格力", "退货率", "退款率", "赛马机制", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-014"]
 tags: ["L3", "platform_rules", "价格力", "赛马", "会场流量"]
 status: "active"

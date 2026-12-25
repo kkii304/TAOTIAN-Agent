@@ -11,7 +11,7 @@ applicable_scene: ["保本ROI", "安全边际", "止损", "决策阈值"]
 authority: 40
 summary: "| 当前有效 ROI 相对保本 ROI | 判定 | 动作 |；|---|---|---|；| < 0.8 × 保本 ROI | 明确亏损 | 立即止损，关停计划或退出 SKU，排查到手价与退款率 |。"
 core_concepts: ["净成交", "保本ROI", "边际ROI", "平行优惠", "商品券", "锁价", "核销", "资损"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-003"]
 tags: ["L3", "expert_strategy", "保本ROI", "安全边际", "止损", "决策阈值"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["保本单量", "保本转化率", "反推"]
 authority: 40
 summary: "商家真正需要的不是预测能卖多少，而是「至少卖多少才不亏」；保本单量 = 活动固定投入 ÷ 单件净利；保本转化率 = 保本单量 ÷ 预计访客数。"
 core_concepts: ["UV", "CVR", "保本ROI", "保本单量", "锁价", "资损"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-006"]
 tags: ["L3", "general_knowledge", "保本单量", "保本转化率", "反推"]
 status: "active"

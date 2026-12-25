@@ -11,7 +11,7 @@ applicable_scene: ["CTR", "CVR", "诊断", "决策阈值"]
 authority: 40
 summary: "| 异常表现 | 相对基线偏离 | 优先定位 | 建议动作 |；|---|---|---|---|；| CTR 骤降 | 低于近 7 日均值 30% 以上 | 主图/标题/价格竞争力、素材疲劳 | 换素材（7–14 天迭代），核对价格力与竞品价差 |。"
 core_concepts: ["保本ROI", "平行优惠", "价格力", "营销健康中心", "限购", "发货时效", "赛马机制"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-007"]
 tags: ["L3", "expert_strategy", "CTR", "CVR", "诊断", "决策阈值"]
 status: "active"

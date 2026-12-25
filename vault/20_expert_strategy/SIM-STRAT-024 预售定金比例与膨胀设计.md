@@ -11,7 +11,7 @@ applicable_scene: ["预售定金", "膨胀", "尾款率"]
 authority: 40
 summary: "定金比例建议售价20%–30%；低于10%消费者无感，高于40%吓退犹豫买家；定金膨胀（如100抵150）显著提高预售参与率；限量配额制造稀缺感；允许退定金降低心理门槛反而提高参与量。"
 core_concepts: ["CVR", "加购成本", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-024"]
 tags: ["L3", "expert_strategy", "预售定金", "膨胀", "尾款率"]
 status: "active"

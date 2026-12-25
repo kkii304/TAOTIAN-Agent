@@ -11,7 +11,7 @@ applicable_scene: ["跨店满减", "天天满减", "报名", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 活动报名 → 跨店满减 / 天天满减；查看当期满减档位与商家承担比例；勾选参与商品并确认活动价与价格校验。"
 core_concepts: ["SKU", "客单价", "履约成本", "平行优惠", "跨店满减", "最低价校验", "锁价", "核销"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-004"]
 tags: ["L3", "general_knowledge", "跨店满减", "天天满减", "报名", "操作"]
 status: "active"

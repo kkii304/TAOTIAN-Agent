@@ -11,7 +11,7 @@ applicable_scene: ["盯盘", "蓄水期", "爆发期", "决策阈值"]
 authority: 40
 summary: "| 阶段 | 核心指标 | 达标线 | 干预线 |；|---|---|---|---|；| 蓄水期（T-15 ~ T-1） | 加购率 / 加购成本 | ≥ 8% / ≤ 单件毛利×30% | 加购成本超 40% 即暂停扩量、改素材与价格 |。"
 core_concepts: ["净成交", "加购成本", "净利率", "保本ROI", "投放费率", "边际ROI", "平行优惠", "价保"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-011"]
 tags: ["L3", "expert_strategy", "盯盘", "蓄水期", "爆发期", "决策阈值"]
 status: "active"

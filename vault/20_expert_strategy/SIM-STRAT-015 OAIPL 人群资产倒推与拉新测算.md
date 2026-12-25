@@ -11,7 +11,7 @@ applicable_scene: ["OAIPL", "人群资产", "拉新"]
 authority: 40
 summary: "成交来源 = 存量资产贡献 + 增量资产贡献；存量资产贡献 = 各层级人群数量 × 历史流转率；增量贡献 = 大促新入池人数 × 新增资产流转率；倒推四步：目标成交人数=目标GMV÷预估客单价；存量贡献=各层级人数×历史流转率；缺口=目标人数−存量贡献；需新增资产=缺口÷新资产整体流转率。"
 core_concepts: ["客单价", "加购成本", "AIPL", "蓄水期", "爆发期", "DEEPLINK"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-015"]
 tags: ["L3", "expert_strategy", "OAIPL", "人群资产", "拉新"]
 status: "active"

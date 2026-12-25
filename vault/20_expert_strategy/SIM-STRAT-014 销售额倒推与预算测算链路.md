@@ -11,7 +11,7 @@ applicable_scene: ["目标拆解", "倒推", "推广预算"]
 authority: 40
 summary: "销售额 ÷ 客单价 = 订单数；订单数 ÷ 转化率 = 访客数；访客数 × 访客成本 = 推广预算；利润 = 销售额 − 毛利润 − 付费 − 固定成本；客单价可拆解为件单价 × 件数，对标自身去年数据或赛道竞品。"
 core_concepts: ["UV", "CVR", "客单价", "投放费率"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-014"]
 tags: ["L3", "expert_strategy", "目标拆解", "倒推", "推广预算"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["超级立减", "报名入口", "设价", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 超级立减 / 活动报名 → 超级立减商品管理；查看当前是否处于报名期与生效期（双 11 期间可能暂停生效）；选择「自行设价 / 批量导入 / 使用超级立减建议价」之一。"
 core_concepts: ["SKU", "平行优惠", "官方立减", "超级立减", "单品宝", "最低标价", "普惠券后价", "价保"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-002"]
 tags: ["L3", "general_knowledge", "超级立减", "报名入口", "设价", "操作"]
 status: "active"

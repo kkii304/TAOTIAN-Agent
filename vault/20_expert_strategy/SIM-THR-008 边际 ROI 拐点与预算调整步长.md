@@ -11,7 +11,7 @@ applicable_scene: ["边际ROI", "预算", "止损", "决策阈值"]
 authority: 40
 summary: "| 边际 ROI（新增预算带来的新增 ROI） | 动作 | 单次预算调整步长 |；|---|---|---|；| < 0.8 × 保本 ROI | 回撤上一档预算 | −20% |。"
 core_concepts: ["净成交", "保本ROI", "边际ROI", "退货率", "退款率", "限购", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-008"]
 tags: ["L3", "expert_strategy", "边际ROI", "预算", "止损", "决策阈值"]
 status: "active"

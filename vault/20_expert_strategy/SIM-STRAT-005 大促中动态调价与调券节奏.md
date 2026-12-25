@@ -11,7 +11,7 @@ applicable_scene: ["大促中", "动态调整", "调价"]
 authority: 40
 summary: "预热期：观察收藏、加购与券领取率，不急于加码让利；开场期：按小时监控到手价、转化率与毛利，发现资损 SKU 优先收紧券而非改活动价（锁价期不可改）；中段：连档切换节点前复核下一场让利档位与联动场次。"
 core_concepts: ["SKU", "CVR", "加购成本", "官方立减", "店铺券", "价保", "锁价", "资损"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-005"]
 tags: ["L3", "expert_strategy", "大促中", "动态调整", "调价"]
 status: "active"

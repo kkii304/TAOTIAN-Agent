@@ -11,7 +11,7 @@ applicable_scene: ["达摩盘", "DMP", "人群", "操作"]
 authority: 40
 summary: "千牛工作台 → 营销中心 → 达摩盘 → 人群管理 → 新建人群 / 同步到投放；选择人群标签（AIPL/OAIPL 阶段、消费层级、类目兴趣、加购未购等）；组合并预估人群规模与覆盖率，排除已购人群避免重复投放。"
 core_concepts: ["加购成本", "OAIPL", "DMP", "达摩盘", "千牛", "万相台", "直通车", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-015"]
 tags: ["L3", "general_knowledge", "达摩盘", "DMP", "人群", "操作"]
 status: "active"

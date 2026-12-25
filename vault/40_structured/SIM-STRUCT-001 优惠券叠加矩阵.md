@@ -11,7 +11,7 @@ applicable_scene: ["叠加矩阵", "优惠券", "结构化"]
 authority: 40
 summary: "店铺级优惠券与跨店级优惠可叠加；店铺级优惠券与店铺级优惠券不可叠加；店铺级优惠券与单品级活动可叠加。"
 core_concepts: ["SKU", "平行优惠", "跨店满减", "店铺券"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-001"]
 tags: ["L3", "structured", "叠加矩阵", "优惠券", "结构化"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["千牛", "生意参谋", "营销健康中心", "万相台", 
 authority: 40
 summary: "| 名称 | 类型 | 主要用途 |；|---|---|---|；| 千牛工作台 | 商家经营工作台 | 活动报名、订单处理、营销中心、消息与规则通知的集中入口 |。"
 core_concepts: ["官方立减", "超级立减", "消费券", "双报冲突", "资损", "营销健康中心", "聚划算", "百亿补贴"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-007"]
 tags: ["L3", "general_knowledge", "千牛", "生意参谋", "营销健康中心", "万相台", "术语"]
 status: "active"

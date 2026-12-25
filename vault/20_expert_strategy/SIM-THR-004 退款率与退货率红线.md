@@ -11,7 +11,7 @@ applicable_scene: ["退款率", "退货率", "红线", "决策阈值"]
 authority: 40
 summary: "| 退款率（支付订单口径） | 风险等级 | 建议动作 |；|---|---|---|；| < 5% | 正常 | 按常规退货损耗系数计入成本 |。"
 core_concepts: ["净成交", "有效订单", "客单价", "边际ROI", "履约成本", "退货损耗", "平行优惠", "资损"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-THR-004"]
 tags: ["L3", "expert_strategy", "退款率", "退货率", "红线", "决策阈值"]
 status: "active"

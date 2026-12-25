@@ -11,7 +11,7 @@ applicable_scene: ["内容营销", "种草", "归因"]
 authority: 40
 summary: "内容链路按购买阶段分为唤醒、确认、比较、决策四层，不宜用统一 ROI 考核；种草内容需观察 24h / 72h / 7–14d 多窗口，存在延迟成交与搜索回流；有效订单 = 支付订单 − 退款 − 异常单；有效获客成本 = 内容成本 ÷ 有效订单。"
 core_concepts: ["净成交", "有效订单"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-010"]
 tags: ["L3", "general_knowledge", "内容营销", "种草", "归因"]
 status: "active"

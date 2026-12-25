@@ -11,7 +11,7 @@ applicable_scene: ["价保", "退差", "操作"]
 authority: 40
 summary: "千牛工作台 → 交易 → 价保服务 / 售后服务 → 价保查询与退差记录；按订单号或时间范围查询价保申请与自动退差明细；核对触发价保的价格变动原因（活动价、券、直降）。"
 core_concepts: ["价保", "资损", "千牛", "爆发期", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-007"]
 tags: ["L3", "general_knowledge", "价保", "退差", "操作"]
 status: "active"

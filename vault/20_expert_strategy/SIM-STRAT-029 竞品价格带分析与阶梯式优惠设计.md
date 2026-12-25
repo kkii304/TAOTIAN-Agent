@@ -11,7 +11,7 @@ applicable_scene: ["价格带", "阶梯优惠", "定价"]
 authority: 40
 summary: "用生意参谋价格分析查看竞品同品类价格分布，找黄金价格带精准定价；阶梯式优惠（如满299减30 + 满499减80）兼顾客单价提升与不同预算用户；优惠层级顺序参考：平台跨店满减→官方立减→店铺券→单品券→赠品。"
 core_concepts: ["SKU", "客单价", "官方立减", "跨店满减", "店铺券", "商品券", "生意参谋", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-029"]
 tags: ["L3", "expert_strategy", "价格带", "阶梯优惠", "定价"]
 status: "active"

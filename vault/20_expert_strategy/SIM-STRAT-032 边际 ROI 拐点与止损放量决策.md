@@ -11,7 +11,7 @@ applicable_scene: ["边际ROI", "止损", "放量"]
 authority: 40
 summary: "加预算时观察边际ROI：花1000赚3000，加到2000可能只赚4000，拐点即最优预算量；放量过程中 PPC 上升、加购成本上涨、投产下降时，对照自身价格带红线标准判断是否停手；三层出价管理：爆品层（ROAS≥3）最大化转化价值；利润层（1.5–3）目标ROAS卡死利润；引流层（<1.5）最大化点击/展示。"
 core_concepts: ["加购成本", "边际ROI", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-032"]
 tags: ["L3", "expert_strategy", "边际ROI", "止损", "放量"]
 status: "active"

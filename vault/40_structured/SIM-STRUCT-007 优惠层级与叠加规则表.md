@@ -11,7 +11,7 @@ applicable_scene: ["优惠层级", "叠加矩阵", "结构化"]
 authority: 40
 summary: "单品级 × 店铺级 × 跨店级：相互叠加（平行式门槛）；店铺级优惠券 × 店铺级优惠券：不可叠加，取最优；圈品不重叠的商品券可分别生效；店铺级优惠券 × 多件优惠(原店铺宝)：不可叠加。"
 core_concepts: ["SKU", "平行优惠", "店铺券", "商品券", "店铺宝", "单品宝", "聚划算", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-007"]
 tags: ["L3", "structured", "优惠层级", "叠加矩阵", "结构化"]
 status: "active"

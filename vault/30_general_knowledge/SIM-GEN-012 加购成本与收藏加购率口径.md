@@ -11,7 +11,7 @@ applicable_scene: ["加购成本", "加购率", "蓄水"]
 authority: 40
 summary: "加购成本 = 蓄水期推广消耗 ÷ 加购人数（或加购件数，需注明口径）；加购率 = 加购人数 ÷ 访客数；加购人数、加购金额、加购转化率是预热赛马的核心考核指标。"
 core_concepts: ["UV", "CVR", "加购成本", "赛马机制", "蓄水期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-012"]
 tags: ["L3", "general_knowledge", "加购成本", "加购率", "蓄水"]
 status: "active"

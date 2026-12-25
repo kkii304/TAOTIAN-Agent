@@ -11,7 +11,7 @@ applicable_scene: ["锁价", "价格力", "先涨后降"]
 authority: 40
 summary: "提前15天锁定日常售价，避免临时上调一口价触发先涨后降违规；避免频繁改价，比价系统会记录校验期内最低标价与最低普惠券后价；尽量用券和赠品做让利，不动一口价，降低大促后价格回调难度。"
 core_concepts: ["最低标价", "普惠券后价", "锁价", "价格力", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-030"]
 tags: ["L3", "expert_strategy", "锁价", "价格力", "先涨后降"]
 status: "active"

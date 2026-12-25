@@ -11,7 +11,7 @@ applicable_scene: ["大商家", "多品类", "协同"]
 authority: 40
 summary: "按类目拆分官方立减档位，避免统一档位造成高毛利类目过度让利；跨店满减分摊额按商品价格比例计算，需逐 SKU 校验分摊后毛利；打通库存与优惠配置：库存紧张的高毛利 SKU 收紧大额券，滞销 SKU 提高让利。"
 core_concepts: ["官方立减", "跨店满减", "优惠分摊", "周转天数", "限购", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-011"]
 tags: ["L3", "expert_strategy", "大商家", "多品类", "协同"]
 status: "active"

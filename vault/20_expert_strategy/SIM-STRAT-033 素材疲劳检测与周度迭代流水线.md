@@ -11,7 +11,7 @@ applicable_scene: ["素材疲劳", "内容迭代", "CTR"]
 authority: 40
 summary: "2026 年优质素材生命周期缩至3–5天；上线前3天冷启动，过CPA门槛后有2–3天成熟收割期，随后CTR断崖下跌；每个素材跑够3000次曝光和100次点击再做去留决策，不要过早关停；连续48小时CTR下滑趋势即下线换新；上线超72小时无更新大概率进入疲劳。"
 core_concepts: []
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-033"]
 tags: ["L3", "expert_strategy", "素材疲劳", "内容迭代", "CTR"]
 status: "active"

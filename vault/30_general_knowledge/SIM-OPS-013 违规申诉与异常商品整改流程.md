@@ -11,7 +11,7 @@ applicable_scene: ["违规申诉", "异常商品", "整改", "操作"]
 authority: 40
 summary: "千牛工作台 → 商家中心 → 违规/体检中心 → 违规记录或异常商品 → 申诉 / 整改；查看违规类型、触发条款与生效时间，判断是价格校验、素材合规还是服务问题；按提示改价、修改文案或补充资质凭证后重新发布。"
 core_concepts: ["最低价校验", "发货时效", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-OPS-013"]
 tags: ["L3", "general_knowledge", "违规申诉", "异常商品", "整改", "操作"]
 status: "active"

@@ -11,7 +11,7 @@ applicable_scene: ["活动系数", "波动系数", "补货提前期"]
 authority: 40
 summary: "活动系数：大促期间销量相对日销的放大倍数，须按商家规模与类目分别取基准；波动系数：应对销量随机波动的安全冗余倍数；补货提前期 L：供应商生产 + 物流 + 入仓上架所需天数。"
 core_concepts: ["安全库存", "备货系数", "补货触发点", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GEN-014"]
 tags: ["L3", "general_knowledge", "活动系数", "波动系数", "补货提前期"]
 status: "active"

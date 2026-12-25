@@ -11,7 +11,7 @@ applicable_scene: ["大促连档", "营销日历", "超级88"]
 authority: 40
 summary: "2025 年 7 月起超级 88 定位为每月 8 日、18 日的 S 级大促，与 618、双 11 形成大小循环；连档指多个活动售卖期无缝衔接，例如 8 月超级 88 与七夕礼遇季连档 16 天，双 12 接档双旦至 12 月 25 日；连档期间让利连续生效，核算时必须按实际连档总天数而非单个活动天数。"
 core_concepts: ["爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-002"]
 tags: ["L3", "platform_rules", "大促连档", "营销日历", "超级88"]
 status: "active"

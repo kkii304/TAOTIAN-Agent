@@ -11,7 +11,7 @@ applicable_scene: ["双报", "冲突矩阵", "结构化"]
 authority: 40
 summary: "超级立减 × 双11预售/现货：可双报，大促期暂停、结束后自动恢复；超级立减 × 大促现货：可报，预热期生效超级立减、售卖期生效大促；超级立减 × 主题营销 / 服饰夏上新：不可双报。"
 core_concepts: ["官方立减", "超级立减", "消费券", "双报冲突", "百亿补贴", "蓄水期", "爆发期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRUCT-006"]
 tags: ["L3", "structured", "双报", "冲突矩阵", "结构化"]
 status: "active"

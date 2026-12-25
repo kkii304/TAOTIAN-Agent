@@ -7,8 +7,9 @@
   python scripts/compile_wiki.py --check-only    # 试运行，仅输出变更清单
   python scripts/compile_wiki.py --scope 毛利率   # 定向编译某主题
 
-产出：vault/（分层 Wiki 页 + 摘要/核心概念 + concept 概念页 + 双向链接/backlinks
-      + INDEX.md/MOC + 图片描述页 + 结构化 YAML/CSV + 冲突检测 + Lint 报告 + 变更清单）
+产出：vault/（分层 Wiki 页 + 摘要/核心概念 + concept 概念页 + 实体聚合页 + 预设问题页
+      + 双向链接/backlinks + INDEX.md/MOC + 图片描述页 + 结构化 YAML/CSV
+      + 冲突检测 + Lint 报告 + 变更清单）
 """
 import argparse
 import csv
@@ -21,13 +22,14 @@ from datetime import date, datetime
 from pathlib import Path
 
 from wiki_concepts import CONCEPTS, concept_filename
+from wiki_entities_faq import ENTITIES, FAQ_ITEMS
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw_docs"
 VAULT = ROOT / "vault"
 TODAY = date(2026, 12, 25)
 STATE_PATH = VAULT / ".compile_state.json"
-COMPILER_VERSION = "v2.0"
+COMPILER_VERSION = "v3.0"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 LAYER_DIR = {
@@ -467,14 +469,164 @@ def build_asset_pages(changelog: list, check_only: bool, doc_assets: dict) -> in
     return len(images)
 
 
-def build_index_md(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool) -> None:
+def _plain(text: str) -> str:
+    """清理可能误触发双链检查的标记。"""
+    text = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", text)
+    return re.sub(r"\[\[([^\]]+)\]\]", r"\1", text).replace("\n", " ")
+
+
+def _evidence_lines(ref_ids: list, by_id: dict, limit: int = 10) -> list:
+    """按 L1 > L2 > L3 与 doc_id 排序，自动聚合命中原文摘要作为证据。"""
+    level_order = {"L1": 0, "L2": 1, "L3": 2}
+    refs = [by_id[i] for i in ref_ids if i in by_id]
+    refs.sort(key=lambda d: (level_order.get(d["source_level"], 9), d["doc_id"]))
+    return [f"- [[{d['filename']}]] · `{d['source_level']}` — **{d['title']}**：{_plain(d['summary'])}"
+            for d in refs[:limit]], refs
+
+
+def build_entity_pages(docs: list, changelog: list, check_only: bool) -> dict:
+    """70_entities/：按实体聚合散落在多篇原文中的规则、口径与数据（不引入原文外结论）。"""
+    by_id = {d["doc_id"]: d for d in docs}
+    faq_by_entity = defaultdict(list)
+    faq_names = {q["q_id"]: clean_filename(q["q_id"], q["question"]) for q in FAQ_ITEMS}
+    for q in FAQ_ITEMS:
+        for e in ENTITIES:
+            overlap = set(q["doc_ids"]) & set(e["doc_ids"])
+            if overlap:
+                faq_by_entity[e["id"]].append(q["q_id"])
+
+    names, result = {}, {}
+    for e in ENTITIES:
+        missing = [i for i in e["doc_ids"] if i not in by_id]
+        if missing:
+            raise ValueError(f"实体 {e['id']} 引用了不存在的 doc_id：{missing}")
+        fname = f"entity-{e['name']}"
+        names[e["id"]] = fname
+        lines, refs = _evidence_lines(e["doc_ids"], by_id, limit=10)
+        direct = extract_concepts(" ".join([e["name"]] + list(e.get("aliases", [])) +
+                                            list(e.get("keywords", []))), limit=8)
+        doc_freq = Counter(c for d in refs for c in d["core_concepts"])
+        concepts = list(dict.fromkeys(direct + [c for c, _ in doc_freq.most_common(10)]))[:6]
+        lv = Counter(d["source_level"] for d in refs)
+        related_faqs = faq_by_entity.get(e["id"], [])[:8]
+        fm = {"doc_id": e["id"], "title": e["name"], "type": "entity", "category": e["category"],
+              "aliases": list(e.get("aliases", [])), "source_doc_ids": e["doc_ids"],
+              "related_concepts": concepts, "related_faq_ids": related_faqs,
+              "version": COMPILER_VERSION, "updated_at": TODAY.isoformat(), "status": "active"}
+        parts = [dump_fm(fm), "", f"# {e['name']}", "",
+                 "> 实体聚合页：从已有原文按实体重组，证据全部来自 `source_doc_ids`，不引入原文外规则。", "",
+                 "## 定义", "", e["definition"], "",
+                 f"## 关键口径与证据（自动聚合自 {len(refs)} 篇原文，按 L1 > L2 > L3 排序）", ""]
+        parts += lines or ["- （暂无关联原文）"]
+        parts += ["", "## 关联概念", ""]
+        parts += [f"- [[{concept_filename(c)}|{c}]]" for c in concepts] or ["- —"]
+        parts += ["", "## 关联预设问题", ""]
+        parts += [f"- [[{faq_names[q]}|{q}]]" for q in related_faqs] or ["- （暂无关联问题）"]
+        parts += ["", "## 引用与时效", "",
+                  f"- 涉及原文 **{len(refs)}** 篇（L1 {lv['L1']} / L2 {lv['L2']} / L3 {lv['L3']}）；"
+                  "冲突与时效按 [[02_来源分级与冲突裁决]] 处理。",
+                  "- L3 量化阈值为「L3 模拟专家经验，非平台官方规定」，不得作为平台条款引用。", ""]
+        write_if_changed(VAULT / "70_entities" / f"{fname}.md", "\n".join(parts),
+                         changelog, "实体页", f"实体聚合:{e['id']}", check_only)
+        result[e["id"]] = {"path": f"70_entities/{fname}.md", "filename": fname,
+                           "title": e["name"], "refs": refs, "concepts": concepts}
+    return result
+
+
+def build_faq_pages(docs: list, changelog: list, check_only: bool) -> dict:
+    """80_faq/：按 5 类商家 Query × 三档画像生成预设问题页，挂接原文证据与工具依赖。"""
+    by_id = {d["doc_id"]: d for d in docs}
+    result = {}
+    for q in FAQ_ITEMS:
+        missing = [i for i in q["doc_ids"] if i not in by_id]
+        if missing:
+            raise ValueError(f"预设问题 {q['q_id']} 引用了不存在的 doc_id：{missing}")
+        fname = clean_filename(q["q_id"], q["question"])
+        lines, refs = _evidence_lines(q["doc_ids"], by_id, limit=8)
+        expired = [d["doc_id"] for d in refs if d["status"] == "expired"]
+        direct = extract_concepts(q["question"] + " " + " ".join(q["aliases"]), limit=6)
+        doc_freq = Counter(c for d in refs for c in d["core_concepts"])
+        concepts = list(dict.fromkeys(direct + [c for c, _ in doc_freq.most_common(8)]))[:5]
+        fm = {"doc_id": q["q_id"], "title": q["question"], "type": "faq", "scene": q["scene"],
+              "segment": q["segment"], "aliases": list(q.get("aliases", [])),
+              "hit_doc_ids": q["doc_ids"], "related_concepts": concepts,
+              "needs_sql": bool(q.get("needs_sql")), "needs_calc": bool(q.get("needs_calc")),
+              "version": COMPILER_VERSION, "updated_at": TODAY.isoformat(),
+              "status": "needs_review" if expired else "active"}
+        parts = [dump_fm(fm), "", f"# {q['question']}", "",
+                 f"适用场景：{q['scene']}｜适用商家档位：{q['segment']}", "",
+                 "## 商家常见问法", ""]
+        parts += [f"- {a}" for a in q.get("aliases", [])] or ["- （同上）"]
+        parts += ["", "## 回答要点（编译骨架）", ""]
+        parts += [f"{i}. {p}" for i, p in enumerate(q["outline"], 1)]
+        parts += ["", f"## 必查原文（自动聚合，按 L1 > L2 > L3，共 {len(refs)} 篇）", ""]
+        parts += lines or ["- （暂无关联原文）"]
+        parts += ["", "## 数据与计算依赖", ""]
+        parts.append("- 需通过 `mysql_cli.py` 取本店数据（强制 `--seller-id` 租户隔离）" if q.get("needs_sql")
+                     else "- 无需取本店库表，按规则与公开口径回答")
+        parts.append("- 需通过 `pricing_calc.py` 确定性计算，禁止大模型心算" if q.get("needs_calc")
+                     else "- 无需确定性数值计算")
+        parts += ["", "## 溯源与兜底", ""]
+        parts.append("- ⚠️ 命中原文含已过期文档（" + "、".join(expired) + "），禁止作为现行规则依据，须提示核对当期规则。"
+                     if expired else "- 命中原文均在有效期内；回答须逐条挂 `[WIKI:doc_id]` 溯源。")
+        parts += ["- 缺必需字段先追问，不得默认填充或编造平台条款；规则未覆盖时标注不确定并给人工复核入口。",
+                  "- 涉及 L3 量化阈值时须显式标注「L3 模拟专家经验，非平台官方规定」；涉及操作类问题须追加「最简做法 / 语音或无障碍替代 / 人工兜底」。",
+                  "- 相关概念：" + "、".join(f"[[{concept_filename(c)}|{c}]]" for c in concepts) + "。", ""]
+        write_if_changed(VAULT / "80_faq" / f"{fname}.md", "\n".join(parts),
+                         changelog, "预设问题页", f"预设问题:{q['q_id']}", check_only)
+        result[q["q_id"]] = {"path": f"80_faq/{fname}.md", "filename": fname,
+                             "title": q["question"], "scene": q["scene"], "segment": q["segment"],
+                             "refs": refs, "expired": expired, "needs_sql": bool(q.get("needs_sql")),
+                             "needs_calc": bool(q.get("needs_calc"))}
+    return result
+
+
+def build_entity_faq_index(entity_info: dict, faq_info: dict, changelog: list, check_only: bool) -> None:
+    """生成实体索引与预设问题索引（按场景分组）。"""
+    ent_lines = ["---", 'title: "实体聚合页索引"', 'type: "INDEX"', "---", "",
+                 "# 实体聚合页索引", "",
+                 f"共 **{len(entity_info)}** 个实体，按营销活动 / 平台工具 / 指标口径 / 权益服务重组 169 篇原文。", ""]
+    by_cat = defaultdict(list)
+    for e in ENTITIES:
+        by_cat[e["category"]].append(entity_info[e["id"]])
+    for cat, items in by_cat.items():
+        ent_lines += [f"## {cat}（{len(items)}）", ""]
+        for it in items:
+            ent_lines.append(f"- [[{it['filename']}]] — {it['title']}（关联 {len(it['refs'])} 篇原文）")
+        ent_lines.append("")
+    write_if_changed(VAULT / "70_entities" / "00_实体索引.md", "\n".join(ent_lines),
+                     changelog, "索引页", "实体索引", check_only)
+
+    faq_lines = ["---", 'title: "预设问题索引"', 'type: "INDEX"', "---", "",
+                 "# 预设问题索引（商家 Query 候选池）", "",
+                 f"共 **{len(faq_info)}** 条预设问题，覆盖 5 类 Query × 三档商家画像；"
+                 "可直接作为阶段 5 评测集与下游 Agent 意图路由的候选样本。", ""]
+    for scene in SCENE_ROUTES:
+        group = [v for v in faq_info.values() if v["scene"] == scene]
+        faq_lines += [f"## {scene}（{len(group)} 条）", ""]
+        for it in group:
+            flags = []
+            if it["needs_sql"]: flags.append("需取数")
+            if it["needs_calc"]: flags.append("需计算")
+            if it["expired"]: flags.append("含过期引用")
+            tag = " · " + "/".join(flags) if flags else ""
+            faq_lines.append(f"- [[{it['filename']}]] · `{it['segment']}`{tag} — {it['title']}")
+        faq_lines.append("")
+    write_if_changed(VAULT / "80_faq" / "00_预设问题索引.md", "\n".join(faq_lines),
+                     changelog, "索引页", "预设问题索引", check_only)
+
+
+def build_index_md(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool,
+                   entity_info: dict = None, faq_info: dict = None) -> None:
     """INDEX.md：列出所有文档与概念页的标题、摘要和链接。"""
     lines = ["---", 'title: "LLM Wiki 全量索引"', 'type: "INDEX"', f"version: \"{COMPILER_VERSION}\"",
              f"updated_at: \"{TODAY.isoformat()}\"", "---", "",
              "# INDEX · 商家营销知识库全量索引", "",
-             f"共 **{len(docs)}** 篇 Wiki 页、**{len(concept_info['by_name'])}** 篇概念页、"
+             f"共 **{len(docs)}** 篇 Wiki 页（保真层）、**{len(concept_info['by_name'])}** 篇概念页、"
+             f"**{len(entity_info or {})}** 篇实体聚合页、**{len(faq_info or {})}** 条预设问题、"
              f"**{len(structured_files)}** 份结构化规则表。",
-             "入口：[[00_MOC|分层导航]] · [[01_导航_按场景|按场景导航]] · [[50_concepts/concept-平行优惠|概念示例]] · "
+             "入口：[[00_MOC|分层导航]] · [[01_导航_按场景|按场景导航]] · [[70_entities/00_实体索引|实体索引]] · "
+             "[[80_faq/00_预设问题索引|预设问题索引]] · [[50_concepts/concept-平行优惠|概念示例]] · "
              "[[conflicts|冲突裁决]] · [[lint_report|健康检查]]", ""]
     for layer in ["platform_rules", "expert_strategy", "general_knowledge", "structured"]:
         group = sorted([d for d in docs if d["layer"] == layer], key=lambda x: (x["source_level"], x["doc_id"]))
@@ -498,10 +650,23 @@ def build_index_md(docs: list, concept_info: dict, structured_files: dict, chang
     for doc_id, name in sorted(structured_files.items()):
         lines.append(f"- `40_structured/{name}` ← `{doc_id}`")
     lines.append("")
+    if entity_info:
+        lines += [f"## 实体聚合页（{len(entity_info)} 篇）", ""]
+        for e in ENTITIES:
+            it = entity_info[e["id"]]
+            lines.append(f"- [[{it['filename']}]] — **{it['title']}**（{e['category']}，聚合 {len(it['refs'])} 篇原文）：{_plain(e['definition'])[:90]}")
+        lines.append("")
+    if faq_info:
+        lines += [f"## 预设问题页（{len(faq_info)} 条）", ""]
+        for q in FAQ_ITEMS:
+            it = faq_info[q["q_id"]]
+            lines.append(f"- [[{it['filename']}]] · `{it['scene']}` / `{it['segment']}` — **{it['title']}**（命中 {len(it['refs'])} 篇原文）")
+        lines.append("")
     write_if_changed(VAULT / "INDEX.md", "\n".join(lines), changelog, "总索引", "INDEX.md 全量摘要", check_only)
 
 
-def build_moc(docs: list, concept_count: int, structured_count: int, changelog: list, check_only: bool) -> None:
+def build_moc(docs: list, concept_count: int, structured_count: int, changelog: list, check_only: bool,
+              entity_count: int = 0, faq_count: int = 0) -> None:
     by_layer = defaultdict(list)
     for d in docs:
         by_layer[d["layer"]].append(d)
@@ -510,8 +675,9 @@ def build_moc(docs: list, concept_count: int, structured_count: int, changelog: 
            f"共 **{len(docs)}** 篇 Wiki 页（L1 {sum(1 for d in docs if d['source_level']=='L1')} / "
            f"L2 {sum(1 for d in docs if d['source_level']=='L2')} / "
            f"L3 {sum(1 for d in docs if d['source_level']=='L3')}），"
-           f"**{concept_count}** 篇概念百科页，结构化规则表 **{structured_count}** 份。", "",
-           "## 分层导航", ""]
+           f"**{concept_count}** 篇概念百科页，**{entity_count}** 篇实体聚合页，"
+           f"**{faq_count}** 条预设问题，结构化规则表 **{structured_count}** 份。", "",
+           "## 分层导航（保真层：原文结构化镜像）", ""]
     for layer in ["platform_rules", "expert_strategy", "general_knowledge", "structured"]:
         moc.append(f"### {LAYER_CN[layer]}（{len(by_layer[layer])} 篇）")
         moc.append("")
@@ -519,8 +685,11 @@ def build_moc(docs: list, concept_count: int, structured_count: int, changelog: 
             flag = " ⚠️已过期" if d["status"] == "expired" else ""
             moc.append(f"- [[{d['filename']}]] · `{d['source_level']}`{flag} — {d['title']}")
         moc.append("")
-    moc += ["## 快捷入口", "", "- [[INDEX|全量索引（含摘要与核心概念）]]",
-            "- [[01_导航_按场景]]", "- [[02_来源分级与冲突裁决]]",
+    moc += ["## 知识重组层（按实体与商家问题聚合）", "",
+            f"- [[70_entities/00_实体索引|实体聚合页索引]]（{entity_count} 个活动/工具/指标/权益实体）",
+            f"- [[80_faq/00_预设问题索引|预设问题索引]]（{faq_count} 条 5 类 Query × 三档商家画像）",
+            f"- [[INDEX|全量索引（含摘要与核心概念）]]", "",
+            "## 快捷入口", "", "- [[01_导航_按场景]]", "- [[02_来源分级与冲突裁决]]",
             "- [[conflicts|冲突与时效检测报告]]", "- [[lint_report|每周健康检查报告]]",
             "- [[compile_changelog|编译变更清单]]", "- [[90_gap_log/README|知识缺口待补队列]]", ""]
     write_if_changed(VAULT / "00_MOC.md", "\n".join(moc), changelog, "导航页", "00_MOC.md", check_only)
@@ -626,8 +795,9 @@ def build_conflicts(docs: list, changelog: list, check_only: bool) -> None:
     write_if_changed(old, "\n".join(conflicts), changelog, "治理页", "冲突与时效", check_only)
 
 
-def build_lint_report(docs: list, concept_info: dict, index_ok: bool, changelog: list, check_only: bool) -> dict:
-    """每周健康检查（Linting）5 步：重复/矛盾概念、缺失互链、建议新增页、INDEX 检查、增量编译。"""
+def build_lint_report(docs: list, concept_info: dict, index_ok: bool, changelog: list, check_only: bool,
+                      entity_info: dict = None, faq_info: dict = None) -> dict:
+    """每周健康检查（Linting）6 步：重复/矛盾概念、缺失互链、建议新增页、INDEX 检查、增量编译、实体与预设问题层。"""
     report = ["---", 'title: "知识库每周健康检查报告"', 'type: "lint"',
               f"checked_at: \"{TODAY.isoformat()}\"", "---", "",
               "# 知识库健康检查（Linting）报告", "",
@@ -697,15 +867,47 @@ def build_lint_report(docs: list, concept_info: dict, index_ok: bool, changelog:
                "- 规则：仅处理新增或 SHA-256 变化的 raw 文件，不重写整个 wiki。",
                "- 本次编译结果见 [[compile_changelog|编译变更清单]]。", ""]
 
+    # 6) 实体与预设问题层健康检查
+    entity_info = entity_info or {}
+    faq_info = faq_info or {}
+    by_id = {d["doc_id"]: d for d in docs}
+    covered = set()
+    for e in ENTITIES:
+        covered.update(e["doc_ids"])
+    for q in FAQ_ITEMS:
+        covered.update(q["doc_ids"])
+    uncovered = sorted(set(by_id) - covered)
+    expired_refs = [f"{q['q_id']}→{d}" for q in FAQ_ITEMS for d in q["doc_ids"]
+                    if d in by_id and by_id[d]["status"] == "expired"]
+    scene_dist = Counter(v["scene"] for v in faq_info.values())
+    seg_dist = Counter(v["segment"] for v in faq_info.values())
+    report += ["## 6. 实体聚合页与预设问题层健康检查", "",
+               f"- 实体页：**{len(entity_info)}** 篇｜预设问题：**{len(faq_info)}** 条；"
+               f"覆盖原文 **{len(covered)}/{len(docs)}** 篇（{len(covered)/max(len(docs),1)*100:.1f}%）。",
+               f"- 场景分布：{' / '.join(f'{k} {v}' for k, v in scene_dist.items())}",
+               f"- 商家档位分布：{' / '.join(f'{k} {v}' for k, v in seg_dist.items())}",
+               f"- 需取数 CLI 的问题：**{sum(1 for v in faq_info.values() if v['needs_sql'])}** 条；"
+               f"需确定性计算脚本：**{sum(1 for v in faq_info.values() if v['needs_calc'])}** 条。",
+               f"- 引用已过期原文的风险项：**{len(expired_refs)}** 处"
+               + (f"（{', '.join(expired_refs)}，对应页已标 `needs_review`）" if expired_refs else "（0，通过）"),
+               "- 未被实体/FAQ 直接引用的原文（多为术语词典与补充策略，已由概念页与分层索引覆盖，可按评测缺口补充挂接）："]
+    for did in uncovered:
+        report.append(f"  - `{did}` — {by_id[did]['title']}")
+    report.append("")
+
     write_if_changed(VAULT / "lint_report.md", "\n".join(report), changelog, "治理页", "每周Linting", check_only)
     return {"dup_titles": len(dup_titles), "dup_alias": len(dup_alias), "missing_links": len(missing_links),
-            "suggested_concepts": len(suggested)}
+            "suggested_concepts": len(suggested), "entities": len(entity_info), "faqs": len(faq_info),
+            "doc_coverage": f"{len(covered)}/{len(docs)}", "expired_refs": len(expired_refs)}
 
 
-def verify(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool) -> None:
+def verify(docs: list, concept_info: dict, structured_files: dict, changelog: list, check_only: bool,
+           entity_info: dict = None, faq_info: dict = None) -> None:
     stems = ({d["filename"] for d in docs} | set(STATIC_STEMS) |
              {Path(v["path"]).stem for v in concept_info["by_name"].values()})
-    stems |= {"60_assets/" + p.stem for p in (VAULT / "60_assets").glob("*.md")} if (VAULT / "60_assets").exists() else set()
+    for folder in ("60_assets", "70_entities", "80_faq"):
+        if (VAULT / folder).exists():
+            stems |= {"60_assets/" + p.stem for p in (VAULT / folder).glob("*.md")} if folder == "60_assets" else {p.stem for p in (VAULT / folder).glob("*.md")}
     broken, multi_h1, bad_fm = [], [], []
     for p in VAULT.rglob("*.md"):
         content = re.sub(r"`[^`]*`", "", p.read_text(encoding="utf-8"))
@@ -725,7 +927,10 @@ def verify(docs: list, concept_info: dict, structured_files: dict, changelog: li
     # INDEX 一致性
     index_text = (VAULT / "INDEX.md").read_text(encoding="utf-8")
     idx_links = set(re.findall(r"\[\[([^\]|]+)", index_text))
-    expected = {d["filename"] for d in docs} | {Path(v["path"]).stem for v in concept_info["by_name"].values()}
+    expected = ({d["filename"] for d in docs} |
+                {Path(v["path"]).stem for v in concept_info["by_name"].values()} |
+                {v["filename"] for v in (entity_info or {}).values()} |
+                {v["filename"] for v in (faq_info or {}).values()})
     return {"broken": 0, "multi_h1": 0, "bad_fm": 0,
             "index_missing": len(expected - idx_links), "expected_links": len(expected)}
 
@@ -771,7 +976,7 @@ def main():
 
     for d in LAYER_DIR.values():
         (VAULT / d).mkdir(parents=True, exist_ok=True)
-    for d in ["50_concepts", "60_assets", "90_gap_log", ".obsidian"]:
+    for d in ["50_concepts", "60_assets", "70_entities", "80_faq", "90_gap_log", ".obsidian"]:
         (VAULT / d).mkdir(parents=True, exist_ok=True)
 
     docs = load_docs()
@@ -837,8 +1042,12 @@ def main():
     for img in sorted(p for p in RAW.rglob("*") if p.suffix.lower() in IMAGE_EXTS):
         doc_assets[img.stem] = [d["filename"] for d in docs if img.stem in d["body"] or img.stem in d["title"]]
     image_count = build_asset_pages(changelog, args.check_only, doc_assets)
-    build_index_md(docs, concept_info, structured_files, changelog, args.check_only)
-    build_moc(docs, len(concept_info["by_name"]), len(structured_files), changelog, args.check_only)
+    entity_info = build_entity_pages(docs, changelog, args.check_only)
+    faq_info = build_faq_pages(docs, changelog, args.check_only)
+    build_entity_faq_index(entity_info, faq_info, changelog, args.check_only)
+    build_index_md(docs, concept_info, structured_files, changelog, args.check_only, entity_info, faq_info)
+    build_moc(docs, len(concept_info["by_name"]), len(structured_files), changelog, args.check_only,
+              len(entity_info), len(faq_info))
     build_scene_nav(docs, changelog, args.check_only)
     build_policy_and_gap(changelog, args.check_only)
     build_conflicts(docs, changelog, args.check_only)
@@ -853,13 +1062,13 @@ def main():
             "file-explorer", "global-search", "switcher", "graph", "backlink", "outgoing-link", "tag-pane", "page-preview"
         ], ensure_ascii=False, indent=2).encode("utf-8"))
 
-    verify_stats = verify(docs, concept_info, structured_files, changelog, args.check_only)
+    verify_stats = verify(docs, concept_info, structured_files, changelog, args.check_only, entity_info, faq_info)
     stats = {"mode": mode, "scope": args.scope or "全部", "raw_total": len(docs),
              "to_compile": len(to_compile), "skipped": skipped, "images": image_count,
              "orphaned": orphaned, "verify": verify_stats}
     if args.lint:
         lint_stats = build_lint_report(docs, concept_info, verify_stats["index_missing"] == 0,
-                                       changelog, args.check_only)
+                                       changelog, args.check_only, entity_info, faq_info)
         stats["lint"] = lint_stats
     write_changelog(changelog, stats, args.check_only)
 
@@ -873,7 +1082,8 @@ def main():
 
     print(f"编译完成 [{mode}]：raw {len(docs)} 篇，本次编译 {len(to_compile)} 篇，跳过 {skipped} 篇"
           f"（实际写盘 {len(changelog)} 个文件，其中 Wiki 页 {len(to_compile)} 个）")
-    print(f"概念百科页 {len(concept_info['by_name'])} 篇｜结构化表 {len(structured_files)} 份｜图片 {image_count} 张｜孤儿 {len(orphaned)}")
+    print(f"概念百科页 {len(concept_info['by_name'])} 篇｜实体聚合页 {len(entity_info)} 篇｜预设问题 {len(faq_info)} 条｜"
+          f"结构化表 {len(structured_files)} 份｜图片 {image_count} 张｜孤儿 {len(orphaned)}")
     print(f"校验：断链 {verify_stats['broken']}｜INDEX 缺失 {verify_stats['index_missing']}｜frontmatter 100%")
     if args.lint:
         print("Linting：", stats["lint"])

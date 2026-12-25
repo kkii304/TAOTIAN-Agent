@@ -11,7 +11,7 @@ applicable_scene: ["90天倒排", "作战表", "节奏"]
 authority: 40
 summary: "D-90：确认SKU、申请大促资格、规划预算分配；D-75：完成备货计算，向工厂或仓库下单；D-60：确定KOL名单并接触头部与腰部KOL。"
 core_concepts: ["安全库存", "备货系数", "万相台", "直通车", "爆发期", "返场期"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-STRAT-021"]
 tags: ["L3", "expert_strategy", "90天倒排", "作战表", "节奏"]
 status: "active"

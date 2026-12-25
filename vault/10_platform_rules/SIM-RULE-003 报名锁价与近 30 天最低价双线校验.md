@@ -11,7 +11,7 @@ applicable_scene: ["锁价", "最低价校验", "价格力"]
 authority: 40
 summary: "报名截止后活动价锁定，后台改价入口关闭；系统以「报名价 + 优惠」计算预测到手价，与历史最低成交价对比得出价格力；双线校验：近 30 天最低标价、近 30 天最低普惠券后价。"
 core_concepts: ["官方立减", "最低标价", "普惠券后价", "锁价", "价格力", "千牛"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-RULE-003"]
 tags: ["L3", "platform_rules", "锁价", "最低价校验", "价格力"]
 status: "active"

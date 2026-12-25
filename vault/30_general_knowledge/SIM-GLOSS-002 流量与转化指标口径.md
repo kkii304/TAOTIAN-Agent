@@ -11,7 +11,7 @@ applicable_scene: ["UV", "PV", "CTR", "CVR", "客单价", "术语"]
 authority: 40
 summary: "| 术语 | 含义 | 口径与注意点 |；|---|---|---|；| UV | Unique Visitor，独立访客数 | 一定周期内去重访客；大促按「日均 UV × 活动天数」估算总流量 |。"
 core_concepts: ["GMV", "净成交", "UV", "PV", "CTR", "CVR", "客单价", "加购成本"]
-version: "v2.0"
+version: "v3.0"
 aliases: ["SIM-GLOSS-002"]
 tags: ["L3", "general_knowledge", "UV", "PV", "CTR", "CVR", "客单价", "术语"]
 status: "active"
