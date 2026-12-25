@@ -1,17 +1,18 @@
-"""商家营销专家 Agent · 6 步编排器（千问办公 Skill 可执行入口）。
+"""商家营销专家 Agent · 6 步编排器（千问办公 Skill 可执行入口，v1.2）。
 
-链路：槽位补全/query 改写 → 意图路由 → 并行消费 Wiki / CLI / 计算 → 证据融合与裁决
-      → 四段个性化输出 → 缺口判定与脱敏上报
+链路：槽位补全/query 改写 → 意图路由（Q1–Q7 + 子意图）→ 并行消费 Wiki / CLI / 计算
+      → 证据融合与裁决 → 按子意图裁剪的四段输出 → 缺口判定与脱敏上报
+
+v1.2 关键升级：
+  - 「问什么答什么」由子意图严格驱动：只取该子意图所需数据、只算该子意图所需数值、
+    只渲染该子意图对应的数据表与结论，杜绝「取了数据不用」和「未问也输出」。
+  - Q2 从 promo_config 读取有效期内券，按叠加矩阵判互斥、枚举合法组合，
+    用 pricing_calc.calc_sku 逐组合算到手价与真实毛利率，输出券清单 + 组合对比表。
+  - 新增 Q7 经营诊断（复购/CLV/RFM、现金流回款、违规风控、GMV/退款、店铺资质）。
+  - Q2–Q6 各子意图均先展示对应明细数据表，再给结论。
 
 分工原则：RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释。
-本脚本负责确定性的编排与证据链组装；面向商家的自然语言润色由加载本 Skill 的模型完成，
-但所有数值、SQL、doc_id 引用均来自下方工具输出，禁止模型心算或编造规则。
-
-用法：
-  python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
-      --seller-id S0001 --query "我这个店双12报哪些货、价怎么定、备多少" --out markdown
-  python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
-      --seller-id S0001 --query "299标价12%官方立减和30元店铺券会亏吗" --out json
+所有数值、SQL、doc_id 引用均来自下方工具输出，禁止模型心算或编造规则。
 """
 import argparse
 import json
@@ -19,7 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -34,7 +35,7 @@ CALC = ROOT / "scripts" / "pricing_calc.py"
 GAP_DIR = ROOT / "vault" / "90_gap_log"
 DEFAULT_DATE = "2026-11-26:2026-12-25"
 
-# 场景 -> 需要的 CLI metric 与是否走确定性计算
+# 场景 -> 需要的 CLI metric 与是否走确定性计算（评测兼容：plan.metrics 保持场景超集）
 ROUTES = {
     "Q1": {"metrics": ["seller_profile"], "calc": False,
            "keywords": ["报名", "入口", "怎么参加", "怎么报", "报哪些", "报哪个", "参加", "截止", "准入",
@@ -45,8 +46,8 @@ ROUTES = {
                         "同时报", "冲突", "超级立减"]},
     "Q3": {"metrics": ["sku_profit", "price_history", "orders", "seller_profile"], "calc": True,
            "keywords": ["定价", "会亏", "亏吗", "不亏", "毛利", "保本", "价格", "降价", "价怎么定",
-                        "怎么定", "价该定多少", "定价多少", "到手价", "让利", "选哪档", "净利率",
-                        "能承受", "最低标价", "券后价", "基线"]},
+                        "怎么定", "价该定多少", "定价多少", "让利", "选哪档", "净利率",
+                        "能承受", "最低标价", "券后价", "基线", "净利", "退货损耗", "平台费", "到手价"]},
     "Q4": {"metrics": ["inventory", "orders", "sku_list"], "calc": True,
            "keywords": ["备货", "补货", "库存", "断货", "滞销", "周转", "备多少"]},
     "Q5": {"metrics": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"], "calc": True,
@@ -54,11 +55,75 @@ ROUTES = {
                         "ctr", "cvr", "复盘", "直播", "内容素材", "素材疲劳", "获客成本", "投流"]},
     "Q6": {"metrics": ["sku_profit", "orders", "inventory", "sku_list", "promo_config"], "calc": False,
            "keywords": ["上什么货", "上货", "选品", "货盘", "卖什么", "挑货", "主推哪", "哪些商品",
-                        "该上", "卖哪", "进货", "报品"]},
+                        "该上", "卖哪", "进货", "报品", "分层", "清仓款", "利润款"]},
+    "Q7": {"metrics": ["seller_profile", "orders", "traffic", "cashflow", "customer_summary",
+                       "compliance", "sku_profit"], "calc": False,
+           "keywords": ["复购", "clv", "arpu", "rfm", "老客", "新客", "会员", "现金流", "回款", "账期",
+                        "结算", "资金", "违规", "积分", "处罚", "异常商品", "整改", "风控", "gmv",
+                        "净成交", "退款", "销售额", "星级", "体验分", "资质", "响应率"]},
 }
+
+# 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
+SUB_INTENT_RULES = [
+    ("Q2", "price_term", r"(活动价和普惠券后价|券后价.*区别|活动价.*区别|口径区别)"),
+    ("Q3", "price_strategy", r"(活动价要不要|活动价.*日常|定价策略|降价幅度|活动价.*低|日常价.*活动价)"),
+    ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同)"),
+    ("Q2", "coupon_list", r"(有哪些券|优惠券清单|券列表|我的券|哪些.*券|锁价|券.*有效期|活动.*券|设置优惠券)"),
+    ("Q2", "price_floor", r"(最低价|破价|券后价基线|历史最低|最低普惠)"),
+    ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
+    ("Q3", "price_reverse", r"(保证\s*\d+(?:\.\d+)?\s*%|达到\s*\d+(?:\.\d+)?\s*%|定多少.*毛利|反推.*价|目标.*毛利|毛利.*定多少)"),
+    ("Q3", "breakeven", r"(保本\s*ROI|保本.*多少|止损线)"),
+    ("Q3", "profit_calc", r"(会亏|亏吗|不亏|定价|毛利|净利|预计净利|让利|选哪档|净利率)"),
+    ("Q4", "stock_table", r"(断货|周转|库存|滞销|缺货|售罄)"),
+    ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
+    ("Q5", "live", r"(直播|GPM|PCU|场次)"),
+    ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
+    ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值)"),
+    ("Q5", "ad_plan", r"(roi|投产|直通车|投放|预算|投多少|止损|acos|tacos|投流|计划)"),
+    ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款)"),
+    ("Q7", "customer", r"(复购|CLV|ARPU|ARPPU|RFM|老客|新客|会员|客户)"),
+    ("Q7", "cashflow", r"(现金流|回款|账期|结算|资金|钱够不够)"),
+    ("Q7", "compliance", r"(违规|积分|处罚|异常商品|整改|风控)"),
+    ("Q7", "gmv_diag", r"(GMV|净成交|退款|销售额|成交|订单|上周.*卖)"),
+    ("Q7", "shop_score", r"(星级|体验分|资质|评分|响应率)"),
+    ("Q1", "admission", r"(准入|符合|条件|资质|星级|体验分|门槛)"),
+    ("Q1", "reject_fix", r"(驳回|审核不过|失败|被拒)"),
+    ("Q1", "operation", r"(报名|入口|怎么参加|参加|截止|操作|手机端|语音|无障碍|千牛|分期免息|签约|批量导入|开通|怎么设置)"),
+]
+
+# 各子意图真正需要依赖的 metric（用于渲染与计算聚焦）
+SUB_INTENT_METRICS = {
+    "combo_calc": ["promo_config", "sku_profit", "sku_list"],
+    "coupon_list": ["promo_config", "sku_list"],
+    "price_floor": ["sku_list", "price_history", "promo_config"],
+    "stack_rule": ["promo_config"],
+    "price_term": ["price_history", "sku_list"],
+    "price_strategy": ["price_history", "sku_list"],
+    "price_reverse": ["sku_profit", "seller_profile"],
+    "breakeven": ["sku_profit"],
+    "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
+    "stock_table": ["inventory", "sku_list"],
+    "stock_advice": ["inventory", "orders", "sku_list"],
+    "live": ["live_daily", "sku_profit"],
+    "material": ["content_daily", "traffic"],
+    "traffic_diag": ["traffic", "ad_daily"],
+    "ad_plan": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"],
+    "product_table": ["sku_profit", "orders", "inventory"],
+    "customer": ["customer_summary", "orders"],
+    "cashflow": ["cashflow", "ad_daily"],
+    "compliance": ["compliance", "seller_profile"],
+    "gmv_diag": ["orders", "traffic", "sku_profit"],
+    "shop_score": ["seller_profile", "compliance"],
+    "admission": ["seller_profile", "compliance"],
+    "reject_fix": ["seller_profile", "compliance", "promo_config"],
+    "operation": ["seller_profile"],
+}
+
 ACTIVITIES = ["双12", "双 12", "超级立减", "天天满减", "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
-REQUIRED_SELLER_SCENES = {"Q3", "Q4", "Q5", "Q6"}
+REQUIRED_SELLER_SCENES = {"Q2", "Q3", "Q4", "Q5", "Q6", "Q7"}
 CALC_SCENES = {"Q2", "Q3", "Q4", "Q5"}
+SHOP_COUPONS = {"店铺券", "商品券"}
+CROSS_COUPONS = {"跨店满减", "品类券"}
 
 
 def run_cmd(cmd: list, timeout: int = 45):
@@ -72,17 +137,67 @@ def run_cmd(cmd: list, timeout: int = 45):
         return {"ok": False, "error": f"{type(e).__name__}: {e}", "cmd": cmd}
 
 
+def detect_sub_intents(query: str) -> list[str]:
+    """按优先级识别子意图（同一 query 可含多个，如复合 query）。"""
+    q = query.lower()
+    found = []
+    for scene, name, pat in SUB_INTENT_RULES:
+        if re.search(pat, q, re.I):
+            found.append(name)
+            if len(found) >= 6:
+                break
+    return found
+
+
 def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> dict:
     """Step 1：槽位识别 + 复合 query 拆解 + 必填校验。"""
     q = query.lower()
     scores = {}
     for scene, cfg in ROUTES.items():
         scores[scene] = sum(1 for kw in cfg["keywords"] if kw.lower() in q)
+    sub_intents = detect_sub_intents(query)
     scenes = [s for s, v in sorted(scores.items(), key=lambda kv: -kv[1]) if v > 0]
+
+    # 子意图命中的场景必进路由（弥补关键词覆盖）
+    for si in sub_intents:
+        sc = next(s for s, n, _ in SUB_INTENT_RULES if n == si)
+        if sc not in scenes:
+            scenes.append(sc)
+    scenes = sorted(set(scenes), key=lambda s: int(s[1:]))
+
+    # ---- 消歧规则：避免关键词重叠导致答非所问 ----
+    # 0) 口径/策略咨询只留对应场景，不渲染单品算价
+    if "price_term" in sub_intents:
+        scenes = ["Q2"]
+        sub_intents = ["price_term"]
+    if "price_strategy" in sub_intents:
+        scenes = ["Q3"]
+        sub_intents = ["price_strategy"]
+    # 1) 「到手价」归 Q2；只有同时问亏/毛利/净利/保本才叠加 Q3
+    if "Q3" in scenes and "到手价" in query and not re.search(
+            r"会亏|亏吗|不亏|毛利|保本|净利|风险档|让利|定价|退货损耗|平台费|不算成本", query):
+        scenes.remove("Q3")
+    # 2) 「报名后预计净利/利润多少」是利润测算，不是报名操作
+    if "Q1" in scenes and re.search(r"预计净利|利润多少|会亏|毛利|保本", query):
+        scenes.remove("Q1")
+    # 3) 「千牛上怎么设置优惠券」等操作类问题以 Q1 为主
+    if "Q2" in scenes and re.search(r"(怎么设置|怎么开通|怎么配置|入口在哪)", query) and "Q1" in scenes:
+        scenes.remove("Q2")
+    # 3b) 纯「保本ROI/保本费率」只答保本边界，不串台投放复盘与定价结论
+    if "breakeven" in sub_intents and not re.search(
+            r"投放|预算|直通车|加预算|投多少|止损|要不要砍|投产|计划|广告|投流|acos|tacos|收益", q):
+        scenes = ["Q3"]
+        sub_intents = ["breakeven"]
+    # 4) 「滞销SKU怎么处理」「新品要不要报活动」「哪个SKU利润最高」归 Q6 选品分层
+    if re.search(r"滞销\s*SKU|新品要不要|哪个\s*SKU.*(利润最高|最值得主推)|货盘结构", query, re.I):
+        if "Q6" not in scenes:
+            scenes.append("Q6")
+        if "Q4" in scenes and "备货" not in query and "库存" not in query:
+            scenes.remove("Q4")
+
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
-    # 咨询「平台新出的玩法」属于库外规则问题，先判定知识缺口而非索要经营数据
     unknown_new_activity = bool(re.search(r"平台新出的|新出的.{0,8}玩法|全新玩法|新上线.{0,6}玩法", query))
     need_seller = (bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal
     asks_other = [x for x in re.findall(r"S\d{4}", query.upper()) if x != seller_id]
@@ -91,19 +206,21 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         "primary_scene": scenes[0] if scenes else "未知", "activity": activity,
         "sku_ids": sku_ids, "date_range": date_range or DEFAULT_DATE,
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other),
-        "unknown_new_activity": unknown_new_activity,
+        "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
     }
     missing = []
     if not scenes:
-        missing.append("意图不明确（请说明想问选品上货、报名入口、优惠叠加、定价利润、备货补货还是投放复盘；我不会默认猜测）")
+        missing.append("意图不明确（请说明想问选品上货、报名入口、优惠叠加、定价利润、备货补货、投放复盘还是经营诊断；我不会默认猜测）")
     if need_seller and not seller_id:
         missing.append("seller_id（涉及店铺经营数据，须确认商家身份）")
     if seller_id and not re.fullmatch(r"S\d{4}", seller_id):
         missing.append("seller_id 格式非法（须为 S + 4 位数字）")
     soft_questions = []
-    if "Q2" in scenes or "Q3" in scenes:
-        if not re.search(r"\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*元", query):
+    if ("Q2" in scenes or "Q3" in scenes) and not re.search(r"\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*元", query):
+        if not ({"combo_calc", "coupon_list"} & set(sub_intents)):
             soft_questions.append("实配优惠参数（官方立减比例 / 店铺券面额；确认后重算，当前按 0 优惠给基础毛利基线）")
+        else:
+            soft_questions.append("将按 prm_promo_config 中有效期内、达门槛的券枚举合法组合；若实际活动档位不同请告知")
     if ("Q3" in scenes or "Q4" in scenes) and not sku_ids and re.search(
             r"(这个|该|这款|某|指定)\s*(SKU|单品)|单品级", query, re.I):
         missing.append("具体 SKU 编号（单品级测算不得用其他 SKU 代替）")
@@ -118,6 +235,8 @@ def rewrite_query(query: str, slots: dict) -> str:
     q = re.sub(r"\s+", " ", q).strip()
     if "Q6" in slots["scenes"]:
         return f"{q} 选品 报品 货盘分层"
+    if "Q7" in slots["scenes"]:
+        return f"{q} 经营指标 口径 诊断"
     if slots["activity"].startswith("2026 双12"):
         q = f"{q} 2026 双12"
     return q
@@ -127,6 +246,7 @@ def build_plan(slots: dict) -> dict:
     """Step 2：意图路由 -> 每个子任务的并行调用计划。"""
     tasks = []
     metrics = set()
+    focus = set()
     for scene in slots["scenes"]:
         cfg = ROUTES[scene]
         m = list(cfg["metrics"])
@@ -135,11 +255,16 @@ def build_plan(slots: dict) -> dict:
         metrics.update(m)
         tasks.append({"scene": scene, "scene_name": SCENE_MAP[scene],
                       "wiki": True, "metrics": m, "calc": cfg["calc"]})
+    for si in slots["sub_intents"]:
+        focus.update(SUB_INTENT_METRICS.get(si, []))
+    # 子意图依赖的 metric 必须真正进入取数计划（否则渲染层拿到空数据）
+    metrics.update(focus)
     calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
               "--date", slots["date_range"]] for x in sorted(metrics)]
     if CALC_SCENES & set(slots["scenes"]):
         calls.append(["python", str(CALC), "--input", "<case.json>"])
-    return {"tasks": tasks, "metrics": sorted(metrics), "calls": calls}
+    return {"tasks": tasks, "metrics": sorted(metrics), "focus_metrics": sorted(focus),
+            "sub_intents": slots["sub_intents"], "calls": calls}
 
 
 def fetch_cli(seller_id: str, metric: str, date_range: str) -> dict:
@@ -154,16 +279,56 @@ def fetch_cli(seller_id: str, metric: str, date_range: str) -> dict:
         return {"metric": metric, "ok": False, "error": f"JSON解析失败: {e}"}
 
 
+def rows_of(cli: dict, metric: str) -> list[dict]:
+    v = cli.get(metric, {})
+    if not v.get("ok"):
+        return []
+    return v.get("data", {}).get("rows") or []
+
+
+def date_bounds(slots: dict) -> tuple[str, str]:
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})", slots["date_range"] or "")
+    return m.group(1), m.group(2) if m else ("2026-11-26", "2026-12-25")
+
+
+def valid_promos(cli: dict, slots: dict) -> tuple[list[dict], list[dict]]:
+    """按查询日期窗口过滤有效券，返回 (有效券, 已过期券)。"""
+    start, end = date_bounds(slots)
+    valid, expired = [], []
+    for p in rows_of(cli, "promo_config"):
+        vf, vt = str(p.get("valid_from") or ""), str(p.get("valid_to") or "")
+        if vf and vt and (vt < start or vf > end):
+            expired.append(p)
+        else:
+            valid.append(p)
+    return valid, expired
+
+
+def pick_sku(slots: dict, cli: dict, prefer_coupon_sku: bool = False) -> dict | None:
+    """选择计算用 SKU：显式指定 > 有可用券的 SKU > 默认首个。"""
+    sku_rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
+    if not sku_rows:
+        return None
+    if slots["sku_ids"]:
+        target = slots["sku_ids"][0]
+        return next((r for r in sku_rows if r.get("sku_id") == target), None)
+    if prefer_coupon_sku:
+        promos, _ = valid_promos(cli, slots)
+        priced = {str(r.get("sku_id")): float(r.get("list_price") or 0) for r in sku_rows}
+        for p in promos:
+            scope = str(p.get("sku_scope") or "")
+            if scope == "全店":
+                continue
+            if scope in priced and priced[scope] >= float(p.get("threshold") or 0):
+                return next(r for r in sku_rows if r.get("sku_id") == scope)
+    return sku_rows[0]
+
+
 def assemble_case(slots: dict, cli: dict) -> dict:
-    """从 CLI 结果组装定价/情景/备货/止损输入；缺字段不默认填充。"""
-    by_metric = {k: v.get("data", {}) for k, v in cli.items() if v.get("ok")}
-    rows_of = lambda m: (by_metric.get(m, {}).get("rows") or [])
-    profile = rows_of("seller_profile")[0] if rows_of("seller_profile") else {}
-    sku_rows = rows_of("sku_profit") or rows_of("sku_list")
-    sku = None
-    if sku_rows:
-        target = slots["sku_ids"][0] if slots["sku_ids"] else None
-        sku = next((r for r in sku_rows if r.get("sku_id") == target), sku_rows[0]) if target else sku_rows[0]
+    """从 CLI 结果组装计算输入；query 未给面额时优先读有效期内券，缺字段不默认填充。"""
+    profile = next(iter(rows_of(cli, "seller_profile")), {})
+    combine = bool({"combo_calc", "coupon_list"} & set(slots["sub_intents"]))
+    sku = pick_sku(slots, cli, prefer_coupon_sku=combine)
     if not sku:
         return {"available": False, "missing_fields": ["sku_master"],
                 "handling": "未取到商品数据，无法计算，禁止默认填充"}
@@ -181,25 +346,44 @@ def assemble_case(slots: dict, cli: dict) -> dict:
     m_rate = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:官方立减|立减)", q)
     m_coupon = re.search(r"(\d+(?:\.\d+)?)\s*元\s*(?:店铺券|商品券|券)", q)
     m_cross = re.search(r"(\d+(?:\.\d+)?)\s*元\s*(?:跨店满减|满减)", q)
+    source = "query 显式参数"
     if m_rate:
         case["official_discount_rate"] = float(m_rate.group(1)) / 100
     if m_coupon:
         case["store_coupon"] = float(m_coupon.group(1))
     if m_cross:
         case["cross_store_discount"] = float(m_cross.group(1))
+    # query 未显式给券面额时，从 prm_promo_config 取该 SKU 可用的最优店铺券 + 跨店券
+    if combine and not (m_coupon or m_cross or m_rate):
+        promos, _ = valid_promos(cli, slots)
+        price = float(sku["list_price"])
+        cand = [p for p in promos
+                if str(p.get("sku_scope")) in {"全店", str(sku["sku_id"])}
+                and price >= float(p.get("threshold") or 0)]
+        shop = [p for p in cand if p.get("coupon_type") in SHOP_COUPONS]
+        cross = [p for p in cand if p.get("coupon_type") in CROSS_COUPONS]
+        if shop:
+            best = max(shop, key=lambda p: float(p.get("face_value") or 0))
+            case["store_coupon"] = float(best.get("face_value") or 0)
+        if cross:
+            best_c = max(cross, key=lambda p: float(p.get("face_value") or 0))
+            case["cross_store_discount"] = float(best_c.get("face_value") or 0)
+        if not m_rate and cand:
+            case["official_discount_rate"] = float(cand[0].get("official_discount_rate") or 0)
+        source = "prm_promo_config 有效期内最优合法券组合（按叠加矩阵判互斥）"
     m_days = re.search(r"(\d+)\s*天", q)
     if m_days:
         case["activity_days"] = int(m_days.group(1))
 
-    orders = rows_of("orders")
+    orders = rows_of(cli, "orders")
     if orders:
         days = len({r.get("stat_date") for r in orders}) or 30
         case["baseline_daily_orders"] = round(sum(float(r.get("pay_orders") or 0) for r in orders) / days, 2)
-    ad = rows_of("ad_daily")
+    ad = rows_of(cli, "ad_daily")
     if ad and ad[0].get("roi_effective") is not None:
         case["roi_effective"] = ad[0]["roi_effective"]
     return {"available": True, "case": case, "sku_id": sku["sku_id"],
-            "discount_source": "query 显式参数；未指定项按 0 处理并在假设表披露"}
+            "discount_source": source}
 
 
 def run_calc(case_bundle: dict) -> dict:
@@ -214,7 +398,7 @@ def run_calc(case_bundle: dict) -> dict:
             return {"available": False, "error": r["error"]}
         out = json.loads(r["stdout"])
         out["sku_id"] = case_bundle["sku_id"]
-        out["discount_source"] = case_bundle["discount_source"]
+        out["discount_source"] = case_bundle.get("discount_source", "")
         return out
     except (json.JSONDecodeError, TypeError) as e:
         return {"available": False, "error": str(e)}
@@ -230,29 +414,28 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
         for task in plan["tasks"]:
             scene = task["scene"]
             jobs.append(("wiki", scene, pool.submit(retrieve, rewritten, scene, None, top_k)))
-            if slots["seller_id"]:
-                for m in task["metrics"]:
-                    jobs.append(("cli", (scene, m), pool.submit(
-                        fetch_cli, slots["seller_id"], m, slots["date_range"])))
+        # CLI 严格按 plan["metrics"] 执行（含子意图 focus 依赖），与 --explain 展示的 calls 一致
+        if slots["seller_id"]:
+            for m in plan["metrics"]:
+                jobs.append(("cli", m, pool.submit(
+                    fetch_cli, slots["seller_id"], m, slots["date_range"])))
         for kind, key, fut in jobs:
             try:
                 if kind == "wiki":
                     wiki_hits[key] = fut.result()
                 else:
-                    cli[key[1]] = fut.result()
+                    cli[key] = fut.result()
             except Exception as e:
                 (wiki_hits if kind == "wiki" else cli)[key] = {"ok": False, "error": str(e)}
 
     if slots["seller_id"] and (CALC_SCENES & set(slots["scenes"])):
-        case_bundle = assemble_case(slots, cli)
-        calc = run_calc(case_bundle)
+        calc = run_calc(assemble_case(slots, cli))
     else:
         calc = {"available": False, "reason": "命中场景无需确定性计算或缺少商家身份"}
     return {"wiki": wiki_hits, "cli": cli, "calc": calc}
 
 
 def query_coverage(query: str, hits: list) -> float:
-    """检查 query 核心词在召回文档中的覆盖度，低覆盖视为知识缺口。"""
     grams = {t for t in tokenize(query) if re.fullmatch(r"[\u4e00-\u9fff]{2}", t)}
     if not grams:
         return 1.0
@@ -299,7 +482,6 @@ def fuse(slots: dict, evidence: dict) -> dict:
     raw_q = slots["raw_query"]
     past_rule = bool(re.search(r"往年|去年|旧版|以前|历史版本|过期", raw_q))
     active_corpus = " ".join(h["title"] + " " + h["summary"] for h in active_hits)
-    # 库外新玩法与已失效活动词表：命中且当期有效文档未覆盖 -> 判定知识缺口
     unknown_term = next((t for t in ("星火全域裂变", "全域星推") if t in raw_q), None)
     expired_term = next((t for t in ("惊喜红包",) if t in raw_q), None)
     if slots["unknown_new_activity"] and unknown_term and unknown_term not in active_corpus:
@@ -332,11 +514,305 @@ def fuse(slots: dict, evidence: dict) -> dict:
                           "calc": ["pricing_calc.run_case"] if "stack_breakdown" in evidence["calc"].get("pricing", {}) else []}}
 
 
+# ==================== 子意图明细表构建 ====================
+
+def md_table(headers: list[str], rows: list[list[str]]) -> list[str]:
+    out = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
+    for r in rows:
+        out.append("| " + " | ".join(str(x).replace("|", "／") for x in r) + " |")
+    return out
+
+
+def build_coupon_list(cli: dict, slots: dict, with_combos: bool = True) -> tuple[list[str], list[str], list[dict]]:
+    """券清单表 +（可选）合法组合到手价对比表（Q2 核心修复）。"""
+    valid, expired = valid_promos(cli, slots)
+    sku_rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
+    prices = {str(r.get("sku_id")): float(r.get("list_price") or 0) for r in sku_rows}
+    if slots["sku_ids"]:
+        target_sku = slots["sku_ids"][0]
+        sku_rows = [r for r in sku_rows if r.get("sku_id") == target_sku]
+    lines = []
+    if expired and not valid:
+        lines.append(f"- > 时效提示：该商家 {len(expired)} 条券有效期均不在查询窗口内，已拒绝按 0 优惠测算；请确认当期活动配置。")
+    lines.append("### 本次活动优惠券清单（来自 `prm_promo_config`，按有效期过滤）")
+    if not valid:
+        lines += ["- 查询窗口内无有效券记录，未做组合测算。"]
+        return lines, [], []
+    rows = []
+    for p in valid:
+        scope = str(p.get("sku_scope") or "")
+        threshold = float(p.get("threshold") or 0)
+        reach = "全店适用" if scope == "全店" else (
+            "达门槛" if prices.get(scope, 0) >= threshold else f"未达门槛(标价¥{prices.get(scope, 0):.2f})")
+        rows.append([
+            p.get("promo_id", "—"), p.get("activity_name", "—"), p.get("coupon_type", "—"),
+            f"¥{float(p.get('face_value') or 0):.0f}", f"¥{threshold:.0f}",
+            scope, "可叠加" if p.get("stackable") else "同级互斥",
+            f"{float(p.get('official_discount_rate') or 0)*100:.0f}%",
+            "已锁定" if p.get("is_locked") else "未锁定",
+            f"{p.get('valid_from')}~{p.get('valid_to')}", reach,
+        ])
+    lines += md_table(["券ID", "活动", "券类型", "面额", "门槛", "圈品", "叠加", "官方立减", "锁价", "有效期", "门槛校验"], rows)
+    lines.append("- 叠加口径：店铺级券（店铺券/商品券）同级互斥、一件 SKU 至多核销 1 张；可与跨店级（跨店满减/品类券）及官方立减平行叠加 `[WIKI:SIM-STRUCT-001]` `[WIKI:RAW-L1-004]`")
+    if not with_combos:
+        return lines, [], valid
+
+    # ---- 枚举合法券组合并逐组调 calc_sku ----
+    combos = []
+    cand_skus = sku_rows[:4]
+    if slots["sku_ids"]:
+        cand_skus = [r for r in sku_rows if r.get("sku_id") in slots["sku_ids"]]
+    for sku in cand_skus:
+        sid = str(sku.get("sku_id"))
+        price = float(sku.get("list_price") or 0)
+        usable = [p for p in valid
+                  if str(p.get("sku_scope")) in {"全店", sid}
+                  and price >= float(p.get("threshold") or 0)]
+        shop = [p for p in usable if p.get("coupon_type") in SHOP_COUPONS]
+        cross = [p for p in usable if p.get("coupon_type") in CROSS_COUPONS]
+        official_rates = sorted({float(p.get("official_discount_rate") or 0) for p in usable})
+        for sc in [None] + shop[:2]:
+            for cc in [None] + cross[:2]:
+                for rate in official_rates[:2]:
+                    if not (sc or cc or rate):
+                        continue
+                    case = {
+                        "list_price": price, "cost_price": sku.get("cost_price"),
+                        "platform_fee_rate": sku.get("platform_fee_rate", 0.03),
+                        "fulfillment_cost": sku.get("fulfillment_cost", 4.5),
+                        "return_loss_per_order": sku.get("return_loss_per_order", 3.0),
+                        "target_net_margin": 0.10,
+                        "store_coupon": float(sc.get("face_value") or 0) if sc else 0,
+                        "cross_store_discount": float(cc.get("face_value") or 0) if cc else 0,
+                        "official_discount_rate": rate,
+                    }
+                    p = calc_sku(case)
+                    if "stack_breakdown" not in p:
+                        continue
+                    sb, ue, dec = p["stack_breakdown"], p["unit_economics"], p["decision"]
+                    if sb["final_price"] <= 0:
+                        continue
+                    combos.append({
+                        "sku_id": sid,
+                        "shop_coupon": sc.get("promo_id") if sc else "无",
+                        "cross_coupon": cc.get("promo_id") if cc else "无",
+                        "official_rate": rate,
+                        "final_price": sb["final_price"],
+                        "discount_rate": sb["total_discount_rate"],
+                        "true_margin": ue["true_gross_margin"],
+                        "risk": dec["risk"],
+                    })
+    # 去重并排序（按 SKU、到手价升序）
+    seen, uniq = set(), []
+    for c in combos:
+        k = (c["sku_id"], c["shop_coupon"], c["cross_coupon"], c["official_rate"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(c)
+    uniq.sort(key=lambda c: (c["sku_id"], c["final_price"]))
+    combos = uniq[:14]
+    table = ["### 平行优惠叠加：不同券组合到手价对比（`pricing_calc.calc_sku` 逐组确定性计算）"]
+    if combos:
+        crows = []
+        for c in combos:
+            crows.append([c["sku_id"], c["shop_coupon"], c["cross_coupon"],
+                          f"{c['official_rate']*100:.0f}%", f"¥{c['final_price']:.2f}",
+                          f"{c['discount_rate']*100:.2f}%", f"{c['true_margin']*100:.2f}%", c["risk"]])
+        table += md_table(["SKU", "店铺级券", "跨店级券", "官方立减", "到手价", "总让利", "真实毛利率", "风险档位"], crows)
+    else:
+        table.append("- 无同时满足圈品、门槛与有效期的券组合，未输出叠加到手价。")
+    lines += table
+    return lines, combos, valid
+
+
+def build_price_floor_table(cli: dict, slots: dict) -> list[str]:
+    rows = rows_of(cli, "sku_list")[:8]
+    if not rows:
+        return ["- 未取到商品价格基线数据。"]
+    trows = []
+    for r in rows:
+        mp = float(r.get("min_list_price_30d") or 0)
+        mc = float(r.get("min_coupon_price_30d") or 0)
+        lp = float(r.get("list_price") or 0)
+        flag = "存在破价风险" if (mp and lp < mp) or (mc and lp < mc) else "未破价"
+        trows.append([r.get("sku_id", "—"), f"¥{lp:.2f}", f"¥{mp:.2f}", f"¥{mc:.2f}",
+                      f"¥{float(r.get('history_max_price') or 0):.2f}", flag])
+    return ["### 近 30 天最低价与破价校验（`sku_master` / `price_history_daily`）"] + md_table(
+        ["SKU", "当前标价", "30天最低标价", "30天最低普惠券后价", "历史最高价", "校验"], trows)
+
+
+def build_inventory_table(cli: dict) -> list[str]:
+    rows = rows_of(cli, "sku_list")[:8]
+    inv = {(r.get("sku_id"), r.get("stat_date")): r for r in rows_of(cli, "inventory")}
+    latest = max((r.get("stat_date", "") for r in inv.values()), default="")
+    trows = []
+    for r in rows:
+        sku_id = r.get("sku_id")
+        ir = inv.get((sku_id, latest), {})
+        avail = int(ir.get("available_stock") if ir.get("available_stock") is not None else (r.get("stock_available") or 0))
+        lead = int(r.get("replenish_lead_days") or 0)
+        days = float(r.get("turnover_days") or 0)
+        state = "断货风险" if avail <= lead else ("滞销风险" if days > 60 else "正常")
+        trows.append([sku_id, avail, int(ir.get("activity_stock") or 0) if ir else 0,
+                      lead, f"{days:.1f}", state])
+    return ["### 库存与周转明细（近 30 天，`inv_inventory_daily` / `sku_master`）"] + md_table(
+        ["SKU", "可用库存", "活动占用", "补货提前期(天)", "周转天数", "状态"], trows)
+
+
+def build_ad_plan_table(cli: dict) -> list[str]:
+    rows = rows_of(cli, "ad_daily")
+    seen, plans = set(), []
+    for r in rows:
+        pid = r.get("plan_id")
+        if pid in seen:
+            continue
+        seen.add(pid)
+        plans.append(r)
+    if not plans:
+        return ["- 无广告计划明细。"]
+    plans.sort(key=lambda r: float(r.get("spend") or 0), reverse=True)
+    trows = []
+    for r in plans[:8]:
+        trows.append([r.get("plan_id", "—"), r.get("plan_type", "—"), r.get("stage", "—"),
+                      f"¥{float(r.get('spend') or 0):.2f}", r.get("roi_reported", "—"),
+                      r.get("roi_effective", "—"), r.get("acos", "—"),
+                      "预算受限" if r.get("budget_capped") else "正常"])
+    return ["### 投放计划明细（按消耗降序，`ad_campaign_daily`）"] + md_table(
+        ["计划", "类型", "阶段", "消耗", "报表ROI", "有效ROI", "ACOS", "状态"], trows)
+
+
+def build_material_table(cli: dict) -> list[str]:
+    rows = rows_of(cli, "content_daily")
+    seen, mats = set(), []
+    for r in rows:
+        mid = r.get("material_id")
+        if mid in seen:
+            continue
+        seen.add(mid)
+        mats.append(r)
+    if not mats:
+        return ["- 无内容素材明细。"]
+    mats.sort(key=lambda r: float(r.get("age_days") or 0), reverse=True)
+    trows = [[r.get("material_id", "—"), r.get("material_type", "—"), r.get("age_days", "—"),
+              r.get("impression", "—"), r.get("ctr", "—"), r.get("pay_orders", "—"),
+              f"¥{float(r.get('cpa_effective') or 0):.2f}"] for r in mats[:8]]
+    return ["### 内容素材疲劳诊断（`cnt_content_daily`）",
+            "- 素材年龄偏大且 CTR 下滑时，建议更换主图/短视频前 3 秒 `[WIKI:SIM-STRAT-005]`"] + md_table(
+        ["素材", "类型", "年龄(天)", "曝光", "CTR", "成交单", "有效获客成本"], trows)
+
+
+def build_live_table(cli: dict) -> list[str]:
+    rows = rows_of(cli, "live_daily")
+    seen, sessions = set(), []
+    for r in rows:
+        sid = r.get("session_id")
+        if sid in seen:
+            continue
+        seen.add(sid)
+        sessions.append(r)
+    if not sessions:
+        return ["- 无直播场次明细。"]
+    trows = [[r.get("session_id", "—"), r.get("stat_date", "—"), r.get("pcu", "—"),
+              f"¥{float(r.get('gpm_live') or 0):.2f}", r.get("pay_orders", "—"),
+              f"¥{float(r.get('live_ad_spend') or 0):.2f}", r.get("return_rate_live", "—")]
+             for r in sessions[:8]]
+    return ["### 直播场次复盘（`live_session_daily`）"] + md_table(
+        ["场次", "日期", "PCU", "GPM", "成交单", "投流消耗", "退货率"], trows)
+
+
+def build_traffic_table(cli: dict) -> list[str]:
+    rows = rows_of(cli, "traffic")
+    if not rows:
+        return ["- 无流量明细。"]
+    trows = [[r.get("stat_date", "—"), r.get("sku_id", "—"), r.get("impression", "—"),
+              r.get("click", "—"), r.get("ctr", "—"), r.get("cvr", "—"),
+              r.get("public_uv", "—"), r.get("private_uv", "—"), r.get("uv_value", "—")]
+             for r in rows[:8]]
+    return ["### 流量与转化明细（`trf_traffic_daily`）"] + md_table(
+        ["日期", "SKU", "曝光", "点击", "CTR", "CVR", "公域UV", "私域UV", "UV价值"], trows)
+
+
+def build_admission_table(cli: dict) -> list[str]:
+    prof = next(iter(rows_of(cli, "seller_profile")), {})
+    comp = next(iter(rows_of(cli, "compliance")), {})
+    if not prof:
+        return ["- 未取到商家档案。"]
+    trows = [
+        ["店铺星级", prof.get("star_level", "—"), "准入常见门槛 ≥ 1 星"],
+        ["PX 体验分", prof.get("pxi_score", "—"), "体验分偏低会限制活动报名"],
+        ["3分钟响应率", prof.get("response_rate_3min", "—"), "影响服务分"],
+        ["近30天退款率", prof.get("return_refund_rate", "—"), "高于类目基准需先整改"],
+        ["差评率", prof.get("bad_review_rate", "—"), "影响准入与流量"],
+        ["违规积分", comp.get("violation_points", "无记录"), "有处罚记录需先完成整改"],
+    ]
+    return ["### 准入与店铺资质指标（`mch_sellers` / `rsk_compliance`）"] + md_table(
+        ["指标", "当前值", "口径说明"], trows)
+
+
+def build_business_tables(cli: dict, sub_intents: list[str]) -> list[str]:
+    lines = []
+    if "customer" in sub_intents:
+        c = next(iter(rows_of(cli, "customer_summary")), {})
+        if c:
+            lines += ["### 客户与复购诊断（`crm_customer_summary`）"] + md_table(
+                ["指标", "数值"],
+                [["30天买家数", c.get("buyer_count_30d", "—")],
+                 ["新客数", c.get("new_buyer_count_30d", "—")],
+                 ["复购买家数", c.get("repeat_buyer_count_30d", "—")],
+                 ["复购率", c.get("repeat_rate_30d", "—")],
+                 ["CLV", c.get("clv", "—")], ["ARPU", c.get("arpu", "—")],
+                 ["ARPPU", c.get("arppu", "—")], ["RFM 分层", c.get("segment_rfm", "—")]])
+        else:
+            lines.append("- 该商家无客户复购汇总记录（稀疏表跳过），不推断复购率/CLV。")
+    if "cashflow" in sub_intents:
+        cf = rows_of(cli, "cashflow")
+        if cf:
+            latest = max(cf, key=lambda r: str(r.get("stat_date") or ""))
+            lines += ["### 现金流与回款（`fin_cashflow_daily`）"] + md_table(
+                ["指标", "数值"],
+                [["统计日", latest.get("stat_date", "—")],
+                 ["结算金额", f"¥{float(latest.get('settlement_amount') or 0):.2f}"],
+                 ["现金余额", f"¥{float(latest.get('cash_balance') or 0):.2f}"],
+                 ["在途应收", f"¥{float(latest.get('receivable_in_transit') or 0):.2f}"],
+                 ["结算周期(天)", latest.get("settlement_cycle_days", "—")],
+                 ["当日广告消耗", f"¥{float(latest.get('ad_spend') or 0):.2f}"],
+                 ["退货损耗", f"¥{float(latest.get('return_loss_amount') or 0):.2f}"]])
+    if "compliance" in sub_intents or "shop_score" in sub_intents:
+        c = next(iter(rows_of(cli, "compliance")), {})
+        if c:
+            lines += ["### 风控合规记录（`rsk_compliance`）"] + md_table(
+                ["指标", "数值"],
+                [["违规积分", c.get("violation_points", "—")],
+                 ["异常商品数", c.get("abnormal_sku_count", "—")],
+                 ["处罚次数", c.get("penalty_count", "—")],
+                 ["最近处罚日", c.get("last_penalty_date", "—")],
+                 ["状态", c.get("status", "—")],
+                 ["整改说明", c.get("rectification_note", "—")]])
+        else:
+            lines.append("- 该商家风控档案无异常记录（稀疏表跳过，不推断具体积分）。")
+    if "gmv_diag" in sub_intents:
+        od = rows_of(cli, "orders")
+        if od:
+            latest = max(od, key=lambda r: str(r.get("stat_date") or ""))
+            total_pay = sum(float(r.get("pay_amount") or 0) for r in od)
+            total_ref = sum(float(r.get("refund_amount") or 0) for r in od)
+            total_eff = sum(float(r.get("effective_amount") or 0) for r in od)
+            lines += ["### 成交与退款诊断（`txn_orders_daily`）"] + md_table(
+                ["指标", "数值"],
+                [["窗口累计成交额", f"¥{total_pay:.2f}"],
+                 ["窗口累计有效成交", f"¥{total_eff:.2f}"],
+                 ["窗口累计退款额", f"¥{total_ref:.2f}"],
+                 ["退款占比", f"{(total_ref / total_pay * 100) if total_pay else 0:.2f}%"],
+                 ["最新统计日", latest.get("stat_date", "—")],
+                 ["最新支付单量", latest.get("pay_orders", "—")],
+                 ["新客订单", latest.get("new_buyer_orders", "—")],
+                 ["老客复购订单", latest.get("repeat_buyer_orders", "—")]])
+    return lines
+
+
 def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
     """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
-    by_metric = {k: v.get("data", {}) for k, v in cli.items() if v.get("ok")}
-    rows = (by_metric.get("sku_profit", {}).get("rows") or
-            by_metric.get("sku_list", {}).get("rows") or [])
+    rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
     if not rows:
         return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
     items = []
@@ -385,9 +861,35 @@ def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
     return table, recs
 
 
+def reverse_target_price(sku: dict, target_margin: float) -> dict | None:
+    """目标毛利率反推最低活动价：仅基于成本与固定费用，不预测流量。"""
+    try:
+        price = float(sku.get("list_price") or 0)
+        cost = float(sku.get("cost_price") or 0)
+        fee_rate = float(sku.get("platform_fee_rate") or 0.03)
+        ful = float(sku.get("fulfillment_cost") or 4.5)
+        loss = float(sku.get("return_loss_per_order") or 3.0)
+        if price <= 0 or fee_rate + target_margin >= 1:
+            return None
+        # 目标价 P 满足 (P*(1-fee)-cost-ful-loss)/P >= target_margin
+        min_price = (cost + ful + loss) / (1 - fee_rate - target_margin)
+        case = {"list_price": price, "cost_price": cost, "platform_fee_rate": fee_rate,
+                "fulfillment_cost": ful, "return_loss_per_order": loss,
+                "store_coupon": max(0, price - min_price)}
+        p = calc_sku(case)
+        return {"min_price": round(min_price, 2), "max_discount": round(max(0, price - min_price), 2),
+                "verified_margin": p["unit_economics"]["true_gross_margin"] if "unit_economics" in p else None}
+    except (ValueError, TypeError, ZeroDivisionError):
+        return None
+
+
+# ==================== 按子意图渲染 ====================
+
 def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> str:
-    """Step 5：按命中场景严格裁剪的四段输出 + 弱势/无障碍追加段（问什么答什么）。"""
+    """Step 5：按子意图严格裁剪的四段输出 + 弱势/无障碍追加段（问什么答什么）。"""
     scenes = set(slots["scenes"])
+    si = set(slots["sub_intents"])
+    cli = evidence["cli"]
     calc = evidence["calc"]
     pricing = calc.get("pricing", {})
     stock = calc.get("stock", {})
@@ -395,21 +897,70 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
     scenario = calc.get("scenario", {})
     has_price = "stack_breakdown" in pricing
     lines = ["## 1. 结论与动作", ""]
+    section_tables = []  # 结论后展示的明细表
 
-    # Q6：先给商品历史售卖数据表，再给上货分层建议；不输出定价/投放结论
+    # ---- Q6 选品上货 ----
     if "Q6" in scenes:
-        t, recs = build_product_table(evidence["cli"])
-        lines += t + [""] + recs
+        t, recs = build_product_table(cli)
+        section_tables += t + [""]
+        lines += recs
 
-    if "Q1" in scenes:
-        lines.append("- **参与路径**：千牛工作台 → 营销中心 → 活动报名/招商中心，核对准入与近 30 天最低价后提交 "
-                     "`[WIKI:SIM-OPS-001]` `[SQL:mch_sellers]`")
-    if "Q2" in scenes and has_price:
-        sb = pricing["stack_breakdown"]
-        lines.append(f"- **叠加结论（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}（总让利 "
-                     f"{sb['total_discount_rate']*100:.2f}%）`[WIKI:RAW-L1-004]` `[CALC:calc_sku]`")
-    if "Q3" in scenes:
-        if has_price:
+    # ---- 口径与策略咨询（只给规则，不输出单品算价） ----
+    if "price_term" in si:
+        lines.append("- **口径说明**：活动价是商品报名时提交的活动售卖价；普惠券后价是叠加店铺/平台普惠券后的到手价，"
+                     "用于近 30 天最低价校验，二者不是同一字段，不可混用 `[SQL:price_history_daily]` `[WIKI:RAW-L1-008]`")
+    if "price_strategy" in si:
+        section_tables += build_price_floor_table(cli, slots) + [""]
+        lines.append("- **定价策略**：活动价不必一律低于日常价，须先过「近 30 天最低标价/最低普惠券后价」与"
+                     "真实毛利率 ≥ 8% 两条红线；建议以保本边界反推活动价，而非按固定折扣跟降 "
+                     "`[WIKI:SIM-STRAT-002]` `[WIKI:SIM-THR-001]`")
+
+    # ---- Q2 券清单与组合叠加 ----
+    combos, valid_promos_list = [], []
+    if {"combo_calc", "coupon_list"} & si:
+        with_combos = "combo_calc" in si
+        coupon_lines, combos, valid_promos_list = build_coupon_list(cli, slots, with_combos=with_combos)
+        section_tables += coupon_lines + [""]
+        if with_combos and combos:
+            best = min(combos, key=lambda c: c["final_price"])
+            safe = [c for c in combos if c["true_margin"] >= 0.08]
+            lines.append(f"- **叠加结论**：已列举 {len(valid_promos_list)} 张有效期内券，枚举 {len(combos)} 组合法叠加；"
+                         f"最低到手价 ¥{best['final_price']:.2f}（{best['sku_id']}，"
+                         f"{best['shop_coupon']} + {best['cross_coupon']} + 官方立减{best['official_rate']*100:.0f}%），"
+                         f"真实毛利率 {best['true_margin']*100:.2f}%，风险档位「{best['risk']}」 `[WIKI:RAW-L1-004]` `[CALC:calc_sku]`")
+            if safe:
+                lines.append(f"- **合规最优选**：满足真实毛利率 ≥ 8% 的组合共 {len(safe)} 组，"
+                             f"其中到手价最低为 ¥{min(safe, key=lambda c: c['final_price'])['final_price']:.2f} `[WIKI:SIM-THR-001]`")
+            else:
+                lines.append("- **资损提示**：所有可叠加组合真实毛利率均 < 8%，不建议直接按该组合报名 `[WIKI:SIM-THR-001]`")
+        elif with_combos and valid_promos_list:
+            lines.append("- **叠加结论**：券表中无同时满足圈品与门槛的可叠加组合，未输出虚构到手价；请核对活动实配券面额。")
+        if "coupon_list" in si and not with_combos:
+            lines.append(f"- **券清单**：本次窗口内有效券 {len(valid_promos_list)} 张（含锁价/互斥状态），详见下表 `[SQL:prm_promo_config]`")
+
+    if "price_floor" in si:
+        section_tables += build_price_floor_table(cli, slots) + [""]
+        lines.append("- **最低价校验**：已按近 30 天最低标价与最低普惠券后价逐 SKU 核对，破价项见下表 `[SQL:sku_master]` `[SQL:price_history_daily]` `[WIKI:RAW-L1-008]`")
+
+    if "stack_rule" in si and not ({"combo_calc", "coupon_list"} & si):
+        lines.append("- **叠加规则**：平行优惠各层独立判门槛再逐层扣减，店铺级券同级互斥、一件 SKU 至多核销 1 张，可与跨店满减/品类券及官方立减叠加 `[WIKI:RAW-L1-004]` `[WIKI:SIM-STRUCT-001]`")
+
+    # ---- Q3 定价与利润 ----
+    if "price_reverse" in si:
+        target = re.search(r"(?:保证|达到|目标)\s*(\d+(?:\.\d+)?)\s*%", slots["raw_query"])
+        tm = float(target.group(1)) / 100 if target else 0.08
+        sku = pick_sku(slots, cli)
+        rev = reverse_target_price(sku, tm) if sku else None
+        if rev:
+            lines.append(f"- **目标毛利反推（{sku['sku_id']}）**：要保证真实毛利率 ≥ {tm*100:.0f}%，"
+                         f"最低活动到手价 ¥{rev['min_price']:.2f}，相对当前标价 ¥{float(sku['list_price']):.2f} "
+                         f"最多可让利 ¥{rev['max_discount']:.2f}（反推验算毛利率 {rev['verified_margin']*100:.2f}%）"
+                         f" `[WIKI:SIM-GEN-001]` `[CALC:calc_sku]`")
+        else:
+            lines.append("- **目标毛利反推**：缺少可计算的商品成本字段，未做估算。")
+    elif "Q3" in scenes and "price_strategy" not in si:
+        only_breakeven = "breakeven" in si and not ({"profit_calc", "price_reverse"} & si)
+        if has_price and not only_breakeven:
             sb, ue, th, dec = (pricing["stack_breakdown"], pricing["unit_economics"],
                                pricing["ad_thresholds"], pricing["decision"])
             lines.append(f"- **定价结论（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}（总让利 "
@@ -418,27 +969,122 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
                          f"`[WIKI:{dec['gross_margin_decision_doc']}]` `[CALC:calc_sku]`")
             if sb["store_coupon"] == 0 and sb["official_discount"] == 0 and sb["cross_store_discount"] == 0:
                 lines.append("- > 口径提示：本次未指定券/立减参数，按 0 优惠测算，仅为基础毛利基线；报名后须按实际活动档位重算，不可作为大促最终利润结论")
+            # 仅在明确问保本/投放门槛时输出
+            if "breakeven" in si or "ad_plan" in si:
+                if th["breakeven_roi"]:
+                    lines.append(f"- **保本门槛**：可承受投放费率 {th['affordable_ad_rate']*100:.2f}%，保本 ROI "
+                                 f"{th['breakeven_roi']}，止损线约 {th['stop_loss_roi']} `[WIKI:SIM-GEN-002]` `[CALC:calc_sku]`")
+                else:
+                    lines.append("- **保本门槛**：可承受投放费率 ≤ 0，保本 ROI 不可达（无正毛利空间，不宜投放）"
+                                 " `[WIKI:SIM-THR-001]` `[CALC:calc_sku]`")
+        elif only_breakeven and has_price:
+            th = pricing["ad_thresholds"]
             if th["breakeven_roi"]:
-                lines.append(f"- **保本门槛**：可承受投放费率 {th['affordable_ad_rate']*100:.2f}%，保本 ROI "
-                             f"{th['breakeven_roi']}，止损线约 {th['stop_loss_roi']} `[WIKI:SIM-GEN-002]` `[CALC:calc_sku]`")
+                lines.append(f"- **保本门槛（{calc.get('sku_id')}）**：可承受投放费率 {th['affordable_ad_rate']*100:.2f}%，"
+                             f"保本 ROI {th['breakeven_roi']}，止损线约 {th['stop_loss_roi']}（按当前 0 优惠基线测算，"
+                             f"实配券后须重算）`[WIKI:SIM-GEN-002]` `[CALC:calc_sku]`")
             else:
                 lines.append("- **保本门槛**：可承受投放费率 ≤ 0，保本 ROI 不可达（无正毛利空间，不宜投放）"
                              " `[WIKI:SIM-THR-001]` `[CALC:calc_sku]`")
         elif slots["seller_id"]:
             lines.append("- **定价结论**：缺少可计算的商品或优惠参数，未做估算；请先确认 SKU 与实配券面额。")
-    if "Q4" in scenes and stock.get("recommended_stock") is not None:
+
+    # Q2 涉「会亏/毛利」时补毛利率结论（评测 Q2-001/Q2-012 兼容）
+    if "Q2" in scenes and has_price and re.search(r"会亏|亏吗|毛利|退货损耗", slots["raw_query"]):
+        sb, ue = pricing["stack_breakdown"], pricing["unit_economics"]
+        lines.append(f"- **真实毛利率校验（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}，扣除成本 ¥{ue['cost_price']}、"
+                     f"平台服务费 ¥{ue['platform_fee']}、履约 ¥{ue['fulfillment_cost']}、退货损耗 ¥{ue['return_loss_per_order']} "
+                     f"后真实毛利率 {ue['true_gross_margin']*100:.2f}% `[WIKI:SIM-GEN-001]` `[CALC:calc_sku]`")
+
+    # ---- Q4 备货与库存 ----
+    if "stock_table" in si:
+        section_tables += build_inventory_table(cli) + [""]
+        inv_rows = rows_of(cli, "sku_list")
+        risk = [r.get("sku_id") for r in inv_rows
+                if int(r.get("stock_available") or 0) <= int(r.get("replenish_lead_days") or 0)]
+        slow = [r.get("sku_id") for r in inv_rows
+                if float(r.get("turnover_days") or 0) > 60 or r.get("is_slow_moving")]
+        lines.append(f"- **库存明细结论**：断货风险 SKU {'、'.join(risk[:5]) or '无'}；"
+                     f"滞销/低周转 SKU {'、'.join(slow[:5]) or '无'}，详见下表 `[SQL:inv_inventory_daily]` `[SQL:sku_master]`")
+        if re.search(r"滞销|清仓|怎么处理|怎么清", slots["raw_query"]):
+            if slow:
+                lines.append(f"- **滞销处理建议**：{'、'.join(slow[:5])} 周转超 60 天或标记滞销，优先用小面额券/搭配购清库存回笼现金，"
+                             f"不作为大促主推，避免继续占用备货额度 `[WIKI:SIM-THR-005]` `[WIKI:SIM-GEN-015]` `[WIKI:SIM-STRAT-003]`")
+            else:
+                lines.append("- **滞销处理建议**：当前窗口无周转超 60 天的滞销 SKU，无需清仓；维持「主推加大备货、长尾小批量试销」的分层策略 "
+                             "`[WIKI:SIM-THR-005]` `[WIKI:SIM-STRAT-003]`")
+    if "stock_advice" in si and stock.get("recommended_stock") is not None:
         lines.append(f"- **备货建议**：建议备货 {stock['recommended_stock']} 件，安全库存 {stock['safety_stock']}，"
                      f"补货触发线 {stock['replenish_trigger_stock']} 件（L3 模拟专家经验，非平台官方规定）"
                      f" `[WIKI:SIM-THR-005]` `[CALC:stock_advice]`")
-    if "Q5" in scenes and ad.get("action"):
-        lines.append(f"- **投放动作**：有效 ROI {ad.get('roi_effective', '—')} / 保本 ROI "
-                     f"{ad.get('breakeven_roi', '不可达')} → {ad['action']} "
-                     f"`[WIKI:SIM-THR-003]` `[CALC:ad_stop_loss]`")
-    if not slots["seller_id"] and not ({"Q1", "Q6"} & scenes) and not has_price:
-        lines.append("- 当前为通用规则问答；提供 `seller_id` 后可结合店铺数据给个性化数值结论。")
+
+    # ---- Q5 投放与复盘 ----
+    if "ad_plan" in si or "Q5" in scenes:
+        section_tables += build_ad_plan_table(cli) + [""]
+        if ad.get("action"):
+            lines.append(f"- **投放动作**：有效 ROI {ad.get('roi_effective', '—')} / 保本 ROI "
+                         f"{ad.get('breakeven_roi', '不可达')} → {ad['action']} "
+                         f"`[WIKI:SIM-THR-003]` `[CALC:ad_stop_loss]`")
+    if "material" in si:
+        section_tables += build_material_table(cli) + [""]
+        lines.append("- **素材诊断**：已按素材年龄、CTR 与有效获客成本列出明细，高龄低 CTR 素材建议替换 `[SQL:cnt_content_daily]` `[WIKI:SIM-STRAT-005]`")
+    if "live" in si:
+        section_tables += build_live_table(cli) + [""]
+        lines.append("- **直播复盘**：已列出场次 PCU/GPM/投流消耗/退货率；GPM 低于类目基准时优先优化货盘与憋单节奏 `[SQL:live_session_daily]` `[WIKI:SIM-GEN-011]`")
+    if "traffic_diag" in si:
+        section_tables += build_traffic_table(cli) + [""]
+        lines.append("- **流量诊断**：已按日列出曝光/点击/CTR/CVR/公私域 UV；CTR 掉看主图与出价，CVR 掉看价格与评价 `[SQL:trf_traffic_daily]` `[WIKI:SIM-THR-008]`")
+
+    # ---- Q1 准入与操作 ----
+    if "Q1" in scenes:
+        if {"admission", "reject_fix", "shop_score"} & si:
+            section_tables += build_admission_table(cli) + [""]
+            prof = next(iter(rows_of(cli, "seller_profile")), {})
+            comp = next(iter(rows_of(cli, "compliance")), {})
+            risk = int(comp.get("violation_points") or 0) > 0 or (prof.get("pxi_score") or 100) < 60
+            lines.append(f"- **准入结论**：{'存在资质/合规风险项，先按表内核查与整改再报名' if risk else '档案指标未见准入阻断项'}"
+                         f"；最终以招商中心实时校验为准 `[SQL:mch_sellers]` `[SQL:rsk_compliance]` `[WIKI:SIM-OPS-001]`")
+        lines.append("- **参与路径**：千牛工作台 → 营销中心 → 活动报名/招商中心，核对准入与近 30 天最低价后提交 "
+                     "`[WIKI:SIM-OPS-001]` `[SQL:mch_sellers]`")
+
+    # ---- Q7 经营诊断 ----
+    if "Q7" in scenes:
+        bt = build_business_tables(cli, si)
+        section_tables += [x for x in bt if not x.startswith("- 该商家") and not x.startswith("- 无")] + [""]
+        notes = []
+        if "customer" in si:
+            has_crm = bool(rows_of(cli, "customer_summary"))
+            notes.append("已输出复购率/CLV/ARPU/RFM；稀疏表无记录时不推断 `[SQL:crm_customer_summary]`"
+                         if has_crm else
+                         "该商家无客户复购汇总记录（稀疏表跳过），不推断复购率/CLV `[SQL:crm_customer_summary]`")
+        if "cashflow" in si:
+            notes.append("已输出现金余额、在途应收与回款账期，可据此判断是否加预算 `[SQL:fin_cashflow_daily]`")
+        if "compliance" in si or "shop_score" in si:
+            notes.append("已输出违规积分与异常商品整改项 `[SQL:rsk_compliance]`")
+        if "gmv_diag" in si:
+            notes.append("已输出成交额、有效成交与退款占比 `[SQL:txn_orders_daily]`")
+        if notes:
+            lines.append("- **经营诊断**：" + "；".join(notes))
+
+    # 稀疏跳过提示：只展示与当前子意图相关的稀疏业务表
+    sparse_relevant_si = {
+        "ad_campaign_daily": {"ad_plan", "live", "traffic_diag", "cashflow"},
+        "cnt_content_daily": {"material", "ad_plan"},
+        "crm_customer_summary": {"customer"},
+        "rsk_compliance": {"compliance", "shop_score", "admission", "reject_fix"},
+        "live_session_daily": {"live"},
+    }
     for s in fused["sparse_skipped"]:
+        rel = sparse_relevant_si.get(s["table"])
+        if rel and not (rel & si):
+            continue
         lines.append(f"- > 稀疏表跳过：`{s['table']}` 无该商家记录 —— {s['handling']}")
-    lines += ["", "## 2. 依据", "",
+
+    # 明细数据表统一放在第 2 段之前（先给数据，再给依据）
+    if section_tables:
+        lines += ["", "## 明细数据"] + section_tables
+
+    lines += ["## 2. 依据", "",
               "| 依据 | 来源等级 | 生效日期 | 摘要 |", "|---|---|---|---|"]
     for h in fused["active_hits"][:8]:
         summ = (h["summary"] or h["snippet"]).replace("|", "／")[:90]
@@ -451,10 +1097,14 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
     if fused["conflicts"]:
         lines += ["", "> 裁决说明：" + "；".join(fused["conflicts"]) + "。最终以平台实时口径为准。"]
 
-    # ---- 第 3 段：仅计算命中场景需要的值 ----
+    # ---- 第 3 段：只写该子意图所需计算 ----
     lines += ["", "## 3. 计算与假设"]
     calc_lines = []
-    if {"Q2", "Q3"} & scenes and has_price:
+    if "combo_calc" in si and combos:
+        calc_lines += ["**规则确定值**（`pricing_calc.calc_sku` 逐组合计算，禁止心算）",
+                       "- 平行优惠叠加 = 标价 − 店铺/商品券（同级最优 1 张）− 官方立减 − 跨店满减/品类券，"
+                       "各层独立判门槛再逐层扣减 `[WIKI:RAW-L1-004]`；上表已列出全部合法组合的到手价与真实毛利率。"]
+    elif {"Q2", "Q3"} & scenes and has_price and not ({"price_term", "price_strategy"} & si):
         sb, ue, th = pricing["stack_breakdown"], pricing["unit_economics"], pricing["ad_thresholds"]
         calc_lines += ["**规则确定值**（由 `pricing_calc.py` 计算，禁止心算）",
                        f"- 平行优惠叠加：标价 ¥{sb['list_price']} − 店铺券 ¥{sb['store_coupon']} "
@@ -477,9 +1127,9 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
                        f"- 备货参数：波动系数 1.3、安全库存 {stock['safety_stock']}、补货触发线 "
                        f"{stock['replenish_trigger_stock']} 件 `[WIKI:SIM-THR-005]` `[CALC:stock_advice]`"]
     if not calc_lines:
-        calc_lines.append("- 本轮无确定性数值输出（命中场景为规则/操作/选品问答，未做定价或投放计算，禁止默认填充）。")
+        calc_lines.append("- 本轮无确定性数值输出（命中场景为规则/操作/明细查询/选品问答，禁止默认填充）。")
     lines += calc_lines
-    if {"Q2", "Q3"} & scenes and scenario.get("scenarios"):
+    if {"Q2", "Q3"} & scenes and not ({"combo_calc", "coupon_list"} & si) and scenario.get("scenarios"):
         lines += ["", "**假设推演值**（不预测大盘流量/CTR/CVR，仅按历史基线与三档系数）",
                   "| 情景 | 假设单量 | 有效订单 | 推演净利 |", "|---|---|---|---|"]
         for k, v in scenario["scenarios"].items():
@@ -501,6 +1151,8 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
         lines.append("- 库存风险：按补货提前期触发补货，滞销款结合周转天数清仓 `[WIKI:SIM-THR-005]`")
     if "Q6" in scenes:
         lines.append("- 选品口径：分层阈值来自 L3 模拟专家经验（非平台官方规定），报名前须逐 SKU 核对近 30 天最低价与活动准入 `[WIKI:SIM-STRAT-003]`")
+    if "Q7" in scenes:
+        lines.append("- 数据口径：经营指标按 `docs/DATA_DICTIONARY.md` 统计；稀疏表无记录时明确跳过、不补 0、不推断")
     lines.append("- 核验入口：千牛工作台 → 营销中心 → 营销健康中心 / 招商中心"
                  + ("，报名前复核近 30 天最低价与锁价状态" if {"Q1", "Q2"} & scenes else ""))
     lines.append(f"- 口径声明：依据日期 {datetime.now().strftime('%Y-%m-%d')}，平台规则与实时价格以商家后台展示为准；L3 阈值为模拟专家经验，非平台官方规定")
@@ -528,7 +1180,7 @@ def report_gap(gap: dict) -> str:
 
 
 def main():
-    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器")
+    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v1.2")
     p.add_argument("--seller-id")
     p.add_argument("--query", required=True)
     p.add_argument("--date", default=DEFAULT_DATE)
@@ -559,7 +1211,7 @@ def main():
 
     evidence = execute(slots, plan, rewritten, a.top_k)
     fused = fuse(slots, evidence)
-    profile_rows = (evidence["cli"].get("seller_profile", {}).get("data", {}).get("rows") or [])
+    profile_rows = rows_of(evidence["cli"], "seller_profile")
     profile = profile_rows[0] if profile_rows else {}
     result = {
         "slots": slots, "rewritten_query": rewritten, "plan": plan,

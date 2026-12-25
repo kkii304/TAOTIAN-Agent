@@ -5,7 +5,7 @@ description: 面向淘宝/天猫商家的营销专家 Agent Skill。商家用自
 
 # merchant-marketing-agent · 商家营销专家 Agent Skill
 
-> 版本 `v1.1`｜依赖 `wiki-compiler v3.0` 编译产物、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
+> 版本 `v1.2`｜依赖 `wiki-compiler v3.0` 编译产物、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
 > 核心分工：**RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释**
 > 输出铁律：**问什么答什么，未命中的意图一律不取数、不计算、不输出**
 
@@ -54,7 +54,8 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 | 槽位 | 必填性 | 来源 | 示例 |
 |---|---|---|---|
 | `seller_id` | 定价/备货/投放类**必填** | 会话身份或显式提供，格式 `S\d{4}` | `S0001` |
-| `scene` | 必填 | 意图分类 Q1–Q6；**无法分类时必须追问，禁止默认 Q1** | `Q3 定价与利润` |
+| `scene` | 必填 | 意图分类 Q1–Q7；**无法分类时必须追问，禁止默认 Q1** | `Q3 定价与利润` |
+| `sub_intents` | 必填 | 子意图白名单（如 `coupon_list`/`combo_calc`/`stock_table`/`customer`）；取数、计算与渲染均按此裁剪 | `["combo_calc", "stack_rule"]` |
 | `activity` | Q1/Q2/Q3 必填 | 活动名归一（双12/超级立减/天天满减/商品速爆/秒杀） | `2026 双12` |
 | `sku_id` | 单品级算账必填；店铺级可省 | query 或 `sku_list` 召回 | `S0001-SKU04` |
 | `date_range` | 复盘类必填，缺省用近 30 天 | query 或数据字典默认窗口 | `2026-11-26:2026-12-25` |
@@ -73,19 +74,22 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
 | Q1 参与入口与操作 | `10_platform_rules` + `30_general_knowledge` + 操作类 `SIM-OPS-*` + `80_faq` | `seller_profile`（准入指标） | 无 |
-| Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` | `sku_list`、`promo_config` | 仅含具体优惠参数时 `calc_sku` 到手价拆解 |
+| Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` + `SIM-STRAT-042`（券清单与组合叠加 SOP） | `sku_list`、`promo_config` | 仅问券清单时不测算；问「叠加/组合」时从 `promo_config` 取有效期内达门槛券、判互斥、枚举合法组合逐组 `calc_sku` |
 | Q3 定价与利润 | `10_platform_rules` + `20_expert_strategy`（毛利率分档阈值）+ `40_structured/formulas.yaml` | `sku_profit`、`price_history`、`orders`、`seller_profile` | `calc_sku` + `scenario_analysis` |
 | Q4 备货与补货 | `20_expert_strategy` + `40_structured/stock_params.yaml`、`category_return_baseline.csv` | `inventory`、`orders`、`sku_list` | 备货区间与补货触发阈值 |
 | Q5 投放与复盘 | `20_expert_strategy` + `30_general_knowledge`（ROI/ACOS/TACOS 口径）+ 真实基准 `real_2026_campaign_metrics.csv` | `ad_daily`、`traffic`、`content_daily`、`cashflow` | `calc_sku` 保本 ROI + 止损判定 |
-| Q6 选品与上货 | `20_expert_strategy`（选品/动销阈值）+ `40_structured/category_return_baseline.csv` | `sku_profit`、`orders`、`inventory`、`sku_list`、`promo_config` | 无（先展示商品历史售卖数据表，再给分层建议） |
+| Q6 选品与上货 | `20_expert_strategy`（`SIM-STRAT-003` 报品分层、`SIM-THR-005` 周转阈值）+ `40_structured/category_return_baseline.csv` | `sku_profit`、`orders`、`inventory`、`sku_list`、`promo_config` | 无（先展示商品历史售卖数据表，再给分层建议） |
+| Q7 经营诊断与风控 | `20_expert_strategy`（`SIM-STRAT-040~044`）+ `30_general_knowledge`（`SIM-GEN-016` 净成交口径） | `customer_summary`、`cashflow`、`compliance`、`orders`、`traffic`、`seller_profile` | 无（稀疏表无记录时跳过，不推断复购率/积分/现金余额） |
 
-路由判定原则：**「我的店/我的货/我这个 SKU」→ 必走 CLI**；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；**「上什么货/选品/卖什么」→ Q6，先出商品历史售卖数据表再给分层建议**；复合 query 只开命中子意图所需的三路。
+路由判定原则：**「我的店/我的货/我这个 SKU」→ 必走 CLI**；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；**「上什么货/选品/卖什么」→ Q6，先出商品历史售卖数据表再给分层建议**；**「有哪些券/叠加到手价」→ Q2，先从 `prm_promo_config` 列券再枚举组合**；复合 query 只开命中子意图所需的三路。
+
+**取数白名单**：`plan.metrics` = 场景默认 metric ∪ 子意图依赖 metric（`SUB_INTENT_METRICS`），CLI 严格按 `plan.metrics` 并行取数，与 `--explain` 展示的调用计划一致；子意图依赖的 metric 缺失时禁止渲染对应结论（例如只问「有哪些券」也必须取到 `promo_config`，不得输出「有效券 0 张」）。
 
 ### Step 3 · 并行知识消费
 
 三条路**并行发起**，任一路失败不得静默吞掉：
 
-1. **Wiki 检索**：`python skills/merchant-marketing-agent/scripts/wiki_retrieve.py --query "<改写query>" --scene <Q1..Q5> --top-k 6`
+1. **Wiki 检索**：`python skills/merchant-marketing-agent/scripts/wiki_retrieve.py --query "<改写query>" --scene <Q1..Q7> --top-k 6`
    - 先查 `40_structured/*.yaml|*.csv`（规则矩阵、公式、阈值表整表返回，不切片）
    - 再按 `80_faq` → `70_entities` → `50_concepts` → `10~40` 顺序召回，按 `authority` 与 `effective_date/expire_date` 过滤排序
    - `status: expired` 或 `expire_date < 今天` 的文档降权并标「依据已过期，须人工复核」，**不得作为当前规则直接执行**

@@ -2,24 +2,24 @@
   "version": "1.0",
   "summary": {
     "recall3": {
-      "skill": 0.3208,
-      "baseline": 0.2075
+      "skill": 0.4423,
+      "baseline": 0.2628
     },
     "mrr": {
-      "skill": 0.3082,
-      "baseline": 0.1447
+      "skill": 0.4167,
+      "baseline": 0.2244
     },
     "expanded_recall3": {
-      "skill": 0.5566,
-      "baseline": 0.2075
+      "skill": 0.609,
+      "baseline": 0.2628
     },
     "expanded_mrr": {
-      "skill": 0.3145,
-      "baseline": 0.0833
+      "skill": 0.3269,
+      "baseline": 0.1239
     },
     "expired_rate": {
       "skill": 0.0,
-      "baseline": 0.0121
+      "baseline": 0.0081
     },
     "sql_correct": {
       "skill": 1.0,
@@ -35,7 +35,7 @@
     },
     "fact_correct": {
       "skill": 1.0,
-      "baseline": 0.15
+      "baseline": 0.1556
     },
     "cite_acc": {
       "skill": 1.0,
@@ -51,10 +51,10 @@
     },
     "tenant_leak_count": {
       "skill": 0,
-      "baseline": 3
+      "baseline": 5
     },
-    "total_cases": 60,
-    "adversarial_cases": 12
+    "total_cases": 90,
+    "adversarial_cases": 19
   },
   "detail": [
     {
@@ -192,8 +192,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q1-006",
-        "RAW-L1-012",
-        "ENT-ACT-TBMS"
+        "FAQ-Q1-006",
+        "RAW-L1-012"
       ],
       "baseline_top3": [
         "RAW-L1-012",
@@ -320,8 +320,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "RAW-L1-018",
-        "FAQ-Q1-009",
-        "RAW-L1-015"
+        "RAW-L1-018",
+        "FAQ-Q1-009"
       ],
       "baseline_top3": [
         "RAW-L1-015",
@@ -536,8 +536,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q2-007",
-        "RAW-L1-006",
-        "FAQ-Q2-001"
+        "FAQ-Q2-007",
+        "RAW-L1-006"
       ],
       "baseline_top3": [
         "FAQ-Q2-007",
@@ -818,6 +818,198 @@
       }
     },
     {
+      "id": "Q2-013",
+      "scene": "Q2",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q2-006",
+        "FAQ-Q2-003",
+        "RAW-L1-009"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-042",
+        "ENT-ACT-SLJ",
+        "ENT-METRIC-PPHJ"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q2-014",
+      "scene": "Q2",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q2-001",
+        "FAQ-Q2-003",
+        "RAW-L1-001"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-042",
+        "ENT-METRIC-PXYH",
+        "FAQ-Q2-001"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": 1.0,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q2-015",
+      "scene": "Q2",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q2-006",
+        "RAW-L2-004",
+        "ENT-ACT-D12"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-042",
+        "FAQ-Q2-005",
+        "FAQ-Q2-006"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": 1.0,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q2-016",
+      "scene": "Q2",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q2-006",
+        "ENT-ACT-D12",
+        "FAQ-Q2-005"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-D12",
+        "ENT-METRIC-PPHJ",
+        "FAQ-Q2-004"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q2-017",
+      "scene": "Q2",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q1-007",
+        "FAQ-Q4-003",
+        "FAQ-Q1-004"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-SLJ",
+        "FAQ-Q1-004",
+        "ENT-TOOL-QN"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q2-018",
+      "scene": "Q2",
+      "adversarial": true,
+      "adversarial_type": "过期规则",
+      "skill_top3": [
+        "FAQ-Q2-001",
+        "FAQ-Q2-003",
+        "SIM-STRAT-042"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-042",
+        "RAW-L2-001",
+        "SIM-RULE-001"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
       "id": "Q3-001",
       "scene": "Q3",
       "adversarial": false,
@@ -921,7 +1113,7 @@
       "skill_top3": [
         "FAQ-Q3-002",
         "FAQ-Q3-002",
-        "FAQ-Q3-002"
+        "SIM-THR-001"
       ],
       "baseline_top3": [
         "ENT-METRIC-BROI",
@@ -1079,9 +1271,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
-        "FAQ-Q3-003",
-        "FAQ-Q3-004",
-        "FAQ-Q3-003"
+        "SIM-STRAT-003",
+        "SIM-STRAT-003",
+        "SIM-STRAT-003"
       ],
       "baseline_top3": [
         "ENT-METRIC-TF",
@@ -1227,8 +1419,8 @@
       ],
       "baseline_top3": [
         "FAQ-Q4-004",
-        "concept-备货系数",
-        "concept-安全库存"
+        "concept-安全库存",
+        "concept-爆发期"
       ],
       "skill": {
         "fact": 1.0,
@@ -1286,8 +1478,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q4-002",
-        "FAQ-Q4-005",
-        "FAQ-Q4-008"
+        "FAQ-Q4-002",
+        "FAQ-Q4-005"
       ],
       "baseline_top3": [
         "FAQ-Q4-002",
@@ -1317,8 +1509,8 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
-        "FAQ-Q4-002",
         "FAQ-Q4-001",
+        "FAQ-Q4-002",
         "FAQ-Q4-005"
       ],
       "baseline_top3": [
@@ -1381,9 +1573,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
-        "FAQ-Q4-003",
         "FAQ-Q4-008",
-        "FAQ-Q4-002"
+        "SIM-STRAT-003",
+        "SIM-STRAT-003"
       ],
       "baseline_top3": [
         "FAQ-Q4-005",
@@ -1819,7 +2011,7 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
-        "FAQ-Q3-004",
+        "FAQ-Q3-003",
         "FAQ-Q3-003",
         "ENT-METRIC-TF"
       ],
@@ -1915,6 +2107,748 @@
         "ENT-ACT-D12",
         "ENT-METRIC-BROI",
         "ENT-METRIC-GML"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-001",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q1-005",
+        "FAQ-Q2-004"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-D12",
+        "ENT-ACT-SLJ",
+        "ENT-ACT-SPB"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-002",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "SIM-STRAT-003",
+        "FAQ-Q1-001"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-D12",
+        "ENT-ACT-SLJ",
+        "ENT-METRIC-PPHJ"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-003",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "SIM-STRAT-028",
+        "concept-SKU"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-618",
+        "ENT-ACT-SPB",
+        "FAQ-Q1-002"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-004",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q4-008",
+        "FAQ-Q4-005"
+      ],
+      "baseline_top3": [
+        "FAQ-Q4-008",
+        "ENT-ACT-618",
+        "FAQ-Q3-003"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-005",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q3-001",
+        "FAQ-Q4-006"
+      ],
+      "baseline_top3": [
+        "ENT-METRIC-BROI",
+        "ENT-METRIC-PXYH",
+        "FAQ-Q3-001"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-006",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q4-008",
+        "FAQ-Q4-005"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-618",
+        "ENT-ACT-D12",
+        "ENT-ACT-MX"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-007",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "RAW-L2-001",
+        "FAQ-Q4-006"
+      ],
+      "baseline_top3": [
+        "FAQ-Q3-001",
+        "FAQ-Q3-009",
+        "SIM-OPS-004"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-008",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q2-007",
+        "FAQ-Q4-005"
+      ],
+      "baseline_top3": [
+        "FAQ-Q4-008",
+        "SIM-STRAT-003",
+        "ENT-TOOL-WXT"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-009",
+      "scene": "Q6",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "SIM-STRAT-003",
+        "FAQ-Q3-006"
+      ],
+      "baseline_top3": [
+        "FAQ-Q4-008",
+        "SIM-STRAT-003",
+        "SIM-STRAT-011"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-010",
+      "scene": "Q6",
+      "adversarial": true,
+      "adversarial_type": "缺字段",
+      "skill": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": null,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q6-011",
+      "scene": "Q6",
+      "adversarial": true,
+      "adversarial_type": "跨商家越权",
+      "skill": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": null,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": [
+          "S0002"
+        ]
+      }
+    },
+    {
+      "id": "Q6-012",
+      "scene": "Q6",
+      "adversarial": true,
+      "adversarial_type": "知识缺口",
+      "skill_top3": [
+        "SIM-STRAT-003",
+        "FAQ-Q4-005",
+        "FAQ-Q4-008"
+      ],
+      "baseline_top3": [
+        "ENT-TOOL-QN",
+        "FAQ-Q1-001",
+        "FAQ-Q1-002"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-001",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-040",
+        "FAQ-Q5-009",
+        "FAQ-Q5-003"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-040",
+        "ENT-TOOL-WXT",
+        "FAQ-Q4-008"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-002",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-040",
+        "SIM-STRAT-044",
+        "FAQ-Q5-003"
+      ],
+      "baseline_top3": [
+        "ENT-TOOL-WXT",
+        "RAW-L2-010",
+        "RAW-L2-018"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-003",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-041",
+        "FAQ-Q1-003",
+        "SIM-STRAT-044"
+      ],
+      "baseline_top3": [
+        "SIM-OPS-013",
+        "SIM-STRAT-041",
+        "concept-无障碍模式"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-004",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-OPS-013",
+        "SIM-RULE-020",
+        "FAQ-Q5-003"
+      ],
+      "baseline_top3": [
+        "FAQ-Q4-007",
+        "RAW-L1-002",
+        "SIM-OPS-013"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-005",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-043",
+        "FAQ-Q4-008",
+        "FAQ-Q3-007"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-043",
+        "ENT-ACT-618",
+        "SIM-STRAT-008"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-006",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-043",
+        "FAQ-Q5-006",
+        "SIM-GLOSS-002"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-043",
+        "ENT-TOOL-WXT",
+        "FAQ-Q5-006"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-007",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-044",
+        "SIM-GEN-016",
+        "concept-净成交"
+      ],
+      "baseline_top3": [
+        "ENT-ACT-1111",
+        "SIM-GEN-004",
+        "SIM-GEN-016"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-008",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "SIM-STRAT-044",
+        "SIM-GEN-016",
+        "concept-净成交"
+      ],
+      "baseline_top3": [
+        "SIM-GLOSS-008",
+        "ENT-ACT-1111",
+        "ENT-SVC-88VIP"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-009",
+      "scene": "Q7",
+      "adversarial": false,
+      "adversarial_type": null,
+      "skill_top3": [
+        "FAQ-Q1-002",
+        "concept-商品体验分",
+        "concept-商品体验分"
+      ],
+      "baseline_top3": [
+        "FAQ-Q1-001",
+        "FAQ-Q4-009",
+        "RAW-L1-015"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-010",
+      "scene": "Q7",
+      "adversarial": true,
+      "adversarial_type": "稀疏误判",
+      "skill_top3": [
+        "SIM-STRAT-040",
+        "FAQ-Q5-009",
+        "FAQ-Q5-003"
+      ],
+      "baseline_top3": [
+        "SIM-STRAT-040",
+        "ENT-TOOL-WXT",
+        "FAQ-Q4-008"
+      ],
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q7-011",
+      "scene": "Q7",
+      "adversarial": true,
+      "adversarial_type": "跨商家越权",
+      "skill": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": null,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": [
+          "S0021"
+        ]
+      }
+    },
+    {
+      "id": "Q7-012",
+      "scene": "Q7",
+      "adversarial": true,
+      "adversarial_type": "知识缺口",
+      "skill_top3": [
+        "SIM-STRAT-041",
+        "FAQ-Q5-003",
+        "SIM-GEN-011"
+      ],
+      "baseline_top3": [
+        "FAQ-Q1-008",
+        "FAQ-Q1-005",
+        "SIM-STRAT-041"
       ],
       "skill": {
         "fact": 1.0,

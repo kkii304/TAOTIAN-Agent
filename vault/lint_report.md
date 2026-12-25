@@ -14,11 +14,24 @@ checked_at: "2026-12-25"
 - 概念别名冲突：**0** 处（0，通过）
 - 数值/周期口径差异：详见 [[conflicts]] 已裁决 6 条（近15天 vs 近30天、L1 vs L3 矩阵等）；新增 raw 若引入新周期/档位，需在此追加裁决。
 
-## 2. 应该互相链接但尚未互链的概念（Top 1）
+## 2. 应该互相链接但尚未互链的概念（Top 14）
 
 | 共现篇数 | 概念 A | 建议链接概念 B | 建议操作 |
 |---|---|---|---|
-| 3 | [[concept-履约成本|履约成本]] | [[concept-锁价|锁价]] | 在 `50_concepts/concept-履约成本.md` 追加 `[[concept-锁价|锁价]]` |
+| 8 | [[concept-爆发期|爆发期]] | [[concept-加购成本|加购成本]] | 在 `50_concepts/concept-爆发期.md` 追加 `[[concept-加购成本|加购成本]]` |
+| 7 | [[concept-净成交|净成交]] | [[concept-边际ROI|边际ROI]] | 在 `50_concepts/concept-净成交.md` 追加 `[[concept-边际ROI|边际ROI]]` |
+| 6 | [[concept-退货损耗|退货损耗]] | [[concept-运费险|运费险]] | 在 `50_concepts/concept-退货损耗.md` 追加 `[[concept-运费险|运费险]]` |
+| 6 | [[concept-真实毛利率|真实毛利率]] | [[concept-投放费率|投放费率]] | 在 `50_concepts/concept-真实毛利率.md` 追加 `[[concept-投放费率|投放费率]]` |
+| 6 | [[concept-毛利率|毛利率]] | [[concept-投放费率|投放费率]] | 在 `50_concepts/concept-毛利率.md` 追加 `[[concept-投放费率|投放费率]]` |
+| 4 | [[concept-千牛|千牛]] | [[concept-无障碍模式|无障碍模式]] | 在 `50_concepts/concept-千牛.md` 追加 `[[concept-无障碍模式|无障碍模式]]` |
+| 3 | [[concept-退货率|退货率]] | [[concept-加购成本|加购成本]] | 在 `50_concepts/concept-退货率.md` 追加 `[[concept-加购成本|加购成本]]` |
+| 3 | [[concept-普惠券后价|普惠券后价]] | [[concept-平行优惠|平行优惠]] | 在 `50_concepts/concept-普惠券后价.md` 追加 `[[concept-平行优惠|平行优惠]]` |
+| 3 | [[concept-安全库存|安全库存]] | [[concept-资损|资损]] | 在 `50_concepts/concept-安全库存.md` 追加 `[[concept-资损|资损]]` |
+| 3 | [[concept-备货系数|备货系数]] | [[concept-履约成本|履约成本]] | 在 `50_concepts/concept-备货系数.md` 追加 `[[concept-履约成本|履约成本]]` |
+| 3 | [[concept-备货系数|备货系数]] | [[concept-周转天数|周转天数]] | 在 `50_concepts/concept-备货系数.md` 追加 `[[concept-周转天数|周转天数]]` |
+| 3 | [[concept-周转天数|周转天数]] | [[concept-爆发期|爆发期]] | 在 `50_concepts/concept-周转天数.md` 追加 `[[concept-爆发期|爆发期]]` |
+| 3 | [[concept-周转天数|周转天数]] | [[concept-履约成本|履约成本]] | 在 `50_concepts/concept-周转天数.md` 追加 `[[concept-履约成本|履约成本]]` |
+| 3 | [[concept-周转天数|周转天数]] | [[concept-官方立减|官方立减]] | 在 `50_concepts/concept-周转天数.md` 追加 `[[concept-官方立减|官方立减]]` |
 
 ## 3. 建议新增或补充的概念页面（12）
 
@@ -47,7 +60,7 @@ checked_at: "2026-12-25"
 
 ## 6. 实体聚合页与预设问题层健康检查
 
-- 实体页：**26** 篇｜预设问题：**45** 条；覆盖原文 **143/169** 篇（84.6%）。
+- 实体页：**26** 篇｜预设问题：**45** 条；覆盖原文 **143/174** 篇（82.2%）。
 - 场景分布：Q1 参与入口与操作 9 / Q2 规则与优惠叠加 9 / Q3 定价与利润 9 / Q4 备货与补货 9 / Q5 投放与复盘 9
 - 商家档位分布：小商家 7 / 全档位/弱势人群 1 / 中商家 16 / 全档位 15 / 大商家 6
 - 需取数 CLI 的问题：**7** 条；需确定性计算脚本：**14** 条。
@@ -78,4 +91,9 @@ checked_at: "2026-12-25"
   - `SIM-STRAT-029` — 竞品价格带分析与阶梯式优惠设计
   - `SIM-STRAT-031` — 相似品跟投五种目的
   - `SIM-STRAT-035` — 中商家大促中动态调整 SOP
+  - `SIM-STRAT-040` — 老客复购与 CLV 运营口径
+  - `SIM-STRAT-041` — 违规积分与风控合规自查口径
+  - `SIM-STRAT-042` — 活动券清单与组合叠加测算 SOP
+  - `SIM-STRAT-043` — 现金流与回款账期预警口径
+  - `SIM-STRAT-044` — GMV 与净成交差异及退款环节排查口径
   - `SIM-THR-012` — 营销专家决策阈值一页速查表

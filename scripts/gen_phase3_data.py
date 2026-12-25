@@ -343,6 +343,10 @@ def generate():
             sku = sk[k % len(sk)]
             scope = sku["sku_id"] if k % 2 else "全店"
             ctype = RNG.choice(["店铺券", "商品券", "跨店满减", "品类券"])
+            # 每家轮转覆盖 4 种券类型，保证「券清单 + 合法组合叠加」有可算数据；
+            # 保留 RNG 调用次数不变，避免扰动其余 13 张表的随机序列。
+            if sid not in ANOMALY["coupon_conflict"]:
+                ctype = ["店铺券", "跨店满减", "商品券", "品类券"][k % 4]
             # 异常：券圈品重叠冲突
             if sid in ANOMALY["coupon_conflict"]:
                 ctype = "店铺券" if k == 0 else "商品券"
@@ -353,10 +357,17 @@ def generate():
                 "平台特大型" if k == 0 else "店铺级", ctype,
                 RNG.choice([10, 20, 30, 50, 100]), RNG.choice([99, 199, 299, 399]),
                 scope, 0 if ctype in ("店铺券", "商品券") else 1,
-                "2026-12-01", "2026-12-12", TIER[sku["discount_tier"]],
+                "2026-11-26", "2026-12-31", TIER[sku["discount_tier"]],
                 r2(sku["list_price"] * (1 - TIER[sku["discount_tier"]])),
                 1 if k == 0 else 0, "已锁定" if k == 0 else "已报",
                 RNG.choice([1, 1, 2]), cover
+            ])
+        # 券冲突异常商家补 1 条全店跨店满减，保证合法叠加组合可算（保留原冲突样本）
+        if sid in ANOMALY["coupon_conflict"]:
+            w.add("prm_promo_config", [
+                f"{sid}-P99", sid, "双12", "平台特大型", "跨店满减",
+                50, 299, "全店", 1, "2026-11-26", "2026-12-31",
+                TIER[sk[0]["discount_tier"]], None, 0, "已报", 1, 1
             ])
 
     # ---------- 稀疏表 1：广告投放 ----------

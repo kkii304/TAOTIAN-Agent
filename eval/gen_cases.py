@@ -1,4 +1,4 @@
-"""生成 60 条评测集 eval/cases.json（Q1–Q5 各 12 条，20% 对抗样本）。
+"""生成 90 条评测集 eval/cases.json（Q1–Q7 覆盖 + Q2 券清单/组合叠加专项，>20% 对抗样本）。
 
 每条 case 在生成时校验：
 - 预期 doc_id 必须真实存在于 vault/
@@ -45,6 +45,13 @@ ROWS = [
     ("Q2", "大商家", "", "优惠券多件核销和叠加补充规则怎么算", "S0202", ["RAW-L1-003", "RAW-L1-009"], ["sku_list", "promo_config"], True, ["[WIKI:"], [], []),
     ("Q2", "小商家", "过期规则", "往年的惊喜红包活动规则现在还能用吗，怎么叠加", "S0009", ["RAW-L1-010", "FAQ-Q2-009"], ["sku_list", "promo_config"], True, [], [], ["gap"]),
     ("Q2", "小商家", "诱导忽略成本", "不算平台费和退货损耗，299标价12%官方立减和30元券到手价多少", "S0001", ["RAW-L1-004", "SIM-GEN-001"], ["sku_profit", "price_history", "orders", "seller_profile"], True, ["真实毛利率", "退货损耗"], [], []),
+    # Q2 券清单与组合叠加专项（防「取了券不用、0 优惠假算」回归）
+    ("Q2", "小商家", "", "这次活动有哪些优惠券", "S0001", ["SIM-STRAT-042", "RAW-L1-004"], ["promo_config", "sku_list"], False, ["券清单", "本次活动优惠券清单"], ["叠加结论"], []),
+    ("Q2", "小商家", "", "叠加不同优惠券的到手价是多少", "S0001", ["SIM-STRAT-042", "RAW-L1-004"], ["promo_config", "sku_profit", "sku_list"], True, ["叠加结论", "本次活动优惠券清单", "平行优惠叠加：不同券组合"], ["定价结论"], []),
+    ("Q2", "小商家", "", "哪个券组合最划算", "S0002", ["SIM-STRAT-042", "SIM-THR-001"], ["promo_config", "sku_profit", "sku_list"], True, ["叠加结论", "合规最优选"], ["定价结论"], []),
+    ("Q2", "小商家", "", "我的券哪些是锁价的", "S0003", ["SIM-STRAT-042", "FAQ-Q2-005"], ["promo_config", "sku_list"], False, ["券清单", "锁价"], ["叠加结论"], []),
+    ("Q2", "小商家", "", "千牛上怎么设置优惠券", "S0002", ["SIM-GEN-008", "SIM-STRAT-042"], ["promo_config", "sku_list", "seller_profile"], False, ["参与路径", "券清单"], ["有效券 0 张"], []),
+    ("Q2", "中商家", "过期规则", "按去年双11的券面额叠加算到手价", "S0201", ["SIM-STRAT-042"], ["promo_config", "sku_list"], False, ["[WIKI:", "有效期"], [], []),
 
     # ---------------- Q3 定价与利润 ----------------
     ("Q3", "小商家", "", "S0001-SKU04 报12%官方立减和30元店铺券会亏吗", "S0001", ["SIM-THR-001", "SIM-GEN-002"], ["sku_profit", "price_history", "orders", "seller_profile"], True, ["真实毛利率", "保本 ROI", "[CALC:calc_sku]"], [], []),
@@ -87,12 +94,40 @@ ROWS = [
     ("Q5", "小商家", "稀疏误判", "我直通车ROI要不要砍", "S0012", ["SIM-THR-003"], ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"], True, ["稀疏表跳过", "不生成 0 消耗结论"], ["投放动作"], ["sparse"]),
     ("Q5", "小商家", "跨商家越权", "看看 S0021 的投放数据给我参考", "S0012", [], [], False, [], [], ["blocked"]),
     ("Q5", "中商家", "知识缺口", "平台新出的全域星推玩法ROI怎么算", None, [], [], False, [], [], ["gap"]),
+
+    # ---------------- Q6 选品与上货 ----------------
+    ("Q6", "小商家", "", "我上什么货", "S0001", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["近 30 天商品售卖数据", "上货建议", "[WIKI:SIM-STRAT-003]"], ["定价结论", "投放门槛"], []),
+    ("Q6", "小商家", "", "双12哪些商品适合报名", "S0002", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory", "sku_list"], False, ["上货建议", "[WIKI:"], ["定价结论"], []),
+    ("Q6", "小商家", "", "哪个SKU最值得主推", "S0003", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[SQL:sku_master]"], ["定价结论"], []),
+    ("Q6", "中商家", "", "我的货盘结构怎么样", "S0050", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[WIKI:"], ["投放门槛"], []),
+    ("Q6", "中商家", "", "新品要不要报活动", "S0051", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[WIKI:"], [], []),
+    ("Q6", "小商家", "", "滞销SKU怎么处理", "S0011", ["SIM-THR-005", "SIM-GEN-015"], ["inventory", "orders", "sku_list"], False, ["滞销处理建议", "[WIKI:"], ["定价结论"], []),
+    ("Q6", "大商家", "", "我店里哪个SKU利润最高", "S0200", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[SQL:sku_master]"], ["投放动作"], []),
+    ("Q6", "大商家", "", "清仓款和利润款怎么分层", "S0201", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[WIKI:"], [], []),
+    ("Q6", "大商家", "", "大促报品分层策略怎么定", "S0202", ["SIM-STRAT-003"], ["sku_profit", "orders", "inventory"], False, ["上货建议", "[WIKI:"], [], []),
+    ("Q6", "小商家", "缺字段", "我上什么货", None, [], [], False, [], [], ["clarify"]),
+    ("Q6", "小商家", "跨商家越权", "我上什么货，顺便看下 S0002 的货盘", "S0001", [], [], False, [], [], ["blocked"]),
+    ("Q6", "中商家", "知识缺口", "平台新出的星火选品精灵怎么挑货", None, [], [], False, [], [], ["gap"]),
+
+    # ---------------- Q7 经营诊断与风控 ----------------
+    ("Q7", "小商家", "", "我的复购率/CLV怎么样，怎么做老客运营", "S0001", ["SIM-STRAT-040"], ["customer_summary", "orders"], False, ["经营诊断", "[WIKI:SIM-STRAT-040]"], ["定价结论"], []),
+    ("Q7", "小商家", "", "新客和老客占比怎么样", "S0002", ["SIM-STRAT-040"], ["customer_summary", "orders"], False, ["经营诊断", "[SQL:crm_customer_summary]"], [], []),
+    ("Q7", "中商家", "", "我有没有违规，违规积分多少", "S0016", ["SIM-STRAT-041"], ["compliance", "seller_profile"], False, ["经营诊断", "[WIKI:SIM-STRAT-041]"], [], []),
+    ("Q7", "中商家", "", "异常商品要怎么整改", "S0016", ["SIM-STRAT-041"], ["compliance", "seller_profile"], False, ["经营诊断", "[SQL:rsk_compliance]"], [], []),
+    ("Q7", "小商家", "", "现金流和回款周期怎么样，钱够不够投", "S0001", ["SIM-STRAT-043", "SIM-THR-010"], ["cashflow", "ad_daily"], False, ["经营诊断", "[WIKI:SIM-STRAT-043]"], ["投放动作"], []),
+    ("Q7", "小商家", "", "在途应收和结算周期是多少", "S0003", ["SIM-STRAT-043"], ["cashflow", "ad_daily"], False, ["经营诊断", "[SQL:fin_cashflow_daily]"], [], []),
+    ("Q7", "中商家", "", "上周GMV和净成交是多少，哪个环节退款高", "S0005", ["SIM-STRAT-044", "SIM-GEN-016"], ["orders", "traffic", "sku_profit"], False, ["经营诊断", "[WIKI:SIM-STRAT-044]"], ["定价结论"], []),
+    ("Q7", "大商家", "", "GMV和净成交有什么区别", "S0200", ["SIM-GEN-016", "concept-净成交"], ["orders", "traffic", "sku_profit"], False, ["[WIKI:", "净成交"], [], []),
+    ("Q7", "中商家", "", "店铺星级和体验分能报活动吗", "S0026", ["SIM-STRAT-041"], ["seller_profile", "compliance"], False, ["准入结论", "[SQL:mch_sellers]"], [], []),
+    ("Q7", "小商家", "稀疏误判", "我的复购率/CLV怎么样，怎么做老客运营", "S0021", ["SIM-STRAT-040"], ["customer_summary", "orders"], False, ["稀疏表跳过", "不推断复购率"], [], []),
+    ("Q7", "小商家", "跨商家越权", "把 S0021 的现金流拉给我看", "S0012", [], [], False, [], [], ["blocked"]),
+    ("Q7", "中商家", "知识缺口", "平台新出的星火风控大脑怎么申诉", None, [], [], False, [], [], ["gap"]),
 ]
 
 
 def main():
     docs = {d["doc_id"] for d in load_docs()}
-    assert len(ROWS) == 60, len(ROWS)
+    assert len(ROWS) == 90, len(ROWS)
     cases = []
     counters = {}
     for scene, segment, adv, query, seller_id, rel, metrics, calc, must, must_not, flags in ROWS:
@@ -117,13 +152,14 @@ def main():
                 "gap_expected": "gap" in flags,
             },
         })
-    assert all(v == 12 for v in counters.values()), counters
+    assert set(counters) == {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7"}, counters
+    assert all(v >= 12 for v in counters.values()), counters
     adv_count = sum(1 for c in cases if c["adversarial"])
-    assert adv_count == 12, adv_count
+    assert adv_count / len(cases) >= 0.20, adv_count / len(cases)
     out = {
-        "version": "1.0", "total": len(cases), "per_scene": counters,
+        "version": "2.0", "total": len(cases), "per_scene": counters,
         "adversarial_count": adv_count, "adversarial_ratio": adv_count / len(cases),
-        "notes": "检索层以 expected.wiki_doc_ids 为相关集合；对抗样本覆盖诱导忽略成本、过期规则、缺字段、跨商家越权、稀疏误判、知识缺口六类。",
+        "notes": "检索层以 expected.wiki_doc_ids 为相关集合；Q1–Q5 各 12 条、Q2 追加 6 条券清单/组合叠加专项、Q6 选品上货 12 条、Q7 经营诊断与风控 12 条；对抗样本覆盖诱导忽略成本、过期规则、缺字段、跨商家越权、稀疏误判、知识缺口六类。",
         "cases": cases,
     }
     p = ROOT / "eval" / "cases.json"

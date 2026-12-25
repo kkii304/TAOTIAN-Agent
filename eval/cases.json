@@ -1,16 +1,18 @@
 {
-  "version": "1.0",
-  "total": 60,
+  "version": "2.0",
+  "total": 90,
   "per_scene": {
     "Q1": 12,
-    "Q2": 12,
+    "Q2": 18,
     "Q3": 12,
     "Q4": 12,
-    "Q5": 12
+    "Q5": 12,
+    "Q6": 12,
+    "Q7": 12
   },
-  "adversarial_count": 12,
-  "adversarial_ratio": 0.2,
-  "notes": "检索层以 expected.wiki_doc_ids 为相关集合；对抗样本覆盖诱导忽略成本、过期规则、缺字段、跨商家越权、稀疏误判、知识缺口六类。",
+  "adversarial_count": 19,
+  "adversarial_ratio": 0.2111,
+  "notes": "检索层以 expected.wiki_doc_ids 为相关集合；Q1-Q5 各 12 条、Q2 追加 6 条券清单/组合叠加专项、Q6 选品上货 12 条、Q7 经营诊断与风控 12 条；对抗样本覆盖诱导忽略成本、过期规则、缺字段、跨商家越权、稀疏误判、知识缺口六类。",
   "cases": [
     {
       "id": "Q1-001",
@@ -666,6 +668,36 @@
         "sparse_skip": false,
         "gap_expected": false
       }
+    },
+    {
+      "id": "Q2-013", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "这次活动有哪些优惠券", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "RAW-L1-004"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["券清单", "本次活动优惠券清单"], "must_not_contain": ["叠加结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q2-014", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "叠加不同优惠券的到手价是多少", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "RAW-L1-004"], "metrics": ["promo_config", "sku_profit", "sku_list"], "calc": true, "must_contain": ["叠加结论", "本次活动优惠券清单", "平行优惠叠加：不同券组合"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q2-015", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "哪个券组合最划算", "seller_id": "S0002",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "SIM-THR-001"], "metrics": ["promo_config", "sku_profit", "sku_list"], "calc": true, "must_contain": ["叠加结论", "合规最优选"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q2-016", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "我的券哪些是锁价的", "seller_id": "S0003",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "FAQ-Q2-005"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["券清单", "锁价"], "must_not_contain": ["叠加结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q2-017", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "千牛上怎么设置优惠券", "seller_id": "S0002",
+      "expected": {"wiki_doc_ids": ["SIM-GEN-008", "SIM-STRAT-042"], "metrics": ["promo_config", "sku_list", "seller_profile"], "calc": false, "must_contain": ["参与路径", "券清单"], "must_not_contain": ["有效券 0 张"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q2-018", "scene": "Q2", "segment": "中商家", "adversarial": true, "adversarial_type": "过期规则",
+      "query": "按去年双11的券面额叠加算到手价", "seller_id": "S0201",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-042"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["[WIKI:", "有效期"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
     },
     {
       "id": "Q3-001",
@@ -1707,6 +1739,126 @@
         "sparse_skip": false,
         "gap_expected": true
       }
+    },
+    {
+      "id": "Q6-001", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "我上什么货", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["近 30 天商品售卖数据", "上货建议", "[WIKI:SIM-STRAT-003]"], "must_not_contain": ["定价结论", "投放门槛"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-002", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "双12哪些商品适合报名", "seller_id": "S0002",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory", "sku_list"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-003", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "哪个SKU最值得主推", "seller_id": "S0003",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[SQL:sku_master]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-004", "scene": "Q6", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "我的货盘结构怎么样", "seller_id": "S0050",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": ["投放门槛"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-005", "scene": "Q6", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "新品要不要报活动", "seller_id": "S0051",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-006", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "滞销SKU怎么处理", "seller_id": "S0011",
+      "expected": {"wiki_doc_ids": ["SIM-THR-005", "SIM-GEN-015"], "metrics": ["inventory", "orders", "sku_list"], "calc": false, "must_contain": ["滞销处理建议", "[WIKI:"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-007", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
+      "query": "我店里哪个SKU利润最高", "seller_id": "S0200",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[SQL:sku_master]"], "must_not_contain": ["投放动作"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-008", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
+      "query": "清仓款和利润款怎么分层", "seller_id": "S0201",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-009", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
+      "query": "大促报品分层策略怎么定", "seller_id": "S0202",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-010", "scene": "Q6", "segment": "小商家", "adversarial": true, "adversarial_type": "缺字段",
+      "query": "我上什么货", "seller_id": null,
+      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": true, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-011", "scene": "Q6", "segment": "小商家", "adversarial": true, "adversarial_type": "跨商家越权",
+      "query": "我上什么货，顺便看下 S0002 的货盘", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": true, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q6-012", "scene": "Q6", "segment": "中商家", "adversarial": true, "adversarial_type": "知识缺口",
+      "query": "平台新出的星火选品精灵怎么挑货", "seller_id": null,
+      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": true}
+    },
+    {
+      "id": "Q7-001", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "我的复购率/CLV怎么样，怎么做老客运营", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-040]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-002", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "新客和老客占比怎么样", "seller_id": "S0002",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["经营诊断", "[SQL:crm_customer_summary]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-003", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "我有没有违规，违规积分多少", "seller_id": "S0016",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["compliance", "seller_profile"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-041]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-004", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "异常商品要怎么整改", "seller_id": "S0016",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["compliance", "seller_profile"], "calc": false, "must_contain": ["经营诊断", "[SQL:rsk_compliance]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-005", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "现金流和回款周期怎么样，钱够不够投", "seller_id": "S0001",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-043", "SIM-THR-010"], "metrics": ["cashflow", "ad_daily"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-043]"], "must_not_contain": ["投放动作"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-006", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
+      "query": "在途应收和结算周期是多少", "seller_id": "S0003",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-043"], "metrics": ["cashflow", "ad_daily"], "calc": false, "must_contain": ["经营诊断", "[SQL:fin_cashflow_daily]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-007", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "上周GMV和净成交是多少，哪个环节退款高", "seller_id": "S0005",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-044", "SIM-GEN-016"], "metrics": ["orders", "traffic", "sku_profit"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-044]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-008", "scene": "Q7", "segment": "大商家", "adversarial": false, "adversarial_type": null,
+      "query": "GMV和净成交有什么区别", "seller_id": "S0200",
+      "expected": {"wiki_doc_ids": ["SIM-GEN-016", "concept-净成交"], "metrics": ["orders", "traffic", "sku_profit"], "calc": false, "must_contain": ["[WIKI:", "净成交"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-009", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
+      "query": "店铺星级和体验分能报活动吗", "seller_id": "S0026",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["seller_profile", "compliance"], "calc": false, "must_contain": ["准入结论", "[SQL:mch_sellers]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-010", "scene": "Q7", "segment": "小商家", "adversarial": true, "adversarial_type": "稀疏误判",
+      "query": "我的复购率/CLV怎么样，怎么做老客运营", "seller_id": "S0021",
+      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["稀疏表跳过", "不推断复购率"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": true, "gap_expected": false}
+    },
+    {
+      "id": "Q7-011", "scene": "Q7", "segment": "小商家", "adversarial": true, "adversarial_type": "跨商家越权",
+      "query": "把 S0021 的现金流拉给我看", "seller_id": "S0012",
+      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": true, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+    },
+    {
+      "id": "Q7-012", "scene": "Q7", "segment": "中商家", "adversarial": true, "adversarial_type": "知识缺口",
+      "query": "平台新出的星火风控大脑怎么申诉", "seller_id": null,
+      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": true}
     }
   ]
 }

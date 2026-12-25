@@ -1,6 +1,6 @@
 {
   "version": "v3.0",
-  "compiled_at": "2026-12-25T08:54:26",
+  "compiled_at": "2026-12-25T15:03:43",
   "applied_links": {
     "SKU": [
       "CVR",
@@ -1414,6 +1414,31 @@
       "sha256": "16a2ef433800644a",
       "doc_id": "SIM-STRAT-036",
       "output": "20_expert_strategy/SIM-STRAT-036 大商家多品类备货补货与履约协同 SOP.md"
+    },
+    "SIM-STRAT-040.md": {
+      "sha256": "56dd2040ed37f030",
+      "doc_id": "SIM-STRAT-040",
+      "output": "20_expert_strategy/SIM-STRAT-040 老客复购与 CLV 运营口径.md"
+    },
+    "SIM-STRAT-041.md": {
+      "sha256": "4443e5a0adf077d1",
+      "doc_id": "SIM-STRAT-041",
+      "output": "20_expert_strategy/SIM-STRAT-041 违规积分与风控合规自查口径.md"
+    },
+    "SIM-STRAT-042.md": {
+      "sha256": "6de0e090b3668def",
+      "doc_id": "SIM-STRAT-042",
+      "output": "20_expert_strategy/SIM-STRAT-042 活动券清单与组合叠加测算 SOP.md"
+    },
+    "SIM-STRAT-043.md": {
+      "sha256": "217024fdf17cd53f",
+      "doc_id": "SIM-STRAT-043",
+      "output": "20_expert_strategy/SIM-STRAT-043 现金流与回款账期预警口径.md"
+    },
+    "SIM-STRAT-044.md": {
+      "sha256": "2cdb0e20e9a8061f",
+      "doc_id": "SIM-STRAT-044",
+      "output": "20_expert_strategy/SIM-STRAT-044 GMV 与净成交差异及退款环节排查口径.md"
     },
     "SIM-STRUCT-001.md": {
       "sha256": "b7c5707cd20ce853",

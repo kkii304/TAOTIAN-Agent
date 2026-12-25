@@ -1,4 +1,4 @@
-"""三层评测 + 基线对照（60 条评测集）。
+"""三层评测 + 基线对照（90 条评测集，Q1-Q7 + Q2 券清单/组合叠加专项）。
 
 层级与指标：
 - 检索层：Recall@3、MRR、过期文档召回率（越低越好）
@@ -220,7 +220,7 @@ def evaluate(limit=None):
             b_val = 0.0 if exp["calc"] else None
             skipped = res["fusion"].get("sparse_skipped", [])
             if exp["sparse_skip"]:
-                s_sparse = 1.0 if any(x["metric"] == "ad_daily" for x in skipped) else 0.0
+                s_sparse = 1.0 if any(x["metric"] in set(exp["metrics"]) for x in skipped) else 0.0
             else:
                 # 稀疏表无数据时按契约跳过属于正确行为，不因非空 skipped 判错
                 s_sparse = 1.0
@@ -303,8 +303,8 @@ def write_report(out):
     s = out["summary"]
     lines = [
         "# 商家营销专家 Agent · 三层评测与基线对照", "",
-        f"> 评测集：`eval/cases.json`（{s['total_cases']} 条，Q1–Q5 各 12 条，"
-        f"{s['adversarial_cases']} 条对抗样本 = 20%）｜运行日期：{TODAY}", "",
+        f"> 评测集：`eval/cases.json`（{s['total_cases']} 条，Q1–Q7 覆盖 + Q2 券清单/组合叠加专项，"
+        f"{s['adversarial_cases']} 条对抗样本 = {s['adversarial_cases'] / s['total_cases'] * 100:.1f}%）｜运行日期：{TODAY}", "",
         "## 1. 三层指标汇总", "",
         "| 层级 | 指标 | 裸模型基线 | 加载 Skill | 变化 |", "|---|---|---:|---:|---:|",
     ]
@@ -356,7 +356,7 @@ def write_report(out):
         "无四段模板与溯源契约。它量化的是 Skill 各机制的增量，不代表某个具体 LLM 的真实能力；"
         "**人工满意度 1–5 分与真实 LLM 生成对照需在接入模型 API 后追加盲评**。",
         "", "## 4. 逐条明细", "",
-        "完整 60 条逐条结果见 `eval/eval_results.json`。", "",
+        f"完整 {s['total_cases']} 条逐条结果见 `eval/eval_results.json`。", "",
     ]
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
 

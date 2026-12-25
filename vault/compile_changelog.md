@@ -1,80 +1,72 @@
 ---
 title: "编译变更清单"
 type: "changelog"
-compiled_at: "2026-12-25 08:54:26"
+compiled_at: "2026-12-25 15:03:43"
 ---
 
 # 编译变更清单（增量证据）
 
-- 编译器版本：`v3.0`｜模式：`增量`｜范围：`全部`
-- raw 输入：**169** 篇｜本次需编译：**0** 篇｜跳过未变化：**169** 篇
+- 编译器版本：`v3.0`｜模式：`全量`｜范围：`全部`
+- raw 输入：**174** 篇｜本次需编译：**174** 篇｜跳过未变化：**0** 篇
 - 图片素材：**0** 张｜孤儿 raw：**0** 篇
-- 实际写盘文件：**60** 个（内容哈希变化才写入）
+- 实际写盘文件：**52** 个（内容哈希变化才写入）
 
 ## 本次创建 / 更新的文件
 
 | 文件路径 | 动作 | 类型 | 触发原因 |
 |---|---|---|---|
-| `70_entities/entity-双12大促.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-D12 |
-| `70_entities/entity-超级立减.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-SLJ |
-| `70_entities/entity-淘宝秒杀.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-TBMS |
-| `70_entities/entity-天猫618.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-618 |
-| `70_entities/entity-天猫双11.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-1111 |
-| `70_entities/entity-天天满减.md` | 更新 | 实体页 | 实体聚合:ENT-ACT-TTMJ |
-| `70_entities/entity-千牛工作台.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-QN |
-| `70_entities/entity-营销健康中心.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-HC |
-| `70_entities/entity-生意参谋.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-SYCK |
-| `70_entities/entity-万相台.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-WXT |
-| `70_entities/entity-直通车.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-ZTC |
-| `70_entities/entity-达摩盘.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-DMP |
-| `70_entities/entity-百亿补贴.md` | 更新 | 实体页 | 实体聚合:ENT-TOOL-BYBT |
-| `70_entities/entity-保本ROI.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-BROI |
-| `70_entities/entity-最低普惠券后价.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-PPHJ |
-| `70_entities/entity-平行优惠.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-PXYH |
-| `70_entities/entity-毛利率.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-GML |
-| `70_entities/entity-投放费率.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-TF |
-| `70_entities/entity-退款率与退货率.md` | 更新 | 实体页 | 实体聚合:ENT-METRIC-TK |
-| `70_entities/entity-价保服务.md` | 更新 | 实体页 | 实体聚合:ENT-SVC-JB |
-| `70_entities/entity-运费险与退货宝.md` | 更新 | 实体页 | 实体聚合:ENT-SVC-YFX |
-| `70_entities/entity-88VIP.md` | 更新 | 实体页 | 实体聚合:ENT-SVC-88VIP |
-| `70_entities/entity-无障碍模式与语音操作.md` | 更新 | 实体页 | 实体聚合:ENT-SVC-A11Y |
-| `80_faq/FAQ-Q1-001 我是小商家，第一次参加双12大促，到底从哪报名？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-001 |
-| `80_faq/FAQ-Q1-002 手机上能报名吗？找不到活动入口怎么办？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-002 |
-| `80_faq/FAQ-Q1-003 我不熟悉电脑后台，有没有一键操作、批量设置或语音替代方式？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-003 |
-| `80_faq/FAQ-Q1-004 超级立减怎么报名？建议价怎么设才不踩价格校验？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-004 |
-| `80_faq/FAQ-Q1-006 淘宝秒杀怎么报名，报上后想取消怎么操作？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-006 |
-| `80_faq/FAQ-Q1-008 报名后价格锁死了、想退出或撤销报名怎么弄？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-008 |
-| `80_faq/FAQ-Q1-009 分期免息、百亿补贴、蓝星计划这些专项怎么报名？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q1-009 |
-| `80_faq/FAQ-Q2-002 同一件商品能同时用几张券？多件订单怎么核销？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-002 |
-| `80_faq/FAQ-Q2-004 价格校验到底看近 15 天还是近 30 天？为什么我设价被驳回？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-004 |
-| `80_faq/FAQ-Q2-005 报名锁价后设错了能改吗？价保期怎么算？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-005 |
-| `80_faq/FAQ-Q2-006 超级立减和双12能同时报吗？哪些活动之间冲突？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-006 |
-| `80_faq/FAQ-Q2-007 0 元订单的平行满减怎么分摊？退款时优惠怎么退？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-007 |
-| `80_faq/FAQ-Q2-008 88VIP、国补、消费券和店铺优惠的叠加顺序是什么？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q2-008 |
-| `80_faq/FAQ-Q3-001 这个大促到底要不要报？报了会不会亏？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-001 |
-| `80_faq/FAQ-Q3-002 叠加优惠后毛利率低于多少就不该做了？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-002 |
-| `80_faq/FAQ-Q3-003 保本 ROI 怎么算？投放 ROI 要到多少才不亏？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-003 |
-| `80_faq/FAQ-Q3-004 广告费应该占销售额多少比例才合理？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-004 |
-| `80_faq/FAQ-Q3-005 我预估让利 30%，为什么系统算出来总让利 40% 以上？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-005 |
-| `80_faq/FAQ-Q3-006 大促进行中怎么动态调整价格和优惠券？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-006 |
-| `80_faq/FAQ-Q3-007 现金流紧、怎样设定资损红线？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-007 |
-| `80_faq/FAQ-Q3-008 价格力不够、赛马排不上怎么办？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q3-008 |
-| `80_faq/FAQ-Q4-001 大促要备多少货？按 1.5 倍备货够吗？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-001 |
-| `80_faq/FAQ-Q4-002 大促连档 16 天以上，备货和履约怎么算？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-002 |
-| `80_faq/FAQ-Q4-003 活动库存能改小吗？限购怎么设置？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-003 |
-| `80_faq/FAQ-Q4-005 多品类大商家怎么协同备货、补货和履约？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-005 |
-| `80_faq/FAQ-Q4-006 退货率高会吃掉多少利润？备货要不要额外加？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-006 |
-| `80_faq/FAQ-Q4-007 发货时效和包邮有哪些硬性要求？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-007 |
-| `80_faq/FAQ-Q4-009 大促节奏怎么倒排？90 天作战表怎么用？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q4-009 |
-| `80_faq/FAQ-Q5-001 万相台和直通车怎么建计划？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-001 |
-| `80_faq/FAQ-Q5-002 「ROI 低于 3 就砍」对不对？新品冷启动怎么投？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-002 |
-| `80_faq/FAQ-Q5-003 点击率或转化率突然异常，怎么定位问题？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-003 |
-| `80_faq/FAQ-Q5-004 蓄水期加购成本多少算达标？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-004 |
-| `80_faq/FAQ-Q5-005 大促不同阶段怎么盯盘、怎么调预算？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-005 |
-| `80_faq/FAQ-Q5-006 行业真实投放基准是多少？能直接照搬吗？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-006 |
-| `80_faq/FAQ-Q5-007 人群怎么圈选？OAIPL 怎么倒推拉新量？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-007 |
-| `80_faq/FAQ-Q5-008 素材疲劳了怎么办？内容怎么复盘？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-008 |
-| `80_faq/FAQ-Q5-009 大促结束后怎么复盘真实盈亏与复购？.md` | 更新 | 预设问题页 | 预设问题:FAQ-Q5-009 |
+| `10_platform_rules/RAW-L1-009 优惠券与多件优惠叠加补充规则.md` | 更新 | Wiki页 | raw变更:RAW-L1-009.md |
+| `10_platform_rules/RAW-L1-010 惊喜红包活动规则（消费者侧参考）.md` | 更新 | Wiki页 | raw变更:RAW-L1-010.md |
+| `20_expert_strategy/RAW-L2-001 2026 天猫大促连档与商家利润压力分析.md` | 更新 | Wiki页 | raw变更:RAW-L2-001.md |
+| `30_general_knowledge/SIM-GEN-004 有效订单与退款率对真实利润的影响.md` | 更新 | Wiki页 | raw变更:SIM-GEN-004.md |
+| `30_general_knowledge/SIM-GEN-016 净成交与 GMV 口径区分.md` | 更新 | Wiki页 | raw变更:SIM-GEN-016.md |
+| `30_general_knowledge/SIM-GLOSS-001 电商基础术语：货品与交易模式.md` | 更新 | Wiki页 | raw变更:SIM-GLOSS-001.md |
+| `30_general_knowledge/SIM-OPS-013 违规申诉与异常商品整改流程.md` | 更新 | Wiki页 | raw变更:SIM-OPS-013.md |
+| `20_expert_strategy/SIM-STRAT-002 价格防线与最坏场景反推.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-002.md |
+| `20_expert_strategy/SIM-STRAT-004 优惠券面额分层设计.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-004.md |
+| `20_expert_strategy/SIM-STRAT-008 长周期大促人力与履约成本控制.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-008.md |
+| `20_expert_strategy/SIM-STRAT-009 大促后价保期与复购承接.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-009.md |
+| `20_expert_strategy/SIM-STRAT-013 大促核心目标四选一决策法.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-013.md |
+| `20_expert_strategy/SIM-STRAT-029 竞品价格带分析与阶梯式优惠设计.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-029.md |
+| `20_expert_strategy/SIM-STRAT-040 老客复购与 CLV 运营口径.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-040.md |
+| `20_expert_strategy/SIM-STRAT-041 违规积分与风控合规自查口径.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-041.md |
+| `20_expert_strategy/SIM-STRAT-042 活动券清单与组合叠加测算 SOP.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-042.md |
+| `20_expert_strategy/SIM-STRAT-043 现金流与回款账期预警口径.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-043.md |
+| `20_expert_strategy/SIM-STRAT-044 GMV 与净成交差异及退款环节排查口径.md` | 更新 | Wiki页 | raw变更:SIM-STRAT-044.md |
+| `40_structured/SIM-STRUCT-001 优惠券叠加矩阵.md` | 更新 | Wiki页 | raw变更:SIM-STRUCT-001.md |
+| `20_expert_strategy/SIM-THR-010 中小商家现金流与资损警戒线.md` | 更新 | Wiki页 | raw变更:SIM-THR-010.md |
+| `50_concepts/concept-SKU.md` | 更新 | 概念页 | 共现38篇 |
+| `50_concepts/concept-GMV.md` | 更新 | 概念页 | 共现10篇 |
+| `50_concepts/concept-净成交.md` | 更新 | 概念页 | 共现26篇 |
+| `50_concepts/concept-有效订单.md` | 更新 | 概念页 | 共现8篇 |
+| `50_concepts/concept-客单价.md` | 更新 | 概念页 | 共现29篇 |
+| `50_concepts/concept-毛利率.md` | 更新 | 概念页 | 共现18篇 |
+| `50_concepts/concept-真实毛利率.md` | 更新 | 概念页 | 共现19篇 |
+| `50_concepts/concept-履约成本.md` | 更新 | 概念页 | 共现21篇 |
+| `50_concepts/concept-退货损耗.md` | 更新 | 概念页 | 共现22篇 |
+| `50_concepts/concept-平行优惠.md` | 更新 | 概念页 | 共现50篇 |
+| `50_concepts/concept-官方立减.md` | 更新 | 概念页 | 共现43篇 |
+| `50_concepts/concept-跨店满减.md` | 更新 | 概念页 | 共现34篇 |
+| `50_concepts/concept-店铺券.md` | 更新 | 概念页 | 共现26篇 |
+| `50_concepts/concept-商品券.md` | 更新 | 概念页 | 共现19篇 |
+| `50_concepts/concept-消费券.md` | 更新 | 概念页 | 共现20篇 |
+| `50_concepts/concept-普惠券后价.md` | 更新 | 概念页 | 共现9篇 |
+| `50_concepts/concept-锁价.md` | 更新 | 概念页 | 共现22篇 |
+| `50_concepts/concept-资损.md` | 更新 | 概念页 | 共现25篇 |
+| `50_concepts/concept-营销健康中心.md` | 更新 | 概念页 | 共现7篇 |
+| `50_concepts/concept-安全库存.md` | 更新 | 概念页 | 共现19篇 |
+| `50_concepts/concept-周转天数.md` | 更新 | 概念页 | 共现8篇 |
+| `50_concepts/concept-备货系数.md` | 更新 | 概念页 | 共现16篇 |
+| `50_concepts/concept-退货率.md` | 更新 | 概念页 | 共现12篇 |
+| `50_concepts/concept-退款率.md` | 更新 | 概念页 | 共现5篇 |
+| `50_concepts/concept-千牛.md` | 更新 | 概念页 | 共现32篇 |
+| `50_concepts/concept-爆发期.md` | 更新 | 概念页 | 共现48篇 |
+| `50_concepts/concept-无障碍模式.md` | 更新 | 概念页 | 共现4篇 |
+| `50_concepts/concept-语音播报.md` | 更新 | 概念页 | 共现5篇 |
+| `INDEX.md` | 更新 | 总索引 | INDEX.md 全量摘要 |
+| `00_MOC.md` | 更新 | 导航页 | 00_MOC.md |
+| `01_导航_按场景.md` | 更新 | 导航页 | 场景路由 |
+| `lint_report.md` | 更新 | 治理页 | 每周Linting |
 
 ## 校验结果
 

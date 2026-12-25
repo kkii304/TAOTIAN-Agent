@@ -3,8 +3,8 @@ title: "普惠券后价"
 type: "concept"
 category: "优惠与规则"
 aliases: ["普惠券后价", "最低普惠券后价"]
-related_concepts: ["最低标价", "官方立减", "SKU", "超级立减", "锁价"]
-source_doc_ids: ["RAW-L1-002", "RAW-L1-011", "SIM-GEN-017", "SIM-GEN-019", "SIM-OPS-002", "SIM-RULE-003", "SIM-RULE-011", "SIM-STRAT-030"]
+related_concepts: ["最低标价", "官方立减", "锁价", "SKU", "超级立减"]
+source_doc_ids: ["RAW-L1-002", "RAW-L1-011", "SIM-GEN-017", "SIM-GEN-019", "SIM-OPS-002", "SIM-RULE-003", "SIM-RULE-011", "SIM-STRAT-030", "SIM-STRAT-041"]
 updated_at: "2026-12-25"
 ---
 
@@ -24,9 +24,9 @@ updated_at: "2026-12-25"
 
 - [[concept-最低标价|最低标价]]（共现 7 篇）
 - [[concept-官方立减|官方立减]]（共现 6 篇）
+- [[concept-锁价|锁价]]（共现 5 篇）
 - [[concept-SKU|SKU]]（共现 4 篇）
 - [[concept-超级立减|超级立减]]（共现 4 篇）
-- [[concept-锁价|锁价]]（共现 4 篇）
 
 ## 反向链接（Backlinks）
 
@@ -38,7 +38,8 @@ updated_at: "2026-12-25"
 - [[SIM-RULE-003 报名锁价与近 30 天最低价双线校验]] · `L3` — 报名锁价与近 30 天最低价双线校验
 - [[SIM-RULE-011 超级立减设价与普惠券后价计算]] · `L3` — 超级立减设价与普惠券后价计算
 - [[SIM-STRAT-030 大促前 15 天锁价与价格力维护]] · `L3` — 大促前 15 天锁价与价格力维护
+- [[SIM-STRAT-041 违规积分与风控合规自查口径]] · `L3` — 违规积分与风控合规自查口径
 
 ## 引用来源
 
-共 **8** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
+共 **9** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。

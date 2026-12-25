@@ -3,8 +3,8 @@ title: "有效订单"
 type: "concept"
 category: "货品与交易"
 aliases: ["有效订单", "真实订单"]
-related_concepts: ["净成交", "履约成本", "GMV", "客单价", "退货损耗"]
-source_doc_ids: ["SIM-GEN-004", "SIM-GEN-005", "SIM-GEN-010", "SIM-GEN-011", "SIM-GLOSS-001", "SIM-OPS-012", "SIM-THR-004"]
+related_concepts: ["净成交", "GMV", "履约成本", "退货损耗", "退货率"]
+source_doc_ids: ["SIM-GEN-004", "SIM-GEN-005", "SIM-GEN-010", "SIM-GEN-011", "SIM-GLOSS-001", "SIM-OPS-012", "SIM-STRAT-044", "SIM-THR-004"]
 updated_at: "2026-12-25"
 ---
 
@@ -22,11 +22,11 @@ updated_at: "2026-12-25"
 
 ## 相关概念（双向链接）
 
-- [[concept-净成交|净成交]]（共现 7 篇）
+- [[concept-净成交|净成交]]（共现 8 篇）
+- [[concept-GMV|GMV]]（共现 3 篇）
 - [[concept-履约成本|履约成本]]（共现 3 篇）
-- [[concept-GMV|GMV]]（共现 2 篇）
-- [[concept-客单价|客单价]]（共现 2 篇）
-- [[concept-退货损耗|退货损耗]]（共现 2 篇）
+- [[concept-退货损耗|退货损耗]]（共现 3 篇）
+- [[concept-退货率|退货率]]（共现 2 篇）
 
 ## 反向链接（Backlinks）
 
@@ -36,8 +36,9 @@ updated_at: "2026-12-25"
 - [[SIM-GEN-011 推广核心指标口径词典（PPCCPAROAS增量ROI）]] · `L3` — 推广核心指标口径词典（PPC/CPA/ROAS/增量ROI）
 - [[SIM-GLOSS-001 电商基础术语：货品与交易模式]] · `L3` — 电商基础术语：货品与交易模式
 - [[SIM-OPS-012 退款与优惠分摊核对操作]] · `L3` — 退款与优惠分摊核对操作
+- [[SIM-STRAT-044 GMV 与净成交差异及退款环节排查口径]] · `L3` — GMV 与净成交差异及退款环节排查口径
 - [[SIM-THR-004 退款率与退货率红线]] · `L3` — 退款率与退货率红线
 
 ## 引用来源
 
-共 **7** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
+共 **8** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
