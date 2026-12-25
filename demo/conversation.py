@@ -9,10 +9,20 @@
 from __future__ import annotations
 
 import re
+import sys
 import threading
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent
+                       / "skills" / "merchant-marketing-agent" / "scripts"))
+from context_resolver import (  # noqa: E402  与打包版 Skill 共用同一套纯函数
+    CONTEXT_KEYS,
+    resolve_followup as _resolve_followup,
+    update_context as _update_context,
+)
 
 # 演示店铺：真实商家登录场景不需要手填店铺编号，此处仅用于演示不同数据形态
 DEMO_STORES = [
@@ -116,52 +126,7 @@ STORE = SessionStore()
 
 def resolve_followup(query: str, session: Session) -> dict:
     """把当前追问与上一轮上下文合并，返回可直接交给编排器的 query。"""
-    q = query.strip()
-    out = {"query": q, "guidance": False, "context_used": [], "is_followup": False,
-           "special": "", "reuse_last": False}
-    if not session.last_query:
-        return out
-
-    if q in GUIDANCE_CONFIRM:
-        out.update({"query": session.last_query, "guidance": True,
-                    "context_used": ["沿用上一轮问题，追加活动参加指引与风险提示"],
-                    "is_followup": True, "reuse_last": True})
-        return out
-    if q in GUIDANCE_DECLINE:
-        out.update({"special": "decline", "is_followup": True,
-                    "context_used": ["用户暂不需要活动参加指引与风险提示"]})
-        return out
-    if q in CONTINUE_WORDS:
-        out.update({"query": session.last_query, "guidance": True,
-                    "context_used": ["沿用上一轮问题，继续补充活动参加指引与风险提示"],
-                    "is_followup": True, "reuse_last": True})
-        return out
-
-    # 已有明确 SKU 或明显切换新话题时，不沿用上一轮指代
-    has_sku = bool(SKU_RE.search(q))
-    switched = bool(TOPIC_SWITCH_RE.search(q)) and not PRONOUN_RE.search(q)
-    if has_sku or switched:
-        return out
-
-    has_pronoun = bool(PRONOUN_RE.search(q))
-    short = len(q) <= 14
-    if not (has_pronoun or short):
-        return out
-
-    expanded = q
-    if session.last_sku_ids and (has_pronoun or re.search(r"(亏|毛利|价|备货|补货|库存|券|立减|投产)", q)):
-        sku = session.last_sku_ids[0]
-        expanded = f"{sku} " + expanded
-        out["context_used"].append(f"沿用上一轮商品编号：{sku}")
-    if (session.last_activity and "双" in session.last_activity
-            and session.last_activity.split("（")[0].strip() not in expanded
-            and re.search(r"(活动|报名|券|立减|备货|价格|报哪)", q)):
-        act = session.last_activity.split("（")[0].strip()
-        expanded = f"{act} " + expanded
-        out["context_used"].append(f"沿用上一轮活动：{act}")
-    if out["context_used"]:
-        out.update({"query": expanded, "is_followup": True})
-    return out
+    return _resolve_followup(query, session.__dict__)
 
 
 def record_turn(session: Session, role: str, text: str, developer: dict | None = None) -> None:
@@ -170,20 +135,10 @@ def record_turn(session: Session, role: str, text: str, developer: dict | None =
 
 
 def update_context(session: Session, query: str, response: dict, resolved: dict | None = None) -> None:
-    """从当轮结果抽取可复用的上下文锚点。"""
-    dev = response.get("developer") or {}
-    slots = dev.get("slots") or {}
-    session.last_query = query
-    session.last_slots = slots
-    session.last_response = response
-    skus = slots.get("sku_ids") or []
-    if not skus:
-        # 上一轮回答中若首次点名了具体商品（如主推款），作为「它/这款」的指代锚点
-        skus = re.findall(r"S\d{4}-SKU\d{2}", response.get("reply") or "", re.I)[:1]
-    session.last_sku_ids = skus
-    session.last_activity = slots.get("activity") or ""
-    session.last_scenes = slots.get("scenes") or []
-    session.last_offers = dev.get("follow_up_offers") or []
-    session.last_suggestions = (response.get("suggestions") or
-                                [o["prompt"] for o in session.last_offers if not o.get("guidance")])
+    """从当轮结果抽取可复用的上下文锚点（与打包版 Skill 共用逻辑）。"""
+    updated = _update_context(session.__dict__, query, response, resolved)
+    for key in CONTEXT_KEYS:
+        setattr(session, key, updated[key])
+    if updated.get("seller_id"):
+        session.seller_id = updated["seller_id"]
     session.updated_at = time.time()

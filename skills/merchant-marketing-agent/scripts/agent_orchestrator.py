@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 from wiki_retrieve import SCENE_MAP, retrieve, tokenize
 from pricing_calc import calc_sku
+from context_resolver import load_context, resolve_followup, resolve_seller_id, update_context
 
 CLI = ROOT / "scripts" / "mysql_cli.py"
 CALC = ROOT / "scripts" / "pricing_calc.py"
@@ -1327,8 +1328,8 @@ def conversational_guard(slots: dict) -> str:
 
 
 def main():
-    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v1.3")
-    p.add_argument("--seller-id")
+    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v2.0")
+    p.add_argument("--seller-id", help="宿主注入的店铺身份；未传时按身份优先级确定性解析")
     p.add_argument("--query", required=True)
     p.add_argument("--date", default=DEFAULT_DATE)
     p.add_argument("--top-k", type=int, default=6)
@@ -1336,11 +1337,36 @@ def main():
     p.add_argument("--explain", action="store_true", help="只输出槽位与执行计划，不执行")
     p.add_argument("--guidance", action="store_true", help="用户已确认：追加活动参加指引与风险提示")
     p.add_argument("--report-gap", action="store_true", help="将脱敏缺口写入 vault/90_gap_log/")
+    p.add_argument("--context-json", help="宿主会话上下文 JSON 字符串或文件路径（无状态，由宿主保存）")
     a = p.parse_args()
 
-    slots = parse_slots(a.query, a.seller_id, a.date)
-    rewritten = rewrite_query(a.query, slots)
+    # Step 0 · 宿主上下文与身份解析（无状态：上下文进、锚点出）
+    context = load_context(a.context_json)
+    resolved = resolve_followup(a.query, context) if context else None
+    if resolved and resolved.get("special") == "decline":
+        text = "好的，那先不展开～ 您想接着问哪块？比如活动规则、店里的券、备货或投产，我都在。"
+        out = {"reply": text, "markdown": text,
+               "developer": {"identity": resolve_seller_id(a.query, host_seller_id=a.seller_id, context=context),
+                             "conversation": {"is_followup": True, "context_used": resolved["context_used"],
+                                              "resolved_query": a.query},
+                             "context_next": context,
+                             "citations": {"wiki": [], "sql": [], "calc": []},
+                             "follow_up_offers": []}}
+        print(json.dumps(out, ensure_ascii=False, indent=2) if a.out == "json" else text)
+        return
+    effective_query = resolved["query"] if resolved else a.query
+    guidance = a.guidance or bool(resolved and resolved.get("guidance"))
+    identity = resolve_seller_id(effective_query, host_seller_id=a.seller_id, context=context)
+    seller_id = identity["seller_id"]
+
+    slots = parse_slots(effective_query, seller_id, a.date)
+    rewritten = rewrite_query(effective_query, slots)
     plan = build_plan(slots)
+    if identity["status"] in ("invalid", "ambiguous"):
+        slots["missing_slots"] = [f"seller_id（{identity['status']}：身份无法唯一确定，请确认店铺编号）"]
+    conv = ({"is_followup": resolved["is_followup"], "resolved_query": effective_query,
+             "context_used": resolved["context_used"], "seller_id": context.get("seller_id")}
+            if resolved else None)
     if slots["mentions_other_seller"] or slots["missing_slots"]:
         detail = conversational_guard_detail(slots)
         guard = detail["reply"]
@@ -1352,36 +1378,47 @@ def main():
                "missing_slots": slots["missing_slots"],
                "no_data_kind": detail["no_data_kind"],
                "suggestions": detail["suggestions"],
-               "slots": slots, "developer": {"plan": plan, "citations": {
-                   "wiki": detail["wiki_docs"], "sql": [], "calc": [],
-                   "audit_markdown": audit, "no_data_kind": detail["no_data_kind"],
-                   "suggestions": detail["suggestions"]}}}
+               "slots": slots, "developer": {
+                   "plan": plan, "identity": identity,
+                   "citations": {
+                       "wiki": detail["wiki_docs"], "sql": [], "calc": [],
+                       "audit_markdown": audit, "no_data_kind": detail["no_data_kind"],
+                       "suggestions": detail["suggestions"]}}}
+        if conv:
+            out["developer"]["conversation"] = conv
+            out["developer"]["context_next"] = context
         if a.out == "markdown":
             print(guard)
         else:
             print(json.dumps(out, ensure_ascii=False, indent=2))
         return
     if a.explain:
-        print(json.dumps({"slots": slots, "rewritten_query": rewritten, "plan": plan},
-                         ensure_ascii=False, indent=2))
+        payload = {"slots": slots, "rewritten_query": rewritten, "plan": plan,
+                   "developer": {"identity": identity}}
+        if conv:
+            payload["developer"]["conversation"] = conv
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
         return
 
     evidence = execute(slots, plan, rewritten, a.top_k)
     fused = fuse(slots, evidence)
     profile_rows = rows_of(evidence["cli"], "seller_profile")
     profile = profile_rows[0] if profile_rows else {}
-    reply = merchant_response(slots, evidence, fused, profile, guidance=a.guidance)
-    result = {
-        "reply": reply["markdown"],
-        "developer": {
-            "slots": slots, "rewritten_query": rewritten, "plan": plan,
-            "evidence": evidence, "fusion": fused,
-            "citations": reply["citations"], "glossary": reply["glossary"],
-            "follow_up_offers": reply["follow_up_offers"],
-            "guidance_shown": reply["guidance_shown"],
-            "gap_report_path": report_gap(fused["gap"]) if (a.report_gap and fused["gap"]) else None,
-        },
+    reply = merchant_response(slots, evidence, fused, profile, guidance=guidance)
+    dev = {
+        "slots": slots, "rewritten_query": rewritten, "plan": plan,
+        "evidence": evidence, "fusion": fused,
+        "citations": reply["citations"], "glossary": reply["glossary"],
+        "follow_up_offers": reply["follow_up_offers"],
+        "guidance_shown": reply["guidance_shown"],
+        "identity": identity,
+        "gap_report_path": report_gap(fused["gap"]) if (a.report_gap and fused["gap"]) else None,
     }
+    dev["conversation"] = conv or {"is_followup": False, "resolved_query": effective_query,
+                                   "context_used": [], "seller_id": seller_id}
+    dev["context_next"] = update_context(context, effective_query,
+                                         {"reply": reply["markdown"], "developer": dev}, resolved)
+    result = {"reply": reply["markdown"], "developer": dev}
     if a.out == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif a.out == "audit":
