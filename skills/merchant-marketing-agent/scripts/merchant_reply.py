@@ -516,6 +516,63 @@ def block_coupon_policy() -> dict:
     }
 
 
+def block_traffic_funnel(cli: dict, slots: dict) -> dict:
+    """曝光→点击→访客→加购→支付→净成交漏斗诊断（按问什么答什么，不混入定价/投放结论）。"""
+    tr = orch.rows_of(cli, "traffic")
+    od = orch.rows_of(cli, "orders")
+    imp = sum(int(r.get("impression") or 0) for r in tr)
+    clk = sum(int(r.get("click") or 0) for r in tr)
+    uv = sum(int(r.get("uv") or 0) for r in tr)
+    cart = sum(int(r.get("cart_count") or 0) for r in tr)
+    pay = sum(int(r.get("pay_orders") or 0) for r in od)
+    gmv = sum(float(r.get("gmv_amount") or 0) for r in od)
+    net = sum(float(r.get("net_transaction_amount") or 0) for r in od)
+    refund = sum(int(r.get("refund_orders") or 0) for r in od)
+    ctr = clk / imp if imp else 0
+    cvr = pay / uv if uv else 0
+    tail = ("流量涨了成交没涨，要按 CTR 与 CVR 分层定位，不要笼统归因给「流量不精准」。"
+            if re.search(r"涨了.{0,6}没涨|没涨", slots["raw_query"]) else
+            "按 CTR 与 CVR 分层核对，定位流失发生在哪一层。")
+    conclusion = (f"近 30 天曝光 {imp:,} → 点击 {clk:,}（CTR {ctr * 100:.2f}%）→ 访客 {uv:,}（SKU 行合计）"
+                  f"→ 加购 {cart:,} → 支付 {pay:,} 单（CVR {cvr * 100:.2f}%）→ 净成交 ¥{net:,.2f}；" + tail)
+    table_rows = [
+        ["曝光", f"{imp:,}", "推荐/搜索/活动会场累计曝光"],
+        ["点击 / CTR", f"{clk:,} / {ctr * 100:.2f}%", "CTR = 点击 ÷ 曝光，看素材与出价吸引力"],
+        ["访客 UV", f"{uv:,}", "按 SKU 行合计，跨 SKU 不可直接当店铺去重 UV"],
+        ["加购", f"{cart:,}", "蓄水先行指标，通常领先成交 1–7 天"],
+        ["支付订单 / CVR", f"{pay:,} / {cvr * 100:.2f}%", "CVR = 支付订单数 ÷ 访客数，看价格力、评价与库存"],
+        ["GMV / 净成交", f"¥{gmv:,.2f} / ¥{net:,.2f}", f"退款 {refund} 单，净成交 = GMV − 退款 − 异常单"],
+    ]
+    return {
+        "conclusion": conclusion,
+        "data_lead": "按流量日表与成交日表逐层核对：",
+        "table": table(["漏斗环节", "数值", "口径与排查方向"], table_rows),
+        "reason": "",
+        "suggestions": [
+            "1. 先比 CTR：曝光够但点击低，优先排查主图、标题、价格展示与出价人群。",
+            "2. 再比 CVR：点击进店但支付低，排查价格力、优惠力度、库存、评价与退款率。",
+            "3. 最后看加购到支付的流失与退款，把退款与净成交差额单独核对，别只看 GMV。",
+        ],
+        "operation": "以上指标在千牛 → 生意参谋的流量与交易报表中可按日核对。",
+        "offers": default_offers("Q7"),
+    }
+
+
+def block_coupon_exposure() -> dict:
+    return {
+        "conclusion": "优惠力度确实是影响曝光的因素之一，但平台招商规则没有事前承诺「加大券面额能换多少 % 曝光」，我不能替您给一个可核验的曝光增幅数字。",
+        "data_lead": "", "table": [],
+        "reason": "流量倾斜由优惠力度、货品实力、库存稳定性共同决定，大券会直接压缩真实毛利率，建议先算清让利上限：",
+        "suggestions": [
+            "1. 先按真实毛利率（扣掉商品成本、平台服务费、履约与退货损耗）和保本 ROI 反推券面额上限，别为了博曝光把价格打穿保本线。",
+            "2. 大面额券只绑高毛利款，并通过圈品、门槛与活动库存控风险，避免被低毛利爆款集中核销。",
+            "3. 近 30 天 CTR、CVR 与流量结构可在生意参谋按日核对，用来判断是价格力、素材还是库存拖了后腿。",
+        ],
+        "operation": "券面额、门槛与圈品在千牛 → 营销中心 → 优惠券里配置；活动规则与资源位以招商中心实时展示为准。",
+        "offers": default_offers("Q2"),
+    }
+
+
 def block_coupon_unpaid() -> dict:
     return {
         "conclusion": "不算真正给出去了：下单时优惠券只是被占用，支付成功才算实际核销、才产生您的让利成本。",
@@ -699,7 +756,11 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         b["scene"] = scene
         blocks.append(b)
 
-    if "coupon_policy" in si:
+    if "traffic_funnel" in si:
+        add("Q7", block_traffic_funnel(cli, slots))
+    elif "coupon_exposure" in si:
+        add("Q2", block_coupon_exposure())
+    elif "coupon_policy" in si:
         add("Q1", block_coupon_policy())
     elif "coupon_unpaid" in si:
         add("Q1", block_coupon_unpaid())

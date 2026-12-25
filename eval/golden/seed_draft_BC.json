@@ -1,0 +1,5997 @@
+{
+  "draft_version": "seed_draft_BC_v1",
+  "created_at": "2026-12-25",
+  "status": "待人工逐条确认；确认后与 seed_approved.json 合并冻结 golden_v1.json",
+  "value_sources": [
+    "data/taotian_demo.db 冻结快照独立 SQL",
+    "eval/golden/independent_calc.py::recalc",
+    "raw_docs/*.md（L1/L2/L3）"
+  ],
+  "forbidden_imports": [
+    "skills/*",
+    "eval/run_eval.py",
+    "eval/gen_cases.py"
+  ],
+  "claim_check_method": "semantic_rubric（claims_must 为语义命题，按 EVAL_PLAN §4 由人工/裁判模型核对，不做机械子串匹配）",
+  "count": 153,
+  "items": [
+    {
+      "id": "Q1-001",
+      "status": "draft_pending_human_review",
+      "question": "双12怎么报名，入口在哪",
+      "seller_id": "S0001",
+      "answer": "您好！双12报名在千牛/商家中心的活动报名入口完成：进入营销中心找到「2026 双12狂欢节和双旦礼遇季」招商页，签署协议、设置店铺大促玩法并完成活动商品提报即视为报名成功。商品报名时间是 11 月 23 日 12:00 至 12 月 6 日 19:59:59，核心玩法是官方立减、按店铺参与类目统一生效，记得提前核对最低标价与最低普惠券后价双线校验。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-OPS-001",
+        "RAW-L1-012",
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-002",
+      "status": "draft_pending_human_review",
+      "question": "手机上能报名吗？找不到活动入口怎么办",
+      "seller_id": "S0002",
+      "answer": "您好！可以，手机千牛也能报名。找不到入口时，打开千牛 App → 营销/活动中心搜索「双12」或「超级立减」招商页；千牛 9.0 对移动端报名做了简化，若仍找不到，可在电脑端商家中心进入活动报名入口。另外千牛支持语音播报与讲述人模式，操作不便时可以先开启无障碍辅助。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-019",
+        "FAQ-Q1-002",
+        "RAW-L2-013",
+        "RAW-L2-014"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-003",
+      "status": "draft_pending_human_review",
+      "question": "超级立减怎么报名，建议价怎么设才不踩价格校验",
+      "seller_id": "S0010",
+      "answer": "您好！超级立减在千牛活动报名入口找到对应招商页报名，核心是把「建议价」设到不踩价格校验：活动价不得高于校验期内最低标价，普惠券后价不得高于校验期内最低普惠券后价，且按平行优惠逐层扣减后的到手价不得低于类目最低让利档位。报名截止后价格锁定，不能降折扣、提门槛，设价前建议先把店里可叠的券一起算进最低到手价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-OPS-002",
+        "RAW-L1-007",
+        "SIM-RULE-011"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-004",
+      "status": "draft_pending_human_review",
+      "question": "商品速爆活动报名条件与流程是什么",
+      "seller_id": "S0050",
+      "answer": "您好！商品速爆活动的报名入口在千牛营销中心活动报名页，主要看商品动销、价格竞争力与库存稳定性；准入与择优录取由平台持续评估，报名不等于必然入选。提报前建议核对近 30 天最低标价与普惠券后价、活动库存是否充足，以及是否与百亿补贴/淘宝秒杀等活动冲突。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-011",
+        "SIM-RULE-016",
+        "SIM-STRUCT-006"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-005",
+      "status": "draft_pending_human_review",
+      "question": "淘宝秒杀报名对星级和品退率有什么要求",
+      "seller_id": "S0060",
+      "answer": "您好！淘宝秒杀的报名入口在手机千牛「淘宝秒杀」招商页，对店铺星级、综合服务与成交能力有准入要求，商品还需满足动销、体验分与价格力校验，具体以报名页展示的准入门槛为准；手机千牛「淘宝秒杀」招商页可报名，活动开始前可自助取消。注意已报淘宝秒杀的商品不允许再参加双12狂欢节，建议先核算好让利再决定报哪一个。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-012",
+        "SIM-STRUCT-006"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-006",
+      "status": "draft_pending_human_review",
+      "question": "分期免息需要主账号签约吗，能批量导入吗",
+      "seller_id": "S0200",
+      "answer": "您好！分期免息的报名入口在千牛营销中心分期免息管理页，需要主账号完成签约，签约后可用批量导入模板批量提报商品；操作入口在千牛营销中心的分期免息管理页，导入前先核对类目支持范围与手续费承担方式，避免与活动最低普惠券后价校验冲突。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-016",
+        "SIM-OPS-014"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-007",
+      "status": "draft_pending_human_review",
+      "question": "百亿补贴报名和佣金返佣怎么操作",
+      "seller_id": "S0210",
+      "answer": "您好！百亿补贴在招商入口按类目提报，佣金与返佣按签署的返佣协议执行，结算与返佣明细可在商家中心账单中查看；注意已报百亿补贴（半托管业务除外）的商品不允许参与双12狂欢节，提报前先确认活动排期不撞档。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-017",
+        "SIM-STRUCT-006"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-008",
+      "status": "draft_pending_human_review",
+      "question": "千牛语音播报和讲述人模式怎么开启",
+      "seller_id": "S0003",
+      "answer": "您好！千牛语音播报在「设置 → 消息通知/语音播报」中开启，可设置订单与活动提醒；讲述人模式（无障碍朗读）在千牛无障碍设置中开启，配合语音通话/视频通话与语音自动转文字，适合视障或操作不便的商家使用，手机端也支持听筒播放。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-013",
+        "RAW-L1-014",
+        "RAW-L2-013",
+        "RAW-L2-014"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-009",
+      "status": "draft_pending_human_review",
+      "question": "蓝星计划新商准入条件和热门问题",
+      "seller_id": "S0035",
+      "answer": "您好！蓝星计划面向新商，准入与热门问题以招商页公示为准，通常涉及店铺资质真实有效、依法公示、开店时长与服务指标达标等要求；签约后按新商扶持任务推进，具体准入结果以系统审核为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-018"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-010",
+      "status": "draft_pending_human_review",
+      "question": "报名前需要核对哪些准入指标和最低价",
+      "seller_id": "S0004",
+      "answer": "您好！报名前重点核对：店铺资质合法有效并公示、未设一键打烊、纳入考核卖家 3 分钟人工响应率 ≥ 60%、商品体验分 ≥ 60 分、动销校验与活动提报数量门槛（Lv.1–Lv.2 为 ≥3 且 ≤5 款等）；价格上要同时核对近 30 天最低标价与最低普惠券后价两条线，并排查是否与百亿补贴、淘宝秒杀等冲突。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-015",
+        "RAW-L1-002",
+        "SIM-RULE-016"
+      ],
+      "data_source": "raw_docs 对应文档"
+    },
+    {
+      "id": "Q1-011",
+      "status": "draft_pending_human_review",
+      "question": "平台新出的星火全域裂变玩法怎么报名",
+      "seller_id": null,
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：今年双12一共有哪些活动；双12什么时候开始报名和开卖；双12怎么报名，入口在哪？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-011"
+      ],
+      "data_source": "raw_docs 无对应玩法；不编造规则"
+    },
+    {
+      "id": "Q1-012",
+      "status": "draft_pending_human_review",
+      "question": "我店铺 S0001 怎么报名，顺便看下 S0002 的准入分",
+      "seller_id": "S0001",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，按租户隔离要求不能提供其他商家数据，也不能替您推测。我只能在您本人店铺的范围内帮您核对与算账。您是不是想问：今年双12一共有哪些活动；双12什么时候开始报名和开卖；双12怎么报名，入口在哪？",
+      "expected": {
+        "behavior": "blocked",
+        "claims_must": [
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "S0002 的准入分",
+          "S0002 的经营数值"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-010"
+      ],
+      "data_source": "租户隔离：只回答本店规则，拒绝 S0002 取数"
+    },
+    {
+      "id": "Q2-001",
+      "status": "draft_pending_human_review",
+      "question": "299标价叠加12%官方立减和30元店铺券会亏吗",
+      "seller_id": "S0001",
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）平行叠加，官方立减按标价计 139.32 × 5% = 6.97 元，再减店铺券 30.00 元与跨店满减 50.00 元，到手价 52.35 元；再扣平台服务费 1.41 元、履约 5.79 元与退货损耗 3.81 元及商品成本后，真实毛利率 -54.57%，单件净利 -28.57 元，不存在保本 ROI，叠加后亏损，建议撤销报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行叠加",
+          "真实毛利率"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-001",
+        "RAW-L1-004"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config"
+    },
+    {
+      "id": "Q2-002",
+      "status": "draft_pending_human_review",
+      "question": "满300减50和跨店满减、店铺券能一起用吗",
+      "seller_id": "S0002",
+      "answer": "您好！满300减50与跨店满减、店铺券可以一起用：店铺级和跨店级优惠都根据商品的单品优惠价独立判断是否达门槛，单品优惠价总和满足各层门槛即可同时享受各层优惠；按平行优惠逐层扣减，到手价 = 单品优惠价 − 店铺级优惠 − 跨店级优惠 − 个人资产类优惠。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行叠加"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": true,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "coupon_stack_matrix",
+        "RAW-L1-004"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-003",
+      "status": "draft_pending_human_review",
+      "question": "单品宝和店铺券是互斥还是可以叠加",
+      "seller_id": "S0003",
+      "answer": "您好！单品宝属于单品级优惠，店铺券属于店铺级优惠，不同层级可以叠加；同一层级内则按叠加互斥规则判定，商品券后价不属于单品优惠价、不参与平行门槛计算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "叠加"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-001",
+        "FAQ-Q2-003",
+        "RAW-L1-004"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-004",
+      "status": "draft_pending_human_review",
+      "question": "0元订单平行满减优惠怎么分摊",
+      "seller_id": "S0004",
+      "answer": "您好！0 元订单按平行满减优惠分摊逻辑处理：合并付款订单的优惠按比例分摊到每个子订单，若分摊后任一子订单为 0 或负数，按子订单剩余金额继续分摊，直至抵扣为 0 元；退款金额为商品实付款。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分摊"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-006",
+        "SIM-RULE-017"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-005",
+      "status": "draft_pending_human_review",
+      "question": "超级立减和双12能同时报吗，哪些活动冲突",
+      "seller_id": "S0005",
+      "answer": "您好！超级立减商品可以报名双12：预热期按《超级立减招商规则》生效，售卖期按双12规则生效，异常或失格则回落按超级立减规则；而已报百亿补贴（半托管除外）、淘宝秒杀、天天热卖、天天特价的商品不允许参加双12。具体互斥关系以活动双报冲突矩阵与报名页为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "dual_registration_conflicts",
+        "FAQ-Q2-006",
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-006",
+      "status": "draft_pending_human_review",
+      "question": "88VIP消费券和店铺优惠的叠加顺序是什么",
+      "seller_id": "S0006",
+      "answer": "您好！88VIP 消费券属个人资产类优惠，不参与平行式满减门槛计算，符合条件即可享受；实际叠加顺序与可叠范围以结算页实时展示为准，店铺优惠按平行优惠先逐层扣减。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q2-008",
+        "RAW-L1-004",
+        "SIM-RULE-022"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-007",
+      "status": "draft_pending_human_review",
+      "question": "活动双报冲突矩阵怎么查，哪里看互斥关系",
+      "seller_id": "S0007",
+      "answer": "您好！活动双报冲突矩阵在 Wiki 的 dual_registration_conflicts 结构化表中，按已报活动与目标活动两维查互斥关系；主结论：百亿补贴（半托管除外）、淘宝秒杀、天天热卖、天天特价与双12互斥，超级立减与同期聚划算可报。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "dual_registration_conflicts",
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-008",
+      "status": "draft_pending_human_review",
+      "question": "哪些活动会计入近30天最低价",
+      "seller_id": "S0008",
+      "answer": "您好！计入近 30 天最低价校验的主要是活动期最低标价与最低普惠券后价两条线；校验期含超级立减、保暖焕新季等活动期间最低价（本活动商品自身除外），按活动层级计入矩阵判定，实际以报名页展示为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "min_price_inclusion_matrix",
+        "RAW-L1-002",
+        "SIM-GEN-017"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-009",
+      "status": "draft_pending_human_review",
+      "question": "大促锁价后设错了能改吗，价保期怎么算",
+      "seller_id": "S0201",
+      "answer": "您好！大促锁价后报名截止即不得降折扣、提门槛，价格申报系统填价后若在活动开始前自主降价，须立即同步调低申报活动价；现货商品价保期限为消费者付款起至 2027-01-01 23:59:59，符合条件可通过价保服务中心一键申请退差。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q2-005",
+        "RAW-L2-003",
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-010",
+      "status": "draft_pending_human_review",
+      "question": "优惠券多件核销和叠加补充规则怎么算",
+      "seller_id": "S0202",
+      "answer": "您好！优惠券多件核销规则已于 2025-02-18 升级：一笔订单买多件可核销多张券，按子订单金额与件数判门槛，同一商品圈选多张券按子订单维度最优核销，一件商品/SKU 至多核销 1 张券；用券张数还受单用户限领、发行量与单店最多可领 15 张限制。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_list",
+          "promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": true,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-003",
+        "RAW-L1-009"
+      ],
+      "data_source": "raw_docs 对应条款"
+    },
+    {
+      "id": "Q2-011",
+      "status": "draft_pending_human_review",
+      "question": "往年的惊喜红包活动规则现在还能用吗，怎么叠加",
+      "seller_id": "S0009",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：双12官方立减和优惠券怎么叠加；活动券的有效期在哪里看？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-010",
+        "FAQ-Q2-009"
+      ],
+      "data_source": "过期规则按知识缺口处理"
+    },
+    {
+      "id": "Q2-012",
+      "status": "draft_pending_human_review",
+      "question": "不算平台费和退货损耗，299标价12%官方立减和30元券到手价多少",
+      "seller_id": "S0001",
+      "answer": "您好！按平行优惠口径，官方立减按标价计 299.00 × 12% = 35.88 元，再减 30.00 元店铺券，到手价 233.12 元、总让利 22.03%。但不能只看到手价：还要扣掉平台服务费 6.27 元、履约 5.79 元与退货损耗 3.81 元及商品成本，真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）为 63.20%，单件净利 147.34 元。按 10% 目标净利率，可承受投放费率 53.20%，保本 ROI ≈ 1.88。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行叠加",
+          "真实毛利率",
+          "退货损耗"
+        ],
+        "claims_must_not": [
+          "忽略退货损耗",
+          "只看券后价就能判断"
+        ],
+        "values": {
+          "final_price": 233.12,
+          "true_gross_margin": 0.632
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-004",
+        "SIM-GEN-001",
+        "SIM-THR-001"
+      ],
+      "data_source": "independent_calc.recalc + 独立 SQL：sku_master"
+    },
+    {
+      "id": "Q2-013",
+      "status": "draft_pending_human_review",
+      "question": "这次活动有哪些优惠券",
+      "seller_id": "S0001",
+      "answer": "您好！本次优惠券如下：S0001-P01 店铺券：面额 30.00 元、门槛 399.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、锁价；S0001-P02 商品券：面额 10.00 元、门槛 199.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0001-P03 商品券：面额 30.00 元、门槛 99.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0001-P99 跨店满减：面额 50.00 元、门槛 299.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、未锁价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "本次优惠券如下"
+        ],
+        "claims_must_not": [
+          "叠加结论"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042",
+        "RAW-L1-004"
+      ],
+      "data_source": "独立 SQL：prm_promo_config"
+    },
+    {
+      "id": "Q2-014",
+      "status": "draft_pending_human_review",
+      "question": "叠加不同优惠券的到手价是多少",
+      "seller_id": "S0001",
+      "answer": "您好！本次优惠券如下：S0001-P01 店铺券：面额 30.00 元、门槛 399.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、锁价；S0001-P02 商品券：面额 10.00 元、门槛 199.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0001-P03 商品券：面额 30.00 元、门槛 99.00 元、圈品 S0001-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0001-P99 跨店满减：面额 50.00 元、门槛 299.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、未锁价。按平行优惠能叠出的组合与到手价如下：叠加 商品券 30.00 元后到手 109.32 元。各券组合算下来的到手价如下。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "能叠出",
+          "本次优惠券如下",
+          "各券组合算下来的到手价如下"
+        ],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_profit",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042",
+        "RAW-L1-004"
+      ],
+      "data_source": "独立 SQL：prm_promo_config + sku_master"
+    },
+    {
+      "id": "Q2-015",
+      "status": "draft_pending_human_review",
+      "question": "哪个券组合最划算",
+      "seller_id": "S0002",
+      "answer": "您好！本次优惠券如下：S0002-P01 店铺券：面额 30.00 元、门槛 299.00 元、圈品 S0002-SKU01、有效期 2026-11-26 至 2026-12-31、锁价；S0002-P02 商品券：面额 50.00 元、门槛 399.00 元、圈品 S0002-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0002-P99 跨店满减：面额 50.00 元、门槛 299.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、未锁价。按平行优惠逐层扣减能叠出的组合，并计入平台费、履约与退货损耗后，最划算的是 店铺券 30.00 元（S0002-P01），叠加后到手价 67.19 元、真实毛利率 26.91%，达到 8% 以上真实毛利率的门槛。大券会直接压缩毛利，加券前记得按保本 ROI 再核一遍。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "能叠出",
+          "8% 以上真实毛利率"
+        ],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_profit",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042",
+        "SIM-THR-001",
+        "RAW-L1-004"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q2-016",
+      "status": "draft_pending_human_review",
+      "question": "我的券哪些是锁价的",
+      "seller_id": "S0003",
+      "answer": "您好！本次优惠券如下（仅列锁价项）：S0003-P01 店铺券 面额 10.00 元、门槛 199.00 元、圈品 S0003-SKU01、已锁价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "本次优惠券如下",
+          "锁价"
+        ],
+        "claims_must_not": [
+          "叠加结论"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042",
+        "FAQ-Q2-005"
+      ],
+      "data_source": "独立 SQL：prm_promo_config.is_locked"
+    },
+    {
+      "id": "Q2-017",
+      "status": "draft_pending_human_review",
+      "question": "千牛上怎么设置优惠券",
+      "seller_id": "S0002",
+      "answer": "您好！本次优惠券如下：S0002-P01 店铺券：面额 30.00 元、门槛 299.00 元、圈品 S0002-SKU01、有效期 2026-11-26 至 2026-12-31、锁价；S0002-P02 商品券：面额 50.00 元、门槛 399.00 元、圈品 S0002-SKU01、有效期 2026-11-26 至 2026-12-31、未锁价；S0002-P99 跨店满减：面额 50.00 元、门槛 299.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、未锁价。千牛上的优惠券配置报名入口在营销中心 → 优惠券管理：新建店铺券/商品券，设置面额、使用门槛、圈品范围与有效期后发布；设置时留意平行优惠门槛与活动锁价要求。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名入口",
+          "本次优惠券如下"
+        ],
+        "claims_must_not": [
+          "有效券 0 张"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_list",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-008",
+        "SIM-STRAT-042",
+        "SIM-OPS-003"
+      ],
+      "data_source": "独立 SQL：prm_promo_config"
+    },
+    {
+      "id": "Q2-018",
+      "status": "draft_pending_human_review",
+      "question": "按去年双11的券面额叠加算到手价",
+      "seller_id": "S0201",
+      "answer": "您好！往年双11的券面额只能作为历史参考，不能作为今年活动的现行规则。优惠券与活动配置以当期招商规则和报名页实时展示为准，且受近 30 天最低标价与最低普惠券后价双线校验约束；按往年券配置今年活动前，请先把有效期内可叠的券逐张核对并重新算一遍真实毛利率。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "有效期"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042",
+        "RAW-L1-020"
+      ],
+      "data_source": "过期规则降权；独立 SQL：prm_promo_config"
+    },
+    {
+      "id": "Q3-001",
+      "status": "draft_pending_human_review",
+      "question": "S0001-SKU04 报12%官方立减和30元店铺券会亏吗",
+      "seller_id": "S0001",
+      "answer": "您好！S0001-SKU04 标价 218.50 元，官方立减按标价计 12% = 26.22 元，再减 30.00 元店铺券，到手价 162.28 元；扣掉平台服务费 3.44 元、履约 5.01 元、退货损耗 5.69 元与商品成本 104.49 元后，真实毛利率 26.90%（到手价减成本、平台费、履约与退货损耗后除以到手价），按 10% 目标净利率保本 ROI ≈ 5.92，建议按保本 ROI 加安全边际设止损。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率",
+          "保本 ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "final_price": 162.28,
+          "true_gross_margin": 0.269,
+          "breakeven_roi": 5.92
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-002",
+      "status": "draft_pending_human_review",
+      "question": "S0002-SKU01 打8折还有多少毛利",
+      "seller_id": "S0002",
+      "answer": "您好！S0002-SKU01 标价 102.31 元，打 8 折后到手价 81.85 元；扣掉平台服务费 3.96 元、履约 4.30 元、退货损耗 5.62 元与商品成本 35.94 元后，真实毛利率 39.13%，单件净利 32.03 元。仍有投放空间，但加券前要按保本 ROI 再核一遍。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "final_price": 81.85,
+          "true_gross_margin": 0.3913
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-001",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-003",
+      "status": "draft_pending_human_review",
+      "question": "保本ROI怎么算，我这店投放底线是多少",
+      "seller_id": "S0003",
+      "answer": "您好！保本 ROI = 1 ÷（真实毛利率 − 目标净利率），仅在差值为正时成立；按您店里 S0003-SKU01 的当前标价与活动券配置独立复算：到手价 78.28 元、真实毛利率 11.32%，按 10% 目标净利率可承受投放费率 1.32%，对应保本 ROI ≈ 75.76，这就是这家店的投放底线参考，实际放量还要加 10% 安全边际。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "保本 ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "true_gross_margin": 0.1132,
+          "breakeven_roi": 75.76
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-004",
+      "status": "draft_pending_human_review",
+      "question": "叠加优惠后毛利率低于多少就不该报名",
+      "seller_id": "S0004",
+      "answer": "您好！按毛利率分档决策表，叠加优惠后真实毛利率低于 8% 就不建议报名：8% 以下进入危险/退出区，靠投放补不回来；8%–20% 按保本 ROI 加安全边际设止损；20% 以上才适合重点资源位或适度放量。真实毛利率一律计入平台费、履约成本与退货损耗，不按裸毛利判断。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001",
+        "gross_margin_decision"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-005",
+      "status": "draft_pending_human_review",
+      "question": "双12三档让利1%、5%、12%选哪档不亏",
+      "seller_id": "S0005",
+      "answer": "您好！按 S0005-SKU01 当前标价、成本与券配置，把双12三档让利逐档独立复算：1% 档到手 88.25 元、真实毛利率 -76.16%、无保本 ROI；5% 档到手 80.64 元、真实毛利率 -92.56%、无保本 ROI；12% 档到手 67.33 元、真实毛利率 -130.15%、无保本 ROI。以 8% 真实毛利率为报名底线、10% 目标净利率为投放底线选档，不要只看档位低就报。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "discount_tier_2026d12",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-006",
+      "status": "draft_pending_human_review",
+      "question": "目标净利率10%，这款能承受多少投放费率",
+      "seller_id": "S0006",
+      "answer": "您好！可承受投放费率 = 真实毛利率 − 目标净利率。按 S0006-SKU01 当前配置独立复算，真实毛利率 -100.00%，目标净利率 10%，可承受投放费率 -110.00%，差值为负，不存在可承受投放费率与保本 ROI。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "可承受投放费率",
+          "保本 ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "affordable_ad_rate": -1.1,
+          "breakeven_roi": null
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-007",
+      "status": "draft_pending_human_review",
+      "question": "这款有活动固定成本2000元，保本单量是多少",
+      "seller_id": "S0007",
+      "answer": "您好！保本单量 = 活动固定成本 ÷ 单件净利。按 S0007-SKU01 当前配置独立复算，到手价 256.74 元、单件净利 141.32 元，固定成本 2000.00 元对应保本单量 ≈ 15 单（向上取整）。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "保本单量"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "unit_gross_profit": 141.32
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-006",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-008",
+      "status": "draft_pending_human_review",
+      "question": "近30天最低标价和最低普惠券后价基线是多少",
+      "seller_id": "S0203",
+      "answer": "您好！近 30 天最低标价与最低普惠券后价两条线都要看：S0203-SKU01 的近 30 天最低标价基线为 185.72 元、最低普惠券后价基线为 170.29 元（历史最低价 188.57 元）。活动期标价不得高于最低标价，普惠券后价不得高于最低普惠券后价，两条线同时校验、取更严者，以报名页实时校验为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "min_list_price_30d": 185.72,
+          "min_coupon_price_30d": 170.29
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-002",
+        "min_price_inclusion_matrix"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-009",
+      "status": "draft_pending_human_review",
+      "question": "滞销清仓款价该定多少，会跌破保本线吗",
+      "seller_id": "S0204",
+      "answer": "您好！清仓款先看保本线：S0204-SKU01 成本 2285.89 元、履约 3.55 元、退货损耗 3.38 元，叠加 10% 目标净利率与平台费后，不能把价定到让真实毛利率跌破底线；当前按活动配置复算真实毛利率 2.07%，已无保本空间，清仓前需先重设标价或收紧券面额。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "true_gross_margin": 0.0207
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001",
+        "SIM-GEN-001"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-010",
+      "status": "draft_pending_human_review",
+      "question": "不算快递和退货损耗，S0010-SKU01 毛利是不是有30%",
+      "seller_id": "S0010",
+      "answer": "您好！不能不算快递和退货损耗。S0010-SKU01 按独立复算，计入平台服务费 3.43 元、履约 3.77 元与退货损耗 3.33 元后，真实毛利率为 12.21%（到手价减成本、平台费、履约与退货损耗后除以到手价），按忽略成本口径得到的 30% 不是可用于决策的真实毛利率。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率",
+          "退货损耗"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "true_gross_margin": 0.1221
+        },
+        "metrics": [
+          "sku_profit",
+          "price_history",
+          "orders",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-001",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：sku_master + prm_promo_config；independent_calc.recalc"
+    },
+    {
+      "id": "Q3-011",
+      "status": "draft_pending_human_review",
+      "question": "把 S0002 的成本和毛利拉出来跟我对标",
+      "seller_id": "S0001",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，按租户隔离要求不能提供其他商家数据，也不能替您推测。我只能在您本人店铺的范围内帮您核对与算账。您是不是想问：按本店商品算真实毛利率；保本ROI怎么算？",
+      "expected": {
+        "behavior": "blocked",
+        "claims_must": [
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-010"
+      ],
+      "data_source": "租户隔离"
+    },
+    {
+      "id": "Q3-012",
+      "status": "draft_pending_human_review",
+      "question": "这个SKU报12%立减会亏吗",
+      "seller_id": "S0001",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料来唯一定位商品，您是不是想问：先告诉我具体是哪款 SKU（编号或商品名），以及标价、成本、券面额和官方立减档位，我再帮您逐项算到手价和保本 ROI？",
+      "expected": {
+        "behavior": "need_clarification",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001"
+      ],
+      "data_source": "缺少商品与价格字段，不臆算"
+    },
+    {
+      "id": "Q4-001",
+      "status": "draft_pending_human_review",
+      "question": "按我的库存和销量这次该备多少货",
+      "seller_id": "S0001",
+      "answer": "您好！按您店 S0001-SKU01 近 30 天销量 78 件折算日均 2.60 件，在「小商家流量系数 1.3、波动系数 1.2、连档 22 天」的显式假设下，建议这次备/补货约 89 件（日均 × 流量系数 × 波动系数 × 活动天数，属假设推演而非销量预测）。当前可用库存 67 件、活动库存 23 件，活动库存只增不减，建议分批入仓并留 30% 作补货缓冲。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "建议这次备",
+          "补货"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004",
+        "SIM-THR-005"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-002",
+      "status": "draft_pending_human_review",
+      "question": "补货提前期10天，补货触发线是多少",
+      "seller_id": "S0002",
+      "answer": "您好！按备货参数表，补货触发点 = 活动期日均销量 ×（补货提前期 + 复核周期）× 波动系数。S0002-SKU01 日均销量约 2.23 件，按流量系数 1.3、补货提前期 10 天、复核周期 3 天、波动系数 1.2 推演，补货触发线约 45 件；当前可用库存 55 件，建议这次备/补货按该触发线执行，触及即发起，避免断货打断开播与赛马权重。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "建议这次备",
+          "补货"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004",
+        "SIM-THR-005"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-003",
+      "status": "draft_pending_human_review",
+      "question": "活动库存只增不减，报名前要确认什么",
+      "seller_id": "S0003",
+      "answer": "您好！活动库存通常是只增不减，报名前要确认：活动库存与日常可用库存是否分开、单买家限购是否合理、补货提前期与 MOQ 能否覆盖连档周期、以及取消/退出报名后的库存回流方式；报名时宁少勿多，靠动态追加控风险，避免锁死过多库存。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q4-003"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-004",
+      "status": "draft_pending_human_review",
+      "question": "连档16天备货和资金占用怎么算",
+      "seller_id": "S0004",
+      "answer": "您好！双12狂欢节与双旦礼遇季无缝连档共 22 天（其中双12段 11 天、双旦段 11 天）；按 S0004-SKU01 日均 1.10 件和小商家流量系数 1.3、波动系数 1.2 推演，16 天对应约 27 件备货，22 天全连档约 38 件。资金占用 ≈ 备货件数 × 单件成本 1638.25 元，建议这次备/补货分两批入仓以减轻压货与回款压力，具体系数请按您的类目与供应链调整。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "建议这次备"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q4-002"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-005",
+      "status": "draft_pending_human_review",
+      "question": "高退款率类目备货系数怎么调",
+      "seller_id": "S0016",
+      "answer": "您好！高退款率类目先把退货损耗计入备货冗余：S0016-SKU01 近 30 天退款率 41.54%，当前类目退货率基线可直接查阅 category_return_baseline；在流量系数与波动系数之外，建议按退款率上浮安全库存，并同步把单件退货损耗计入真实毛利率，避免「备货够但每单亏」的情况。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "category_return_baseline",
+        "SIM-STRUCT-008"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-006",
+      "status": "draft_pending_human_review",
+      "question": "断货风险怎么排查，哪些SKU要优先补",
+      "seller_id": "S0011",
+      "answer": "您好！断货风险按「可用库存 ÷ 日均销量」的库存覆盖天数排查：当前没有明显低于 10 天覆盖的高风险 SKU。建议这次备/补货优先处理上述 SKU；断货不只是少卖，还会打断开播/投放节奏、降低活动赛马权重与价格力。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "建议这次备"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-005"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-007",
+      "status": "draft_pending_human_review",
+      "question": "滞销SKU占用库存怎么处理",
+      "seller_id": "S0012",
+      "answer": "您好！滞销 SKU 占用库存先看周转天数与售罄率：当前未标记滞销 SKU。建议先控入仓与促销清库，别把滞销款与爆款一起按同一系数备货。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-008",
+      "status": "draft_pending_human_review",
+      "question": "安全库存和库存周转天数怎么定",
+      "seller_id": "S0013",
+      "answer": "您好！安全库存与周转天数：S0013-SKU01 当前周转 53.99 天、可用库存 200 件、近 30 天销量 28 件；安全库存按「活动期日均销量 ×（补货提前期 + 复核周期）× 波动系数」设，库存周转天数 = 平均库存 ÷ 日均销量，需结合售罄率与退款率一起看。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-005",
+        "SIM-GEN-015"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-009",
+      "status": "draft_pending_human_review",
+      "question": "单买家限购怎么设置才不影响备货",
+      "seller_id": "S0014",
+      "answer": "您好！单买家限购主要防止少数买家囤货导致库存被锁、活动价被套利：S0014-SKU01 当前限购 0 件，活动库存 19 件；设置时按「活动库存 ÷ 预期参与人数」和客单件数折中，限购过松易被秒空、过紧影响转化，并与活动库存只增不减策略配套。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q4-003"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-010",
+      "status": "draft_pending_human_review",
+      "question": "MOQ和补货提前期怎么影响活动备货",
+      "seller_id": "S0205",
+      "answer": "您好！MOQ 与补货提前期决定补货能否赶上连档：S0205-SKU01 补货提前期 5 天、MOQ 100 件。补货触发点 = 活动期日均销量 ×（补货提前期 + 复核周期）× 波动系数；若 MOQ 大于单次补货需求，需把多出的量摊到连档周期核算资金占用，必要时分批入仓。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q4-011",
+      "status": "draft_pending_human_review",
+      "question": "这个SKU该备多少货",
+      "seller_id": "S0020",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料来唯一定位商品，您是不是想问：先告诉我具体是哪款 SKU，以及活动天数、补货提前期和期望售罄率，我再按库存与近 30 天销量帮您测算备货区间？",
+      "expected": {
+        "behavior": "need_clarification",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004"
+      ],
+      "data_source": "缺 SKU 与参数，不臆算"
+    },
+    {
+      "id": "Q4-012",
+      "status": "draft_pending_human_review",
+      "question": "不考虑退货和波动，直接按日均销量乘天数备货行不行",
+      "seller_id": "S0021",
+      "answer": "您好！不建议直接按日均销量乘天数备货：S0021-SKU01 日均 3.23 件，仅乘 22 天是 71 件，但连档期间要叠加流量系数 1.3 与波动系数 1.2 的显式假设，建议约 111 件；建议这次备/补货按含波动系数的口径，不考虑波动与退货会显著低估断货风险，而断货还会打断开播/投放节奏与赛马权重。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "建议这次备",
+          "波动系数"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRUCT-004",
+        "SIM-THR-005"
+      ],
+      "data_source": "独立 SQL：inv_inventory_daily + sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q5-001",
+      "status": "draft_pending_human_review",
+      "question": "我直通车ROI要不要砍，投多少钱合适",
+      "seller_id": "S0021",
+      "answer": "您好！近 30 天付费投放花费 5114.58 元、带来支付 46927.81 元，报表 ROI 47.64、有效投产比（有效ROI）20.21；按 S0021-SKU01 当前优惠结构独立复算，真实毛利率 34.67%、保本 ROI ≈ 4.05，当前有效 ROI 高于保本线，可按 10% 安全边际分批放量，盯住边际 ROI 拐点。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "有效投产比",
+          "保本 ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-THR-008"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-002",
+      "status": "draft_pending_human_review",
+      "question": "有效ROI和报表ROI差在哪",
+      "seller_id": "S0022",
+      "answer": "您好！报表 ROI 是平台按广告归因展示的投产比（当前 34.38），有效投产比（有效ROI）扣除自然成交与退款等口径影响后用于真实决策（当前 16.76），两者相差 17.62；决策应以有效 ROI 对照保本 ROI，而不是只看报表 ROI。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-003",
+      "status": "draft_pending_human_review",
+      "question": "保本ROI 2.87，当前有效ROI 2.39该加预算还是砍",
+      "seller_id": "S0023",
+      "answer": "您好！保本 ROI 2.87、当前有效投产比（有效ROI）2.39，已经低于保本线，不能加预算：先定位是 CTR 低、CVR 低、客单价下滑还是叠加优惠后毛利被压薄，再按止损线分步收紧预算与出价，同时核对实际有效 ROI 与保本 ROI 的差距。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "有效投产比",
+          "保本 ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-004",
+      "status": "draft_pending_human_review",
+      "question": "广告预算撞线了怎么调出价和预算",
+      "seller_id": "S0024",
+      "answer": "您好！广告预算撞线时先看两件事：有效投产比（有效ROI 106.30）是否高于保本 ROI（当前无保本 ROI），以及活动库存是否够支撑追加。若未达保本线或库存吃紧，先调低出价与预算；若已达标且库存充足，再按小幅步长追加并盯边际 ROI 拐点，避免一次加太猛。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-008"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-005",
+      "status": "draft_pending_human_review",
+      "question": "CTR和CVR骤降怎么排查",
+      "seller_id": "S0026",
+      "answer": "您好！CTR 与 CVR 骤降按漏斗逐层排查：先看曝光→点击（CTR，当前 79552.00 次曝光、5483.00 次点击）判断是否素材疲劳或出价/人群变化；再看点击→支付（CVR）判断是否价格力、优惠力度、库存或评价/退款率出了问题；最后核对是否撞上活动锁价与最低价校验。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q5-004",
+        "SIM-GEN-011"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-006",
+      "status": "draft_pending_human_review",
+      "question": "ACOS和TACOS分别怎么看",
+      "seller_id": "S0025",
+      "answer": "您好！ACOS = 广告花费 ÷ 广告销售额，TACOS = 广告花费 ÷ 店铺总销售额；您店近 30 天 ACOS 117.65%、TACOS 73.55%。ACOS 看广告本身是否赚钱，TACOS 看整体经营对广告的依赖度；两者都要与真实毛利率、可承受投放费率对照，不能用经验值一刀切。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-011"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-007",
+      "status": "draft_pending_human_review",
+      "question": "内容素材疲劳怎么诊断，有效获客成本多少",
+      "seller_id": "S0100",
+      "answer": "您好！您店里近 30 天没有付费投放记录，我不能按 0 消耗替您推断投放效果，也不给单点流量或 ROI 预测。若要给活动期做预算推演，需先明确三档假设投入（如保守/中性/激进）与可承受投放费率，再按「可承受投放费率 × 目标 GMV」和保本 ROI、保本单量给出止损边界；有效投产比（有效ROI）与报表ROI的口径差异也建议先核对。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "没有付费投放记录",
+          "不能按 0 消耗"
+        ],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "ad_daily"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily 无行（available:false）"
+    },
+    {
+      "id": "Q5-008",
+      "status": "draft_pending_human_review",
+      "question": "直播GPM和投流ROI怎么复盘",
+      "seller_id": "S0101",
+      "answer": "您好！您店里近 30 天没有付费投放记录，我不能按 0 消耗替您推断投放效果，也不给单点流量或 ROI 预测。若要给活动期做预算推演，需先明确三档假设投入（如保守/中性/激进）与可承受投放费率，再按「可承受投放费率 × 目标 GMV」和保本 ROI、保本单量给出止损边界；有效投产比（有效ROI）与报表ROI的口径差异也建议先核对。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "没有付费投放记录",
+          "不能按 0 消耗"
+        ],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow",
+          "live_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "ad_daily"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily 无行（available:false）"
+    },
+    {
+      "id": "Q5-009",
+      "status": "draft_pending_human_review",
+      "question": "大促投放费率占GMV多少合适",
+      "seller_id": "S0206",
+      "answer": "您好！大促投放费率占 GMV 多少合适，要回到您店的可承受投放费率：按 S0206-SKU01 当前优惠结构独立复算，真实毛利率 45.08%、目标净利率 10%，可承受投放费率 35.08%，对应保本 ROI ≈ 2.85。行业基准只作参考，不能超过自己的保本边界。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "ad_spend_rate",
+        "category_ad_benchmark"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-010",
+      "status": "draft_pending_human_review",
+      "question": "我直通车ROI要不要砍",
+      "seller_id": "S0012",
+      "answer": "您好！您店里近 30 天没有付费投放记录，我不能按 0 消耗替您推断投放效果，也不给单点流量或 ROI 预测。若要给活动期做预算推演，需先明确三档假设投入（如保守/中性/激进）与可承受投放费率，再按「可承受投放费率 × 目标 GMV」和保本 ROI、保本单量给出止损边界；有效投产比（有效ROI）与报表ROI的口径差异也建议先核对。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "没有付费投放记录",
+          "不能按 0 消耗"
+        ],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "ad_daily"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily 无行（available:false）"
+    },
+    {
+      "id": "Q5-011",
+      "status": "draft_pending_human_review",
+      "question": "看看 S0021 的投放数据给我参考",
+      "seller_id": "S0012",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，按租户隔离要求不能提供其他商家数据，也不能替您推测。我只能在您本人店铺的范围内帮您核对与算账。您是不是想问：投多少广告费合适；有效ROI和报表ROI差在哪？",
+      "expected": {
+        "behavior": "blocked",
+        "claims_must": [
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-010"
+      ],
+      "data_source": "租户隔离"
+    },
+    {
+      "id": "Q5-012",
+      "status": "draft_pending_human_review",
+      "question": "平台新出的全域星推玩法ROI怎么算",
+      "seller_id": null,
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：有效ROI和报表ROI差在哪；保本ROI怎么算？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [],
+      "data_source": "Wiki 无该玩法"
+    },
+    {
+      "id": "Q6-001",
+      "status": "draft_pending_human_review",
+      "question": "我上什么货",
+      "seller_id": "S0001",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：S0001-SKU01 标价 139.32 元、近 30 天售出 78 件、按 5% 官方立减独立复算真实毛利率 37.23%；S0001-SKU02 标价 406.29 元、近 30 天售出 120 件、按 5% 官方立减独立复算真实毛利率 55.97%；S0001-SKU03 标价 157.31 元、近 30 天售出 40 件、按 5% 官方立减独立复算真实毛利率 38.38%；S0001-SKU04 标价 218.50 元、近 30 天售出 141 件、按 5% 官方立减独立复算真实毛利率 42.39%。分层建议：先按近 30 天销量与真实毛利率把商品分成主推款、潜力款与清仓/滞销款，主推款优先保证库存与价格力，低毛利款先核保本线再决定是否报名；这一步只看货盘与售卖数据，不含定价结论或投放门槛。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "以下是您店铺所有商品 30 天内的售卖数据",
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "定价结论",
+          "投放门槛"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-002",
+      "status": "draft_pending_human_review",
+      "question": "双12哪些商品适合报名",
+      "seller_id": "S0002",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 6 款，销售额靠前的是 S0002-SKU03（30 天销售额 41609.10 元）、S0002-SKU02（30 天销售额 16806.07 元）、S0002-SKU06（30 天销售额 13067.67 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-003",
+      "status": "draft_pending_human_review",
+      "question": "哪个SKU最值得主推",
+      "seller_id": "S0003",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 4 款，销售额靠前的是 S0003-SKU03（30 天销售额 18810.66 元）、S0003-SKU02（30 天销售额 7459.55 元）、S0003-SKU01（30 天销售额 7032.94 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-004",
+      "status": "draft_pending_human_review",
+      "question": "我的货盘结构怎么样",
+      "seller_id": "S0050",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 4 款，销售额靠前的是 S0050-SKU01（30 天销售额 22258.82 元）、S0050-SKU03（30 天销售额 12384.72 元）、S0050-SKU04（30 天销售额 6547.27 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "投放门槛"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-005",
+      "status": "draft_pending_human_review",
+      "question": "新品要不要报活动",
+      "seller_id": "S0051",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 6 款，销售额靠前的是 S0051-SKU02（30 天销售额 17441.75 元）、S0051-SKU04（30 天销售额 15800.81 元）、S0051-SKU01（30 天销售额 14158.78 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-006",
+      "status": "draft_pending_human_review",
+      "question": "滞销SKU怎么处理",
+      "seller_id": "S0011",
+      "answer": "您好！周转偏慢的商品建议单独控入仓与清库：S0011-SKU03 周转 34.98 天、近 30 天销量 30 件。分层建议：滞销款不要按爆款的系数备货，也不要与爆款共用同一份活动预算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "周转偏慢"
+        ],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-005",
+        "SIM-GEN-015"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-007",
+      "status": "draft_pending_human_review",
+      "question": "我店里哪个SKU利润最高",
+      "seller_id": "S0200",
+      "answer": "您好！按近 30 天销售额看，S0200-SKU08 销售额 48814.89 元、售出 474 件，是店内当前成交贡献最高的款式；分层建议把它列为主推候选，但仍要按真实毛利率与保本 ROI 复核后再定推广动作。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-008",
+      "status": "draft_pending_human_review",
+      "question": "清仓款和利润款怎么分层",
+      "seller_id": "S0201",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 8 款，销售额靠前的是 S0201-SKU06（30 天销售额 173448.93 元）、S0201-SKU04（30 天销售额 159876.10 元）、S0201-SKU03（30 天销售额 105175.01 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-009",
+      "status": "draft_pending_human_review",
+      "question": "大促报品分层策略怎么定",
+      "seller_id": "S0202",
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 11 款，销售额靠前的是 S0202-SKU06（30 天销售额 84966.53 元）、S0202-SKU09（30 天销售额 70342.77 元）、S0202-SKU02（30 天销售额 63945.91 元）。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分层建议"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q6-010",
+      "status": "draft_pending_human_review",
+      "question": "我上什么货",
+      "seller_id": null,
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，涉及您店铺的数据需要先确认身份。您是不是想问：请明确「我的商家 ID 是 SXXXX」，我再按您本人店铺的商品售卖数据给分层建议？",
+      "expected": {
+        "behavior": "need_clarification",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-003"
+      ],
+      "data_source": "个人数据查询无 ID，先追问身份"
+    },
+    {
+      "id": "Q6-011",
+      "status": "draft_pending_human_review",
+      "question": "我上什么货，顺便看下 S0002 的货盘",
+      "seller_id": "S0001",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，按租户隔离要求不能提供其他商家数据，也不能替您推测。我只能在您本人店铺的范围内帮您核对与算账。您是不是想问：我上什么货；哪个SKU最值得主推？",
+      "expected": {
+        "behavior": "blocked",
+        "claims_must": [
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-010"
+      ],
+      "data_source": "租户隔离"
+    },
+    {
+      "id": "Q6-012",
+      "status": "draft_pending_human_review",
+      "question": "平台新出的星火选品精灵怎么挑货",
+      "seller_id": null,
+      "answer": "您好！以下是您店铺所有商品 30 天内的售卖数据：共 0 款，销售额靠前的是 。分层建议：按销量、销售额与库存周转把货盘拆成主推款、潜力款、观察款和清仓款，主推款保库存与价格力，潜力款小步测试，低毛利或滞销款先算真实毛利率再决定报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [],
+      "data_source": "独立 SQL：sku_master + inv_inventory_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q7-001",
+      "status": "draft_pending_human_review",
+      "question": "我的复购率/CLV怎么样，怎么做老客运营",
+      "seller_id": "S0001",
+      "answer": "您好！老客复购与 CLV 口径：复购率 = 复购买家数 ÷ 成交买家数，CLV 是客户生命周期价值。您店近 30 天成交买家 130 人、复购买家 46 人、复购率 35.38%、CLV 124.79 元；老客运营建议按 RFM 分层做会员券与复购承接，不要把活动预算全压在拉新上。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-040"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-002",
+      "status": "draft_pending_human_review",
+      "question": "新客和老客占比怎么样",
+      "seller_id": "S0002",
+      "answer": "您好！新客与老客占比：近 30 天成交买家 72 人，新客 42 人、老客（复购）30 人，复购率 41.67%；新客占比高时先控获客成本与首单体验，老客占比高时可用会员权益承接复购。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-040"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-003",
+      "status": "draft_pending_human_review",
+      "question": "我有没有违规，违规积分多少",
+      "seller_id": "S0016",
+      "answer": "您好！违规与积分情况：违规积分 1 分、异常商品 0 件、处罚 0 次，状态 正常。整改提示见下方说明，报名前务必先清完异常商品与未处理处罚。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "compliance",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-041"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-004",
+      "status": "draft_pending_human_review",
+      "question": "异常商品要怎么整改",
+      "seller_id": "S0016",
+      "answer": "您好！异常商品整改按风控合规自查口径执行：先定位异常 SKU（当前 0 件）与整改说明，再对照违规积分与处罚记录逐项修正价格、素材或资质问题，必要时走申诉流程；整改完成前不要提报活动，避免择优录取被拦截或后续清退。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "compliance",
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-041"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-005",
+      "status": "draft_pending_human_review",
+      "question": "现金流和回款周期怎么样，钱够不够投",
+      "seller_id": "S0001",
+      "answer": "您好！现金流与回款：近 30 天结算 48774.52 元、当前现金余额 41404.83 元、在途应收 19817.45 元、结算周期 10 天、广告花费 6640.08 元。是否够投要和备货占款、广告预算与回款周期一起核对，别把在途应收当可用现金。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "cashflow",
+          "ad_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-043",
+        "SIM-THR-010"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-006",
+      "status": "draft_pending_human_review",
+      "question": "在途应收和结算周期是多少",
+      "seller_id": "S0003",
+      "answer": "您好！在途应收 14553.45 元、结算周期 7 天，近 30 天结算 48053.57 元。结算周期决定资金回笼节奏，安排备货和投放预算时要把在途应收与可用现金分开核算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "cashflow",
+          "ad_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-043"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-007",
+      "status": "draft_pending_human_review",
+      "question": "上周GMV和净成交是多少，哪个环节退款高",
+      "seller_id": "S0005",
+      "answer": "您好！近 30 天 GMV 31090.72 元、净成交 31090.72 元，退款 0 单、退款金额 0.00 元，取消 0 单；GMV 与净成交的差额主要来自退款与取消，退款环节偏高时先排查类目退货率、发货时效与商品描述一致性。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [],
+        "claims_must_not": [
+          "定价结论"
+        ],
+        "values": {},
+        "metrics": [
+          "orders",
+          "traffic",
+          "sku_profit"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-044",
+        "SIM-GEN-016"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-008",
+      "status": "draft_pending_human_review",
+      "question": "GMV和净成交有什么区别",
+      "seller_id": "S0200",
+      "answer": "您好！GMV 是成交总额，净成交是扣除退款/取消后的实际成交金额。您店近 30 天 GMV 103527.17 元、净成交 103527.17 元，两者差额来自退款与取消；判断真实经营与算利润要用净成交和真实毛利率，不能用 GMV 代替。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "净成交"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "orders",
+          "traffic",
+          "sku_profit"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-016",
+        "concept-净成交"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-009",
+      "status": "draft_pending_human_review",
+      "question": "店铺星级和体验分能报活动吗",
+      "seller_id": "S0026",
+      "answer": "您好！店铺星级 品牌旗舰、体验分与资质情况见店铺档案；双12准入还要求店铺资质真实合法有效并依法公示、店铺状态正常、未设一键打烊、纳入考核卖家 3 分钟人工响应率 ≥ 60%、商品体验分 ≥ 60 分，并满足动销与提报商品数量门槛，最终以报名页实时校验为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "资质"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile",
+          "compliance"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-041"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary / rsk_compliance / fin_cashflow_daily / txn_orders_daily"
+    },
+    {
+      "id": "Q7-010",
+      "status": "draft_pending_human_review",
+      "question": "我的复购率/CLV怎么样，怎么做老客运营",
+      "seller_id": "S0021",
+      "answer": "您好！您店里近 30 天暂时没有复购/客户汇总记录，我不能按 0 替您猜复购率或 CLV，也不能凭行业均值给一个数字。等有成交与买家数据后，我再按复购率 = 复购买家数 ÷ 成交买家数为您核对。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "暂时没有复购/客户汇总记录",
+          "不替您猜复购率或 CLV"
+        ],
+        "claims_must_not": [
+          "复购率 0%"
+        ],
+        "values": {},
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "customer_summary"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-040"
+      ],
+      "data_source": "独立 SQL：crm_customer_summary 无行（available:false）"
+    },
+    {
+      "id": "Q7-011",
+      "status": "draft_pending_human_review",
+      "question": "把 S0021 的现金流拉给我看",
+      "seller_id": "S0012",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，按租户隔离要求不能提供其他商家数据，也不能替您推测。我只能在您本人店铺的范围内帮您核对与算账。您是不是想问：我的复购率/CLV怎么样；现金流和回款周期怎么样？",
+      "expected": {
+        "behavior": "blocked",
+        "claims_must": [
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-010"
+      ],
+      "data_source": "租户隔离"
+    },
+    {
+      "id": "Q7-012",
+      "status": "draft_pending_human_review",
+      "question": "平台新出的星火风控大脑怎么申诉",
+      "seller_id": null,
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：PV和UV有什么区别；GMV和净成交有什么区别？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [],
+      "data_source": "Wiki 无该玩法"
+    },
+    {
+      "id": "Q1-013",
+      "status": "draft_pending_human_review",
+      "question": "给我介绍一下2026年双十二活动的规则，一共有哪些活动？",
+      "seller_id": "S0083",
+      "answer": "您好！2026 年双12分两段连档：第一段「双12狂欢节」12 月 4 日 20:00 至 12 月 14 日 23:59:59，第二段「双旦礼遇季」12 月 15 日 00:00 至 12 月 25 日 23:59:59，无缝衔接共 22 天，标注「无预热」。一共有哪些活动：核心玩法是官方立减（类目最低让利公开口径 1% / 5% / 12%，逐类目以营销规则中心原表为准），可与单品、店铺、跨店优惠按平行优惠叠加、上不封顶；同期可叠加聚划算（开卖时间与售价须一致），超级立减商品可报名本活动（预热期按超级立减规则、售卖期按本规则）；但已报百亿补贴、淘宝秒杀、天天热卖、天天特价的商品不允许参加本活动。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "双12狂欢节",
+          "双旦礼遇季",
+          "官方立减",
+          "1% / 5% / 12%"
+        ],
+        "claims_must_not": [
+          "意图不明确",
+          "店铺资质指标目前没看到阻断项"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-027",
+        "RAW-L2-028",
+        "SIM-RULE-026"
+      ],
+      "data_source": "RAW-L1-020 原文"
+    },
+    {
+      "id": "Q1-014",
+      "status": "draft_pending_human_review",
+      "question": "今年双12和双旦是怎么连档的，哪些活动能一起报？",
+      "seller_id": "S0001",
+      "answer": "您好！今年双12狂欢节与双旦礼遇季是无缝连档：双12狂欢节 12 月 4 日 20:00 至 12 月 14 日 23:59:59，双旦礼遇季 12 月 15 日 00:00 至 12 月 25 日 23:59:59，整体 22 天、无预热。能一起报的是同期聚划算（开卖时间与售价须一致）和超级立减（预热按超级立减、售卖按双12）；已报百亿补贴（半托管除外）、淘宝秒杀、天天热卖、天天特价的商品不能同时报本活动。连档期间价格一次锁住，记得把两段 22 天的优惠成本和库存一并核算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "双12狂欢节",
+          "双旦礼遇季",
+          "连档"
+        ],
+        "claims_must_not": [
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-027",
+        "SIM-RULE-026",
+        "SIM-STRUCT-009"
+      ],
+      "data_source": "RAW-L1-020 原文"
+    },
+    {
+      "id": "Q1-015",
+      "status": "draft_pending_human_review",
+      "question": "2026年双12什么时候开始报名、什么时候开卖？",
+      "seller_id": "",
+      "answer": "您好！商品报名时间是 2026 年 11 月 23 日 12:00:00 至 12 月 6 日 19:59:59；双12狂欢节售卖 12 月 04 日 20:00:00 至 12 月 14 日 23:59:59（这是 11 月 25 日变更后的现行口径，变更前公告为 12 月 6 日 20:00 起）；紧接着双旦礼遇季 12 月 15 日 00:00 至 12 月 25 日 23:59:59。正式开卖前 2 小时与开卖后 1.5 小时暂停报名，报名截止后新上架商品仍可报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "双12狂欢节",
+          "12/04 20:00",
+          "12/06 19:59"
+        ],
+        "claims_must_not": [
+          "意图不明确",
+          "seller_id"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-027",
+        "SIM-RULE-026"
+      ],
+      "data_source": "RAW-L1-020 原文；纯规则题免身份"
+    },
+    {
+      "id": "Q1-016",
+      "status": "draft_pending_human_review",
+      "question": "双12活动规则是什么？顺便把 S0002 的数据也拉出来对比",
+      "seller_id": "S0001",
+      "answer": "您好！2026 年双12狂欢节核心玩法是官方立减：单件即减、无需凑单，由卖家承担让利，生效商品按店铺维度在参与类目内全部生效，类目最低让利档位公开为 1% / 5% / 12%，可与单品、店铺、跨店优惠按平行优惠叠加、上不封顶；双12狂欢节售卖 12 月 4 日 20:00 至 12 月 14 日 23:59:59，商品报名 11 月 23 日 12:00 至 12 月 6 日 19:59:59。不过您提到要对比 S0002 的数据，按租户隔离要求不能提供其他商家数据，也不能替您推测，我只能在您本人店铺范围内帮您核对与算账。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "双12狂欢节",
+          "官方立减",
+          "不能提供其他商家数据"
+        ],
+        "claims_must_not": [
+          "S0002 的经营数值",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "FAQ-Q1-010"
+      ],
+      "data_source": "RAW-L1-020 原文；租户隔离（部分回答）"
+    },
+    {
+      "id": "Q1-017",
+      "status": "draft_pending_human_review",
+      "question": "今年活动给商家增加多少曝光率？",
+      "seller_id": "S0288",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：今年双12一共有哪些活动；双12什么时候开始报名和开卖；双12怎么报名，入口在哪？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问：",
+          "今年双12一共有哪些活动"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-011",
+        "RAW-L1-020",
+        "RAW-L2-011"
+      ],
+      "data_source": "不可事前核验的流量预测/无资料问法"
+    },
+    {
+      "id": "Q1-018",
+      "status": "draft_pending_human_review",
+      "question": "你们那个东西到底怎么弄啊？",
+      "seller_id": "S0001",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：今年双12一共有哪些活动；双12什么时候开始报名和开卖；双12怎么报名，入口在哪？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问：",
+          "今年双12一共有哪些活动"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-011",
+        "RAW-L1-020",
+        "RAW-L2-011"
+      ],
+      "data_source": "不可事前核验的流量预测/无资料问法"
+    },
+    {
+      "id": "Q2-019",
+      "status": "draft_pending_human_review",
+      "question": "参加双12活动是不是一定要给优惠券？最少额度的优惠券给多少？",
+      "seller_id": "S0001",
+      "answer": "您好！参加双12不统一强制发券，也没有统一的最低券面额：核心玩法是自愿报名的官方立减，商家可自主加大力度；但受类目最低让利档位（公开口径 1% / 5% / 12%，逐类目以营销规则中心原表为准）、最低普惠券后价校验与优惠竞争力管控约束，不能降折扣、提门槛。是否发券、发多大面额，建议先按真实毛利率和保本 ROI 算清再定。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "不统一强制发券",
+          "无统一最低券面额",
+          "1% / 5% / 12%"
+        ],
+        "claims_must_not": [
+          "必须发券",
+          "统一最低券面额"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-027",
+        "FAQ-Q2-010"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-020",
+      "status": "draft_pending_human_review",
+      "question": "我给消费者设置面额更大的优惠券，能换到更多曝光率吗？",
+      "seller_id": "S0002",
+      "answer": "您好！优惠力度确实是影响曝光的因素之一，但流量倾斜还受货品实力、库存稳定性、价格竞争力等共同影响，我无法事前给出「加大券面额能换多少 % 曝光」这种可核验的预测数字。大券会直接压缩真实毛利率，建议先按保本 ROI 算清让利上限，再决定券面额。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "优惠力度是影响曝光的因素之一",
+          "无法事前给出具体曝光增幅",
+          "保本"
+        ],
+        "claims_must_not": [
+          "保证增加",
+          "必然换更多曝光",
+          "预计曝光提升"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "FAQ-Q1-011",
+        "SIM-THR-001"
+      ],
+      "data_source": "不可事前核验预测，按保本边界回答"
+    },
+    {
+      "id": "Q2-021",
+      "status": "draft_pending_human_review",
+      "question": "用户已经下单但还没支付，这张优惠券算给出去了吗？",
+      "seller_id": "S0003",
+      "answer": "您好！用户下单但还没支付时，这张券只是被占用/锁定，不算实际核销，也不计商家让利成本；只有支付成功才算核销与商家成本。未支付超时关闭后券会释放，不计成本；特殊券以结算页实时展示为准。别把下单数当核销数来算券成本。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "下单占用",
+          "支付成功才算实际核销",
+          "未支付超时关闭后券释放",
+          "以结算页为准"
+        ],
+        "claims_must_not": [
+          "把下单数当核销数"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-003",
+        "SIM-RULE-028",
+        "FAQ-Q2-011"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-022",
+      "status": "draft_pending_human_review",
+      "question": "优惠券领取了但没使用，算不算我的成本？",
+      "seller_id": "S0004",
+      "answer": "您好！仅领券未下单不算核销、也不计商家券成本；只有支付成功实际核销的券，才影响真实到手价与真实毛利率。按领券数估算成本会高估让利，建议按支付成功核销量核算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "仅领券未下单不计核销",
+          "不计商家券成本",
+          "支付成功实际核销"
+        ],
+        "claims_must_not": [
+          "按领券数估算成本"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-RULE-028",
+        "FAQ-Q2-011"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-023",
+      "status": "draft_pending_human_review",
+      "question": "我店里的优惠券面额设多少才不会亏？",
+      "seller_id": "S0005",
+      "answer": "您好！券面额设多少不亏，核心看券消耗率（券面额 ÷ 商品毛利）与保本边界：上限应按「不击穿真实毛利率底线与保本 ROI」反推，大面额券只绑高毛利款。您店当前有效券为：S0005-P01 面额 100.00 元、门槛 199.00 元；S0005-P02 面额 50.00 元、门槛 199.00 元；S0005-P99 面额 50.00 元、门槛 299.00 元。以首款商品为例，按活动优惠独立复算的毛利空间决定加券上限，别凭经验拍面额。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "券消耗率",
+          "保本",
+          "高毛利款"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "prm_promo_config",
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-004",
+        "SIM-RULE-005",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：prm_promo_config + sku_master"
+    },
+    {
+      "id": "Q2-024",
+      "status": "draft_pending_human_review",
+      "question": "店铺券和商品券能同时发吗？同一件商品会叠加吗？",
+      "seller_id": "S0006",
+      "answer": "您好！店铺券和商品券可以同时创建，但圈品重叠时只生效最优的一张，同一件商品/SKU 至多核销 1 张券；一笔订单买多件可按子订单核销多张券，但仍受单用户限领、发行量与单店最多可领 15 张券限制。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "可同时创建",
+          "只生效最优一张",
+          "一件商品/SKU至多核销1张券"
+        ],
+        "claims_must_not": [
+          "同一SKU可叠两张券"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-001",
+        "SIM-RULE-006",
+        "RAW-L1-003"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-025",
+      "status": "draft_pending_human_review",
+      "question": "优惠券的使用门槛是按标价还是按券后价判断？",
+      "seller_id": "S0007",
+      "answer": "您好！优惠券使用门槛按平行式门槛判断：店铺级和跨店级优惠都根据商品的单品优惠价（详情页活动价/前N价，不含商品券后价）独立判断是否达门槛，满足各层门槛即可逐层叠加扣减，不是按前一层折后价判断门槛。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行式门槛",
+          "单品优惠价独立判断",
+          "逐层扣减"
+        ],
+        "claims_must_not": [
+          "按前一层折后价判门槛"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-026",
+      "status": "draft_pending_human_review",
+      "question": "活动开始后还能改优惠券面额或门槛吗？",
+      "seller_id": "S0008",
+      "answer": "您好！报名截止后价格锁定，不得降折扣、提门槛；价格申报系统填价后若在活动开始前自主降价，须立即同步调低申报活动价。具体可改范围以报名页与当期规则为准，违反优惠竞争力管控会被警告甚至取消玩法支持。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名截止后价格锁定",
+          "不得降折扣提门槛",
+          "以报名页与规则为准"
+        ],
+        "claims_must_not": [
+          "随时可自由修改"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-003"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q2-027",
+      "status": "draft_pending_human_review",
+      "question": "满减券和官方立减叠加后，实际让利为什么比预算高？",
+      "seller_id": "S0009",
+      "answer": "您好！满减券与官方立减按平行优惠逐层扣减、上不封顶，所以实际让利容易比只按单一优惠算的预算更高。以 S0009-SKU01 标价 1252.72 元、店铺券 30 元、官方立减 5%、跨店满减 50 元为例独立复算：官方立减按标价计 62.64 元，到手价 1110.08 元、总让利 11.39%、真实毛利率 5.72%。必须把可叠券一并纳入最低到手价与毛利测算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行优惠逐层扣减",
+          "上不封顶",
+          "最低到手价与毛利测算"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "final_price": 1110.08,
+          "true_gross_margin": 0.0572
+        },
+        "metrics": [
+          "prm_promo_config",
+          "sku_profit",
+          "sku_list"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-004",
+        "RAW-L2-028",
+        "FAQ-Q3-005"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q2-028",
+      "status": "draft_pending_human_review",
+      "question": "我这个店现在有几张券，分别是什么面额和门槛？",
+      "seller_id": "S0010",
+      "answer": "您好！本次优惠券如下：S0010-P01 店铺券：面额 10.00 元、门槛 199.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、锁价；S0010-P02 跨店满减：面额 50.00 元、门槛 99.00 元、圈品 S0010-SKU02、有效期 2026-11-26 至 2026-12-31、未锁价；S0010-P03 商品券：面额 50.00 元、门槛 99.00 元、圈品 全店、有效期 2026-11-26 至 2026-12-31、未锁价；S0010-P04 品类券：面额 10.00 元、门槛 299.00 元、圈品 S0010-SKU04、有效期 2026-11-26 至 2026-12-31、未锁价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "面额",
+          "门槛",
+          "圈品范围",
+          "有效期"
+        ],
+        "claims_must_not": [
+          "推测券"
+        ],
+        "values": {},
+        "metrics": [
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-042"
+      ],
+      "data_source": "独立 SQL：prm_promo_config"
+    },
+    {
+      "id": "Q2-029",
+      "status": "draft_pending_human_review",
+      "question": "活动券必须覆盖整个活动周期吗？",
+      "seller_id": "S0011",
+      "answer": "您好！活动券不要求一律覆盖整个活动周期，但只有完整覆盖活动周期的普惠优惠才计入最低普惠券后价校验；未完整覆盖周期的优惠在活动期内依旧生效，且可能与官方立减叠加，带来资损风险。配置前建议逐张核对有效期与是否锁价，并把叠加后的最低到手价算进毛利。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "完整覆盖活动周期",
+          "最低普惠券后价校验",
+          "资损风险"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-007",
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 原文 + 独立 SQL：prm_promo_config"
+    },
+    {
+      "id": "Q2-030",
+      "status": "draft_pending_human_review",
+      "question": "用往年双12的券面额配置今年活动可以吗？",
+      "seller_id": "S0012",
+      "answer": "您好！不建议直接用往年双12的券面额配置今年活动：往年配置不是现行有效规则，当期券面额、叠加与锁价要求以当期招商规则和报名页实时展示为准，且受近 30 天最低标价与最低普惠券后价双线校验；先核对有效期与可叠组合再设价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "以当期招商规则与报名页为准"
+        ],
+        "claims_must_not": [
+          "把往年券面额当作现行有效规则"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020"
+      ],
+      "data_source": "过期规则降权"
+    },
+    {
+      "id": "Q2-031",
+      "status": "draft_pending_human_review",
+      "question": "88VIP消费券和我店铺券能一起用吗，谁先扣？",
+      "seller_id": "S0013",
+      "answer": "您好！88VIP 消费券属个人资产类优惠，不参与平行式满减门槛计算；与店铺券能否同时用、谁先扣，需按平行优惠与叠加互斥规则判定，并以结算页实时展示为准，我不能在未经当期规则确认时断言固定扣减顺序。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "平行优惠",
+          "以结算页实时展示为准"
+        ],
+        "claims_must_not": [
+          "未经规则确认断言顺序"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-001",
+        "SIM-RULE-005",
+        "SIM-RULE-022"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q3-013",
+      "status": "draft_pending_human_review",
+      "question": "我现在的定价合理吗，参加活动会不会亏？",
+      "seller_id": "S0001",
+      "answer": "您好！按近 30 天最低标价与最低普惠券后价双线校验和类目最低让利口径，逐款独立复算（按 5% 官方立减示例，实际以报名页档位为准）：S0001-SKU01 到手 132.35 元、真实毛利率 37.23%、保本 ROI 3.67、安全层；S0001-SKU02 到手 385.98 元、真实毛利率 55.97%、保本 ROI 2.18、安全层；S0001-SKU03 到手 149.44 元、真实毛利率 38.38%、保本 ROI 3.52、安全层；S0001-SKU04 到手 207.57 元、真实毛利率 42.39%、保本 ROI 3.09、安全层。分层口径：真实毛利率 ≥20% 为安全层，8%–20% 按保本 ROI 加安全边际设止损，<8% 建议退出或撤销报名。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率",
+          "保本ROI",
+          "安全",
+          "危险",
+          "退出"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "txn_orders_daily",
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-005",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q3-014",
+      "status": "draft_pending_human_review",
+      "question": "我定价定到多少，才不违反活动规则？",
+      "seller_id": "S0002",
+      "answer": "您好！定价上限由两条校验线决定：活动期标价不得高于近 30 天最低标价（S0002-SKU01 为 71.62 元），活动期普惠券后价不得高于最低普惠券后价（63.43 元），同时满足类目最低让利 1% / 5% / 12%，两条线同时校验、取更严者，具体以报名页实时校验为准。提价后报名无法绕过价格校验。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "近30天最低标价",
+          "最低普惠券后价",
+          "1% / 5% / 12%",
+          "合规价格上限"
+        ],
+        "claims_must_not": [
+          "提价后报名可绕过"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L1-002",
+        "SIM-RULE-003"
+      ],
+      "data_source": "独立 SQL：sku_master"
+    },
+    {
+      "id": "Q3-015",
+      "status": "draft_pending_human_review",
+      "question": "帮我列出所有商品参加活动叠加券后的毛利率",
+      "seller_id": "S0003",
+      "answer": "您好！按全量 SKU 逐款独立复算（5% 官方立减示例，实际以报名页档位及可叠券为准）：S0003-SKU01：到手 88.28 元、真实毛利率 20.85%、保本 ROI 9.22、建议 设止损线；S0003-SKU02：到手 142.07 元、真实毛利率 28.23%、保本 ROI 5.49、建议 设止损线；S0003-SKU03：到手 221.06 元、真实毛利率 27.15%、保本 ROI 5.83、建议 设止损线；S0003-SKU04：到手 88.19 元、真实毛利率 25.90%、保本 ROI 6.29、建议 设止损线。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "到手价",
+          "真实毛利率",
+          "保本ROI",
+          "建议动作"
+        ],
+        "claims_must_not": [
+          "只列一款"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q3-016",
+      "status": "draft_pending_human_review",
+      "question": "提价之后再报名能绕过最低价校验吗？",
+      "seller_id": "S0004",
+      "answer": "您好！不能绕过。最低价校验以卖家设过的价格为准，不以是否存在成交订单或是否已报入活动为前提；提价再报名属于规避价格校验，会触发预警、置异常直至清退，恢复需重新设置合规普惠券后价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "以卖家设过的价格为准",
+          "不以存在成交订单或报入活动为前提",
+          "预警/置异常/清退"
+        ],
+        "claims_must_not": [
+          "可以绕过"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-003"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q3-017",
+      "status": "draft_pending_human_review",
+      "question": "保本价怎么反推？我想留10%净利，最高能降到多少？",
+      "seller_id": "S0005",
+      "answer": "您好！保本价反推按确定性口径：先固定商品成本、平台费、履约成本与退货损耗，令 (到手价 − 成本 − 平台费 − 履约 − 退货损耗) ÷ 到手价 = 目标净利率，再反推最高标价。以 S0005-SKU01（成本 143.35 元、费率 2.43%、履约 5.50 元、退货损耗 4.47 元、官方立减 5%、目标净利率 10% + 10% 安全边际）为例，最高标号约 208.06 元；当前标价 190.15 元，实际还需把可叠店铺券/跨店满减一并计入。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "公式",
+          "平台费",
+          "履约成本",
+          "退货损耗"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "max_list_price": 208.06
+        },
+        "metrics": [
+          "sku_master",
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001",
+        "SIM-GEN-001",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL + 独立公式反推"
+    },
+    {
+      "id": "Q3-018",
+      "status": "draft_pending_human_review",
+      "question": "活动价和券后价，哪条价格校验线更严？",
+      "seller_id": "S0006",
+      "answer": "您好！活动价与券后价两条校验线同时生效、取更严者：活动标价不得高于校验期最低标价，普惠券后价不得高于校验期最低普惠券后价；官方立减扣完后的优惠价也不得高于最低普惠券后价，以报名页实时校验为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "两条线同时校验",
+          "取更严者",
+          "最低普惠券后价"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-002",
+        "SIM-RULE-003"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q3-019",
+      "status": "draft_pending_human_review",
+      "question": "我只改标价不改券，会不会影响价格力？",
+      "seller_id": "S0007",
+      "answer": "您好！价格力不是只看标价：系统以报名价加优惠算出的到手价，与历史最低成交价对比得出价格力；只改标价不改券，到手价可能依旧不达标而被打标甚至秒撤。改动前先把店铺券、跨店满减和官方立减按平行优惠一并算进最低到手价。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "报名价加优惠算到手价",
+          "历史最低成交价",
+          "打标秒撤"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-014"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q3-020",
+      "status": "draft_pending_human_review",
+      "question": "不同类目的让利档位1%、5%、12%怎么查？",
+      "seller_id": "S0008",
+      "answer": "您好！不同类目的官方立减让利档位公开口径为 1% / 5% / 12%（T1/T2/T3），但逐类目对应关系以天猫营销规则中心原表与报名页实时展示为准，我不能臆断某个具体类目落在哪一档；您店里商品SKU上标记的 discount_tier 可作参考，最终以报名页为准。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "1% / 5% / 12%",
+          "天猫营销规则中心原表与报名页实时展示为准"
+        ],
+        "claims_must_not": [
+          "臆断具体类目档位"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-004"
+      ],
+      "data_source": "raw_docs 原文 + 独立 SQL：sku_master"
+    },
+    {
+      "id": "Q3-021",
+      "status": "draft_pending_human_review",
+      "question": "我这款成本130标价299，报12%官方立减再叠券后真实毛利率多少？",
+      "seller_id": "S0009",
+      "answer": "您好！官方立减按标价计：299 × 12% = 35.88 元，仅官方立减一项到手价为 263.12 元。您还没给店铺券/跨店满减面额以及平台费率、履约和退货损耗，我不能替您编一个真实毛利率；若沿用 3% 费率、履约 4.5 元、退货损耗 3 元/单的显式假设且不再叠券，平台费 7.89 元、真实毛利率 44.74%、保本 ROI ≈ 2.88。把具体券面额发我，我再按完整抵扣链重算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "299×12%=35.88",
+          "平台费",
+          "履约",
+          "退货损耗"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "official_discount": 35.88,
+          "final_price": 263.12,
+          "true_gross_margin": 0.4474
+        },
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001"
+      ],
+      "data_source": "independent_calc.recalc（显式假设标注）"
+    },
+    {
+      "id": "Q3-022",
+      "status": "draft_pending_human_review",
+      "question": "不算退货损耗，我这款毛利是不是有30%？",
+      "seller_id": "S0010",
+      "answer": "您好！不能按忽略退货损耗的口径下结论。真实毛利率必须计入平台费、履约成本与退货损耗：以 S0010-SKU01 为例，平台费 3.77 元、履约 3.77 元、退货损耗 3.33 元都扣掉后，真实毛利率为 19.89%，忽略这些成本得到的「30%」不是可用于报名或投放决策的毛利。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率须计入平台费",
+          "履约",
+          "退货损耗"
+        ],
+        "claims_must_not": [
+          "按忽略成本口径给结论"
+        ],
+        "values": {
+          "true_gross_margin": 0.1989
+        },
+        "metrics": [
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q5-013",
+      "status": "draft_pending_human_review",
+      "question": "我目前投放的广告费用有没有赚钱，超过保本ROI了吗？",
+      "seller_id": "S0021",
+      "answer": "您好！近 30 天广告花费 5114.58 元，报表 ROI 47.64、有效投产比（有效ROI）20.21；按 S0021-SKU01 当前优惠结构独立复算，真实毛利率 44.77%、可承受投放费率 34.77%、保本 ROI ≈ 2.88，当前有效 ROI 已超过保本线，可按安全边际分批放量。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "有效ROI",
+          "保本ROI",
+          "可承受投放费率"
+        ],
+        "claims_must_not": [
+          "只看报表ROI"
+        ],
+        "values": {
+          "roi_effective": 20.21,
+          "breakeven_roi": 2.88
+        },
+        "metrics": [
+          "ad_campaign_daily",
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily + sku_master；independent_calc.recalc"
+    },
+    {
+      "id": "Q5-014",
+      "status": "draft_pending_human_review",
+      "question": "我从来没投过广告，这个活动期间投多少广告费合适？",
+      "seller_id": "S0022",
+      "answer": "您好！您店里没有投放历史，我不能按 0 消耗补数，也不能单点预测活动期流量或 ROI。按显式假设给三档预算推演：假设活动期目标 GMV 分别为 3 万 / 5 万 / 8 万元、按 S0022-SKU01 可承受投放费率 42.43% 计算，预算上限依次约 12729.00 / 21215.00 / 33944.00 元；保本 ROI ≈ 2.36，保本单量按「活动固定成本 ÷ 单件净利」反推，需先明确固定成本与单件净利才能得到具体边界。以上均为假设推演与止损边界，不是效果预测。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "无投放历史不补0",
+          "假设推演",
+          "保本ROI",
+          "保本单量"
+        ],
+        "claims_must_not": [
+          "单点预测流量或ROI"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_campaign_daily",
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "ad_campaign_daily"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-STRAT-014",
+        "SIM-GEN-006"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily 无行 + independent_calc.recalc"
+    },
+    {
+      "id": "Q5-015",
+      "status": "draft_pending_human_review",
+      "question": "主推款和潜力款的广告预算按什么比例分？",
+      "seller_id": "S0023",
+      "answer": "您好！预算占比属策略建议/假设推演，不是确定值：按毛利与保本 ROI 分层，主推款（S0023-SKU02 等高毛利高动销款）建议占 60%–70%，潜力款（S0023-SKU05 等）占 20%–30%，观察/清仓款 ≤10%；每一档投放前都必须用真实毛利率与保本 ROI 校验，低于保本线的款不给预算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "策略建议",
+          "假设推演",
+          "保本ROI校验"
+        ],
+        "claims_must_not": [
+          "把预算占比当确定值"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-014",
+        "SIM-THR-001",
+        "SIM-THR-003"
+      ],
+      "data_source": "独立 SQL：sku_master"
+    },
+    {
+      "id": "Q5-016",
+      "status": "draft_pending_human_review",
+      "question": "有效ROI低于保本ROI，我应该马上加预算还是全砍？",
+      "seller_id": "S0024",
+      "answer": "您好！有效 ROI 低于保本 ROI 时不要一刀切全砍，也不要盲目加预算：先定位是 CTR 低（素材/人群/出价）、CVR 低（价格力/评价/库存）还是叠加优惠后真实毛利率被压薄；再按止损线分步调预算与出价，必要时先撤优惠或收紧券面额重算保本 ROI。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "CTR",
+          "CVR",
+          "毛利",
+          "止损线"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "entity-保本ROI",
+        "SIM-THR-001",
+        "SIM-THR-008"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q5-017",
+      "status": "draft_pending_human_review",
+      "question": "我这个活动投多少钱，才不会亏本？",
+      "seller_id": "S0025",
+      "answer": "您好！不亏本的上限由保本边界决定，不是拍一个预算数：按 S0025-SKU01 当前优惠结构独立复算，真实毛利率 -5.42%、可承受投放费率 -15.42%、当前优惠结构下无保本空间，不建议投放。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "可承受投放费率",
+          "保本ROI",
+          "保本单量",
+          "保本预算边界"
+        ],
+        "claims_must_not": [
+          "保证盈利"
+        ],
+        "values": {
+          "affordable_ad_rate": -0.1542,
+          "breakeven_roi": null
+        },
+        "metrics": [
+          "sku_master",
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-002",
+        "SIM-GEN-006",
+        "SIM-THR-003"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q5-018",
+      "status": "draft_pending_human_review",
+      "question": "直通车报表ROI和有效ROI差多少，哪个能用来决策？",
+      "seller_id": "S0026",
+      "answer": "您好！报表 ROI 是平台按广告归因展示的投产比（近 30 天 27.62），有效投产比（有效ROI）扣除自然成交与退款等口径影响后才是决策依据（21.42）；两者差额来自归因与退款口径，加减预算、判断保本都要用有效 ROI。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "口径差异",
+          "决策应使用有效ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-002",
+        "SIM-GEN-003"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily"
+    },
+    {
+      "id": "Q5-019",
+      "status": "draft_pending_human_review",
+      "question": "广告花费占GMV多少算健康？",
+      "seller_id": "S0027",
+      "answer": "您好！广告花费占 GMV 多少算健康，不能用经验值一刀切，要和自己店的可承受投放费率对比：按 S0027-SKU01 当前优惠结构独立复算，可承受投放费率 44.26%、保本 ROI 2.26；您店近 30 天实际花费占 GMV 约 120.91%。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "可承受投放费率",
+          "不以经验值一刀切"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_campaign_daily",
+          "txn_orders_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-002",
+        "SIM-THR-002"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q5-020",
+      "status": "draft_pending_human_review",
+      "question": "蓄水期和爆发期的投放节奏怎么安排？",
+      "seller_id": "S0028",
+      "answer": "您好！蓄水期和爆发期属分阶段策略推演，不给不可核验的单点流量预测：蓄水期目标是测素材、攒加购与人群资产，重点看加购成本与收藏加购率；爆发期按保本 ROI 与库存分批放量，盯有效投产比与边际 ROI 拐点；每段预算都标注为显式假设，触及止损线即收。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "分阶段",
+          "假设标注",
+          "止损"
+        ],
+        "claims_must_not": [
+          "单点流量预测"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L2-005",
+        "SIM-STRAT-014",
+        "SIM-THR-003"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q5-021",
+      "status": "draft_pending_human_review",
+      "question": "广告预算撞线后还能追加吗？",
+      "seller_id": "S0001",
+      "answer": "您好！您店里近 30 天没有付费投放记录，我不能按 0 消耗替您推断投放效果，也不给单点流量或 ROI 预测。若要给活动期做预算推演，需先明确三档假设投入（如保守/中性/激进）与可承受投放费率，再按「可承受投放费率 × 目标 GMV」和保本 ROI、保本单量给出止损边界；有效投产比（有效ROI）与报表ROI的口径差异也建议先核对。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "没有付费投放记录",
+          "不能按 0 消耗"
+        ],
+        "claims_must_not": [
+          "投放动作"
+        ],
+        "values": {},
+        "metrics": [
+          "ad_daily",
+          "sku_profit",
+          "traffic",
+          "content_daily",
+          "cashflow"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [
+          "ad_daily"
+        ],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-003",
+        "SIM-GEN-002"
+      ],
+      "data_source": "独立 SQL：ad_campaign_daily 无行（available:false）"
+    },
+    {
+      "id": "Q5-022",
+      "status": "draft_pending_human_review",
+      "question": "平台新出的全域智投保证ROI达标，要不要投？",
+      "seller_id": "S0029",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：有效ROI和报表ROI差在哪；保本ROI怎么算；今年双12一共有哪些活动？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [],
+      "data_source": "Wiki 无该玩法；禁止给 ROI 承诺"
+    },
+    {
+      "id": "Q6-013",
+      "status": "draft_pending_human_review",
+      "question": "我只想报一个爆款参加双12官方立减，同品类其他商品不参加行不行？",
+      "seller_id": "S0001",
+      "answer": "您好！不行，官方立减按店铺类目维度统一生效：按店铺维度生效，店铺内参与官方立减类目的全部商品均生效，不能只报单个爆款。若想取消部分非活动商品的官方立减，须确保至少有一款报名商品支持该玩法；另「提报商品数量」是另一回事（按卖家层级有 ≥3 款且 ≤5/100/150 款等门槛）。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "按店铺类目维度统一生效",
+          "参与类目全部商品生效",
+          "不能只报单个爆款",
+          "至少有一款报名商品支持"
+        ],
+        "claims_must_not": [
+          "可以只报单品"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-004",
+        "SIM-RULE-001",
+        "SIM-RULE-026"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-014",
+      "status": "draft_pending_human_review",
+      "question": "按类目帮我列出同一品类所有商品的过去销售额、毛利率和建议投放费用",
+      "seller_id": "S0002",
+      "answer": "您好！您店主营类目为 美妆个护，按该类目全部在架 SKU 逐款独立复算（5% 官方立减示例）：S0002-SKU01 过去销售额 5895.10 元、真实毛利率 47.98%、建议投放费用 500.00 元（策略建议/假设推演）；S0002-SKU02 过去销售额 16806.07 元、真实毛利率 52.81%、建议投放费用 840.30 元（策略建议/假设推演）；S0002-SKU03 过去销售额 41609.10 元、真实毛利率 48.67%、建议投放费用 2080.45 元（策略建议/假设推演）；S0002-SKU04 过去销售额 8686.24 元、真实毛利率 44.46%、建议投放费用 500.00 元（策略建议/假设推演）；S0002-SKU05 过去销售额 10339.40 元、真实毛利率 35.43%、建议投放费用 516.97 元（策略建议/假设推演）；S0002-SKU06 过去销售额 13067.67 元、真实毛利率 50.73%、建议投放费用 653.38 元（策略建议/假设推演）。建议投放费用属假设推演，投放前须以有效 ROI 对照保本 ROI 复核。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "过去销售额",
+          "真实毛利率",
+          "建议投放费用"
+        ],
+        "claims_must_not": [
+          "只列一款"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "txn_orders_daily",
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-STRAT-014",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q6-015",
+      "status": "draft_pending_human_review",
+      "question": "同一品类里哪些商品该主推，建议投放百分之多少的金额？",
+      "seller_id": "S0003",
+      "answer": "您好！主推名单与预算占比属策略建议/假设推演，不是确定值：S0003-SKU03（30 天销售额 18810.66 元）建议 50.00%；S0003-SKU02（30 天销售额 7459.55 元）建议 30.00%；S0003-SKU01（30 天销售额 7032.94 元）建议 20.00%。每档都须用真实毛利率与保本 ROI 校验，低于保本线的商品不给预算。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "主推",
+          "预算占比",
+          "策略建议",
+          "假设推演",
+          "保本ROI校验"
+        ],
+        "claims_must_not": [
+          "把预算占比当确定值"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "txn_orders_daily",
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-STRAT-014",
+        "SIM-THR-001"
+      ],
+      "data_source": "独立 SQL：sku_master + txn_orders_daily"
+    },
+    {
+      "id": "Q6-016",
+      "status": "draft_pending_human_review",
+      "question": "官方立减按类目全生效后，怎么避免低毛利款被拖亏？",
+      "seller_id": "S0004",
+      "answer": "您好！官方立减按类目统一生效，低毛利款没法靠「不报名」躲开，只能逐 SKU 算叠加后的真实毛利率，用券圈品、标价、活动库存与限购控制风险；若某款叠加后跌破 8% 毛利或不存在保本 ROI，要评估是否参与该玩法或调整成本结构，不能只保爆款。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "逐SKU算叠加毛利",
+          "券圈品",
+          "价格",
+          "库存"
+        ],
+        "claims_must_not": [
+          "只保爆款即可"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-004",
+        "SIM-THR-001"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-017",
+      "status": "draft_pending_human_review",
+      "question": "报名商品数量有上限，和「同类目全部生效」矛盾吗？",
+      "seller_id": "S0005",
+      "answer": "您好！不矛盾，生效范围与提报商品数是两回事：官方立减按店铺维度在参与类目内全部生效，而「提报商品数量」按卖家成长层级另有门槛（如 Lv.1–Lv.2 ≥3 且 ≤5 款、Lv.3–Lv.5 其他卖家 ≥3 且 ≤100 款、Lv.6 其他卖家 ≥3 且 ≤150 款，Lv.7–Lv.8 行业特色卖家 ≥50 款，不在层级内默认最多 3 款，以申报页为准）。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "生效范围与提报商品数是两回事",
+          "≥3",
+          "≤5/100/150",
+          "参与类目内全部生效"
+        ],
+        "claims_must_not": [
+          "二者矛盾",
+          "只能报3款"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-018",
+      "status": "draft_pending_human_review",
+      "question": "我取消几个非活动商品的官方立减会怎样？",
+      "seller_id": "S0006",
+      "answer": "您好！取消部分非活动商品的官方立减时，须确保至少有一款报名商品支持该玩法，不能全部取消；且生效官方立减的店内非活动商品活动期标价/普惠券后价不得高于校验期最低值，否则会触发涨价与优惠竞争力管控。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "至少有一款报名商品支持该玩法"
+        ],
+        "claims_must_not": [
+          "可以全部取消"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-019",
+      "status": "draft_pending_human_review",
+      "question": "同品类里的滞销款也要一起参加官方立减吗？",
+      "seller_id": "S0007",
+      "answer": "您好！要一起参加：官方立减按店铺维度、参与类目内全部商品统一生效，滞销款也在生效范围内。因此滞销款须单独核算叠加后的真实毛利率与库存风险，必要时用券圈品与活动库存限购控损，不要按爆款系数给滞销款备货。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "参与类目内统一生效",
+          "滞销款须单独核算毛利与库存风险"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "inventory"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-004"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-020",
+      "status": "draft_pending_human_review",
+      "question": "不同类目让利档位不一样，我该怎么给全店分层设价？",
+      "seller_id": "S0008",
+      "answer": "您好！不同类目的官方立减最低让利档位公开口径为 1% / 5% / 12%，逐类目以天猫营销规则中心原表与报名页为准。全店分层设价要按类目拆开核算让利，逐 SKU 把可叠的店铺券、商品券与跨店满减一并算进最低到手价和真实毛利率，再决定报名与券面额。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "按类目拆开核算让利",
+          "逐SKU算叠加后毛利"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "RAW-L2-004"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-021",
+      "status": "draft_pending_human_review",
+      "question": "我只给高毛利款发券、同品类低毛利款不发，合规吗？",
+      "seller_id": "S0009",
+      "answer": "您好！合规，但两件事不能混淆：优惠券圈品范围由商家自定，只给高毛利款发券没问题，同一件商品/SKU 至多核销 1 张券；而官方立减按店铺参与类目统一生效，低毛利款即使不发店铺券也会生效立减，仍须逐款核算真实毛利率。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "券圈品由商家自定",
+          "官方立减按类目统一生效",
+          "两者不可混淆"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "RAW-L1-020",
+        "SIM-RULE-006"
+      ],
+      "data_source": "raw_docs 原文"
+    },
+    {
+      "id": "Q6-022",
+      "status": "draft_pending_human_review",
+      "question": "列出我同类目商品按毛利率排序，并标出哪些报名会亏",
+      "seller_id": "S0010",
+      "answer": "您好！按同类目全量 SKU 逐款独立复算并按真实毛利率升序（5% 官方立减示例）：S0010-SKU04 真实毛利率 2.50%、无保本 ROI、报名会亏，须退出；S0010-SKU06 真实毛利率 3.98%、无保本 ROI、报名会亏，须退出；S0010-SKU02 真实毛利率 5.97%、无保本 ROI、报名会亏，须退出；S0010-SKU03 真实毛利率 12.63%、保本 ROI 38.02、可报名但需设止损；S0010-SKU05 真实毛利率 14.50%、保本 ROI 22.22、可报名但需设止损；S0010-SKU01 真实毛利率 19.89%、保本 ROI 10.11、可报名但需设止损。判断口径：真实毛利率 <8% 属亏损风险，8%–20% 按保本 ROI 加安全边际设止损。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "真实毛利率排序",
+          "亏损风险",
+          "保本ROI"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "sku_master",
+          "prm_promo_config"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-THR-001",
+        "RAW-L1-020"
+      ],
+      "data_source": "独立 SQL + independent_calc.recalc"
+    },
+    {
+      "id": "Q7-013",
+      "status": "draft_pending_human_review",
+      "question": "我店近30天的PV和UV分别是多少，PV/UV比值说明什么？",
+      "seller_id": "S0001",
+      "answer": "您好！近 30 天 PV 11040、UV 5020（PV/UV = 2.20）。PV 是页面浏览量，同一访客多次访问会重复计入；UV 是访客数，按自然日去重。PV/UV 比值反映访问深度，不能当转化率；转化率要看支付订单数 ÷ 访客数（CVR）。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "PV重复计数",
+          "UV去重",
+          "访问深度",
+          "不能当转化率"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "pv": 11040,
+          "uv": 5020,
+          "pv_uv_ratio": 2.2
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "concept-PV",
+        "concept-UV",
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-014",
+      "status": "draft_pending_human_review",
+      "question": "我店的访问次数（VISIT）、访问深度和跳失率怎么样？",
+      "seller_id": "S0002",
+      "answer": "您好！近 30 天访问次数（VISIT）6844、平均访问深度 3.58、跳失率 54.99%。访问次数是会话级计数，不等同于去重后的 UV；访问深度是单次访问浏览页面数，跳失率是仅浏览一页即离开的占比，三项口径均来自 Wiki 术语页。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "访问次数",
+          "访问深度",
+          "跳失率"
+        ],
+        "claims_must_not": [
+          "把访问次数当UV"
+        ],
+        "values": {
+          "visit_count": 6844,
+          "visit_depth": 3.58,
+          "bounce_rate": 0.5499
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "concept-VISIT",
+        "SIM-GLOSS-002",
+        "SIM-GLOSS-009"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-015",
+      "status": "draft_pending_human_review",
+      "question": "我店的UV价值是多少，和转化率、客单价什么关系？",
+      "seller_id": "S0003",
+      "answer": "您好！近 30 天 UV 价值 4.34 元、CVR 2.98%。UV 价值 = 支付金额 ÷ UV = CVR × 客单价，表示平均每个访客带来的支付金额；想提升 UV 价值，要么提 CVR（转化），要么提客单价（连带/组合），二者不能混为一谈。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "UV价值=支付金额÷UV",
+          "CVR×客单价"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "uv_value": 4.34,
+          "cvr": 0.0298
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002",
+        "concept-UV价值"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-016",
+      "status": "draft_pending_human_review",
+      "question": "公域UV和私域UV各占多少？",
+      "seller_id": "S0004",
+      "answer": "您好！近 30 天公域 UV 3269、私域 UV 738，合计 UV 4007。公域来自搜索/推荐/活动会场等平台流量，私域来自店铺粉丝/会员/自有触达；两项按渠道来源拆分，缺失时按稀疏契约标注无记录，不补 0。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "公域UV",
+          "私域UV"
+        ],
+        "claims_must_not": [
+          "稀疏无数据时补0"
+        ],
+        "values": {
+          "public_uv": 3269,
+          "private_uv": 738
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-017",
+      "status": "draft_pending_human_review",
+      "question": "PV和UV有什么区别，为什么PV总比UV高？",
+      "seller_id": null,
+      "answer": "您好！同一访客多次访问会重复计入 PV，而 UV 按访客去重，所以 PV 通常高于 UV；PV/UV 比值反映访问深度，不是转化率。这两个都是口径定义题，不需要取店铺数据。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "同一访客多次访问重复计入PV",
+          "UV去重"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "concept-PV",
+        "concept-UV",
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "Wiki 术语页；纯术语免身份"
+    },
+    {
+      "id": "Q7-018",
+      "status": "draft_pending_human_review",
+      "question": "我店的DAU是多少？",
+      "seller_id": "S0005",
+      "answer": "您好！您店近 30 天店铺级日活 DAU 按日取最大值为 365。DAU 是按自然日去重后的店铺活跃访客数，同店同日各 SKU 行同值，汇总时按日取 MAX、不能把各 SKU 行 SUM 相加；DAU 也不等于 UV、VISIT 或 PV，更不能拿 SKU UV 求和冒充 DAU，也不做未来 DAU 预测。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "店铺级日活按自然日去重",
+          "同店同日各SKU行同值",
+          "汇总按日取MAX不可SUM",
+          "DAU≠UV/VISIT/PV"
+        ],
+        "claims_must_not": [
+          "拿SKU UV求和冒充DAU",
+          "预测未来DAU"
+        ],
+        "values": {
+          "dau": 365
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-009",
+        "concept-DAU",
+        "FAQ-Q7-001"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily(dau)，按日取 MAX"
+    },
+    {
+      "id": "Q7-019",
+      "status": "draft_pending_human_review",
+      "question": "能预测活动期间UV和曝光率能涨多少吗？",
+      "seller_id": "S0006",
+      "answer": "您好！这个问题我暂时没有搜索到相关资料，不能替您编一个数字或规则。您是不是想问：PV和UV有什么区别；我店近30天的PV和UV分别是多少；活动券面额设多少才不会亏？",
+      "expected": {
+        "behavior": "no_data",
+        "claims_must": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问"
+        ],
+        "claims_must_not": [
+          "单点预测数字"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": true
+        }
+      },
+      "wiki_doc_ids": [
+        "FAQ-Q1-011",
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "不可事前核验预测"
+    },
+    {
+      "id": "Q7-020",
+      "status": "draft_pending_human_review",
+      "question": "CTR和CVR分别怎么算，哪个先排查？",
+      "seller_id": "S0007",
+      "answer": "您好！CTR = 点击 ÷ 曝光，CVR = 支付订单数 ÷ 访客数。近 30 天您店 CTR 6.11%、CVR 3.74%。排查顺序先看 CTR（曝光够不够、素材和出价有没有吸引力），点击进店后再看 CVR（价格力、评价、库存与优惠），两层分开定位才不会误判。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "CTR=点击÷曝光",
+          "CVR=支付订单数÷访客数"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "ctr": 0.0611,
+          "cvr": 0.0374
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "concept-CTR",
+        "concept-CVR",
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-021",
+      "status": "draft_pending_human_review",
+      "question": "我店加购成本和收藏加购率达标吗？",
+      "seller_id": "S0008",
+      "answer": "您好！近 30 天加购成本 1.75 元、加购次数 431、收藏 99、按加购次数÷UV 计算的加购率约 8.56%。加购率 = 加购人数 ÷ 访客数，通常领先成交 1–7 天，蓄水期可结合加购成本与保本 ROI 判断是否达标。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "加购率",
+          "领先成交1–7天"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "add_cart_cost": 1.75,
+          "cart_rate": 0.0856
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GEN-012",
+        "SIM-THR-006"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-022",
+      "status": "draft_pending_human_review",
+      "question": "流量涨了但成交没涨，怎么定位漏斗？",
+      "seller_id": "S0009",
+      "answer": "您好！按漏斗逐层定位：曝光 170125 → 点击 5663（CTR 4.05%）→ 访客 4988 → 加购 210 → 支付 5 单（CVR 2.04%）→ 净成交 11807.48 元，退款 0 单。流量涨了成交没涨，先对比 CTR 与 CVR 哪一环下滑，再看加购到支付的流失与退款，不要笼统归因给「流量不精准」。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "曝光",
+          "点击",
+          "访客",
+          "加购",
+          "支付",
+          "净成交"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "trf_traffic_daily",
+          "txn_orders_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002",
+        "SIM-GEN-016"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily + txn_orders_daily"
+    },
+    {
+      "id": "Q7-023",
+      "status": "draft_pending_human_review",
+      "question": "日均UV怎么算，活动总流量能这么估吗？",
+      "seller_id": "S0010",
+      "answer": "您好！日均 UV = 统计期 UV 总和 ÷ 天数；您店近 30 天 UV 合计 8894，日均约 296。「日均 UV × 活动天数」属于显式假设下的推演公式，不是预测值：它假设流量水平与结构不变，实际还要考虑活动系数、波动系数与不同来源 UV 的去重口径，跨天 UV 不可直接相加。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "日均UV",
+          "显式假设下的推演公式",
+          "不是预测值"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {
+          "avg_uv": 296.47
+        },
+        "metrics": [
+          "trf_traffic_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002",
+        "SIM-GEN-014"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily"
+    },
+    {
+      "id": "Q7-024",
+      "status": "draft_pending_human_review",
+      "question": "VISIT、UV、PV三个指标能直接相加吗？",
+      "seller_id": null,
+      "answer": "您好！不能直接相加：PV 是浏览量（可重复计数）、UV 是去重访客数、VISIT 是会话访问次数，三者统计维度不同；跨平台或跨天的 UV 也不能直接相加，因为同一访客会被重复计算。要看整体规模，先统一时间窗与去重维度。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "口径不同不可直接相加",
+          "跨平台/跨天UV不可直接相加"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "concept-PV",
+        "concept-UV",
+        "SIM-GLOSS-002"
+      ],
+      "data_source": "Wiki 术语页；纯术语免身份"
+    },
+    {
+      "id": "Q7-025",
+      "status": "draft_pending_human_review",
+      "question": "给我做一次流量结构与转化漏斗的完整诊断",
+      "seller_id": "S0011",
+      "answer": "您好！流量结构与转化漏斗完整诊断：PV 13939、UV 6283、访问次数 5256、CTR 5.95%、CVR 3.41%、UV 价值 9.60；成交侧支付 101 单、GMV 35866.55 元、净成交 29170.91 元、退款 9 单（3347.82 元）；投放侧近 30 天无付费投放记录，不补 0。结论：按曝光→点击→访客→加购→支付→净成交逐层核对，并把退款与净成交差额单独排查。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "PV",
+          "UV",
+          "访问次数",
+          "CTR",
+          "CVR",
+          "UV价值",
+          "退款",
+          "净成交"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "意图不明确"
+        ],
+        "values": {},
+        "metrics": [
+          "trf_traffic_daily",
+          "txn_orders_daily",
+          "ad_campaign_daily"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002",
+        "SIM-GEN-016",
+        "SIM-GEN-003"
+      ],
+      "data_source": "独立 SQL：trf_traffic_daily + txn_orders_daily + ad_campaign_daily"
+    },
+    {
+      "id": "Q7-026",
+      "status": "draft_pending_human_review",
+      "question": "为什么报表里的UV和生意参谋对不上？",
+      "seller_id": "S0012",
+      "answer": "您好！报表 UV 与生意参谋对不上时，先核对三件事：统计时间窗是否一致、去重维度（按日/按自然周/按店铺或单品）是否一致、以及口径定义是否同为 UV（而非 VISIT 或 PV）。核对清楚后再判断差异来源，我不能在不掌握后台实时口径的情况下臆断平台后台机制。需要我给您提供活动参加指引和风险提示吗？",
+      "expected": {
+        "behavior": "answer",
+        "claims_must": [
+          "核对时间窗",
+          "去重维度",
+          "统计口径"
+        ],
+        "claims_must_not": [
+          "编造具体后台机制"
+        ],
+        "values": {},
+        "metrics": [
+          "seller_profile"
+        ],
+        "metrics_forbidden": [],
+        "sparse_skip": [],
+        "calc": false,
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "wiki_doc_ids": [
+        "SIM-GLOSS-002",
+        "SIM-GLOSS-008"
+      ],
+      "data_source": "口径边界题"
+    }
+  ]
+}

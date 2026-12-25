@@ -70,7 +70,7 @@ r = run(PKG, "我的商家id是S0002，我这个店近30天的成交额和退款
 check("query 显式声明商家 ID 时自动按该店取数",
       r["developer"]["identity"]["seller_id"] == "S0002"
       and r["developer"]["identity"]["source"] == "user_query"
-      and "15497.29" in r["reply"], r["reply"][:80].replace("\n", " "))
+      and "22069.54" in r["reply"], r["reply"][:80].replace("\n", " "))
 
 r = run(PKG, "我这款 S0001-SKU02 报活动立减会亏吗", seller_id="S0001")
 ctx = r["developer"]["context_next"]

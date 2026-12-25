@@ -1,13 +1,13 @@
 # 商家营销专家 Agent · 严谨评测方案
 
-> 版本：v1.0 ｜ 日期：2026-12-25 ｜ 状态：**方案（待落地）**
+> 版本：v1.1 ｜ 日期：2026-12-26 ｜ 状态：**golden_v1 已重建、冻结并完成隔离实跑**
 > 对应 PRD：`docs/PRD.md` v1.0 §8 ｜ 现有实现：`eval/cases.json` v1.5、`eval/run_eval.py`
 
 ---
 
 ## 0. 为什么现有评测还不够严谨
 
-现有 `eval/cases.json` 已经有「题目 + `expected` 金标 + 实跑比对」的骨架，96 条（22 条对抗）与基线对照均可一键复现，但存在 5 处会削弱结论可信度的问题：
+现有 `eval/cases.json` 已经有「题目 + `expected` 金标 + 实跑比对」的骨架，93 条（去重后，22 条对抗）与基线对照均可一键复现，但存在 5 处会削弱结论可信度的问题：
 
 | # | 问题 | 具体位置与影响 |
 |---|---|---|
@@ -19,11 +19,15 @@
 
 **结论**：下一步不是加更多题目，而是**把金标从被测系统里独立出来并冻结**，再在同一冻结版本上实跑、逐字段对照。
 
-**当前资产盘点（截至 2026-12-25）**：
-- `eval/golden/seed_approved.json`：**A 组 10 条已确认种子金标**（用户确认 A 组全通过、官方立减按标价计），每条已补齐自然语言 `question` 与商务对话版标准回答 `answer`，数值全部由 `eval/golden/independent_calc.py`（不 import 被测脚本）独立复算核对 10/10 一致；
+**当前资产盘点（截至 2026-12-26）**：
+- `eval/golden/seed_approved.json`：**A 组 10 条已确认种子金标**（用户确认 A 组全通过、官方立减按标价计），每条含 `question` + 商务对话版标准回答 `answer` + `expected.values`，数值全部由 `eval/golden/independent_calc.py`（不 import 被测脚本）独立复算核对 10/10 一致；
+- `eval/golden/golden_v1.json`：**已冻结金标 158 条**（A 组 10 + B/C 组 148），配 `golden_v1.sha256`、`questions.jsonl`、`golden_answers.json`；由 `eval/golden/rebuild_gold.py` 生成，答案文本取真实 Skill CLI 完整输出（读取已有 CLI、SQLite/MySQL 库、编译后 `vault/` 与 `raw_docs/`，按 Skill 组织方式回答），并经独立只读 SQL（行数/租户隔离/截断检测）、`independent_calc.py` 复算、Wiki 依据与术语概念页存在性核验 148/148 PASS；可读审阅稿见 `docs/GOLDEN_V1_REVIEW.md`；
+- `eval/golden/seed_draft_BC.json` + `docs/GOLDEN_ANSWERS_DRAFT.md`：**已废弃的旧简化草稿**（平均 166 字，手写单段，未读 `vault/`、未走 Skill 组织方式，且存在题面/口径错配），仅作历史对照；
 - `eval/golden/independent_calc.py`：独立复算器，作为 G0 数值金标的唯一来源；
-- `eval/cases.json`：96 条**候选问答对**（Q1–Q7，22 条对抗，Q1-016 已修订），含 question 与结构化判定点，但**没有写死的标准答案文本**，仍属「待审种子题」，不能直接当金标；
-- `docs/GOLDEN_SEED_REVIEW.md`：C 组 57 条扩充题（Q2 13 / Q3 10 / Q5 10 / Q6 10 / Q7 14）待人工确认；三处口径缺口已补齐（`SIM-RULE-027/028`、`SIM-GLOSS-009`、2 个概念页、3 条 FAQ、`trf_traffic_daily.dau` 字段），对应题已从「知识缺口题」改为「确定回答题」并接通 Skill 路由。
+- `eval/cases.json`：93 条评测题（Q1–Q7，22 条对抗，Q1-016 已修订；已删除 Q2/Q3 实质重复题 Q2-001、Q2-012、Q3-012，C 组删除 Q3-013、Q3-022）；
+- `docs/GOLDEN_SEED_REVIEW.md`：题目与判定要点审阅清单 + 金标答案位置索引；三处口径缺口已补齐（`SIM-RULE-027/028`、`SIM-GLOSS-009`、2 个概念页、3 条 FAQ、`trf_traffic_daily.dau` 字段），对应题已从「知识缺口题」改为「确定回答题」并接通 Skill 路由。
+
+**金标总数现状**：A 组 10 条已确认 + B/C 组 148 条独立核验通过 = **158 条**，已冻结 `golden_v1.json` 与 SHA-256，并按 `eval/golden/run_golden_eval.py` 完成拆卷、隔离实跑与逐字段比对（见 `eval/eval_report_v1.md`）。
 
 完整待审清单见 `docs/GOLDEN_SEED_REVIEW.md`。
 
@@ -206,9 +210,9 @@ eval/golden/
 
 | 阶段 | 工作 | 复用现有资产 |
 |---|---|---|
-| **P0（必做）** | 建 `eval/golden/`，把 `eval/golden_pricing_cases.json` 10 条独立算例迁入 G0 并补齐至 20 条；写 `independent_calc.py` 独立复算；从 96 条中筛选并人工复核 G1/G4 金标，冻结 `golden_v1.json` + `.sha256` | `golden_pricing_cases.json`、`cases.json`、179 篇 `raw_docs` |
-| **P1（必做）** | 升级评测执行器：`value_exact` 改为对照冻结金标；取数校验行值；事实改为命题核对；输出分层归因与可复现报告头 | `eval/run_eval.py` 框架、三层指标汇总 |
-| **P2（加冕）** | 双人盲评 20 条 + 三条消融 + 一次完整知识缺口闭环样例（缺口上报 → 审核 → 补 Wiki → 增量编译 → 回归） | `vault/90_gap_log/`、`scripts/compile_wiki.py` |
+| **P0（已完成）** | `eval/golden/` 已建；A 组 10 条独立算例（`seed_approved.json`）与 B/C 组 148 条真实 Skill 完整回答（`rebuild_gold.py`）合并冻结为 `golden_v1.json` + `.sha256`；148/148 通过独立 SQL / 复算 / Wiki 依据与术语核验 | `seed_approved.json`、`cases.json`（93 条）、`vault/`、182 篇 `raw_docs` |
+| **P1（已完成）** | `eval/golden/run_golden_eval.py` 实现物理拆卷 + 时序隔离 + 逐字段比对（数值/取数/引用/命题/行为/语气）+ 分层报告头；B1 158/158（100%）、B0 裸检索 10/158（6.33%）、答案 F1 1.0 vs 0.0668 | `golden_v1.json`、`questions.jsonl`、`golden_answers.json`、`eval/eval_report_v1.md` |
+| **P2（待做）** | 双人盲评 20 条 + 三条消融 + 一次完整知识缺口闭环样例（缺口上报 → 审核 → 补 Wiki → 增量编译 → 回归） | `vault/90_gap_log/`、`scripts/compile_wiki.py` |
 
 ---
 

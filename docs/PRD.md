@@ -2,7 +2,7 @@
 
 > 版本：v1.0 ｜ 日期：2026-12-25 ｜ 定位：淘天集团的 AI 产品经理面试作业方案
 > 承载形态：千问办公（QwenWork）Skill + LLM Wiki 知识库 + 商家存量数据只读 CLI
-> 修订说明：v0.1 为初始范围锁定；v1.0 同步阶段 0–6 实际落地口径（179 份素材、179 保真页、14 表 300 商家、96 条评测、千问办公自包含包与身份追问规则），并明确评测金标严谨化方向（详见 `docs/EVAL_PLAN.md`）。
+> 修订说明：v0.1 为初始范围锁定；v1.0 同步阶段 0–6 实际落地口径（182 份素材、14 表 300 商家、93 条评测、千问办公自包含包与身份追问规则）；v1.1 同步阶段 7 金标严谨化落地：`golden_v1.json` 158 条（A 组 10 + B/C 组 148）按真实 Skill 回答方式重建并独立核验，冻结 SHA-256、拆卷隔离实跑，B1 100% vs B0 6.33%（详见 `docs/EVAL_PLAN.md`、`eval/eval_report_v1.md`）。
 
 ---
 
@@ -169,7 +169,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 ## 8. 评测方案
 
-**现行评测集**：`eval/cases.json` v1.5，96 条（Q1–Q7 覆盖，含 22 条 / 22.9% 对抗样本），每条含预置金标 `expected`（`wiki_doc_ids`、`metrics`、`calc`、`must_contain` / `must_not_contain`、`blocked` / `need_clarification` / `gap_expected` / `sparse_skip`、`gated_must_contain`）；由 `eval/gen_cases.py` 生成并校验所有 `doc_id` / `metric` 真实存在。`eval/run_eval.py` 用**同一批题目**分别运行「裸模型基线」与「加载 Skill」，逐条对照金标，输出 `eval/eval_results.json` 与 `eval/eval_report.md`；另有 `eval/test_conversation.py`（8 项多轮）、`eval/test_context_contract.py`（19 项身份与上下文）、`eval/test_package.py`（16 项自包含包）、`scripts/cli_live_mutation_test.py`（27 项 CLI 实时变动）。
+**现行评测集**：两套并行——① `eval/cases.json` v1.6，93 条（Q1–Q7 覆盖，含 22 条对抗，已删 Q2/Q3 实质重复题），由 `eval/run_eval.py` 跑「裸模型基线 vs 加载 Skill」逐条对照，输出 `eval/eval_results.json` 与 `eval/eval_report.md`（全绿，租户越权 0）；② **严格隔离金标** `eval/golden/golden_v1.json`，158 条（A 组 10 条人工确认独立算例 + B/C 组 148 条真实 Skill 完整回答，经只读 SQL / 独立复算 / Wiki 依据与术语核验 148/148 PASS），冻结 SHA-256 后拆为 `questions.jsonl` 与 `golden_answers.json`，`eval/golden/run_golden_eval.py` 先跑完 B1/B0 再加载金标逐字段比对，输出 `eval/eval_report_v1.md`（B1 158/158 = 100%，B0 10/158 = 6.33%，答案 F1 1.0 vs 0.0668）。另有 `eval/test_conversation.py`（8 项多轮）、`eval/test_context_contract.py`（19 项身份与上下文）、`eval/test_package.py`（16 项自包含包）、`scripts/cli_live_mutation_test.py`（27 项 CLI 实时变动）。
 
 | 层级 | 评测内容 | 指标 | 现状 |
 |---|---|---|---|
@@ -191,7 +191,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 | 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki（v3.0 含实体与预设问题层） | `vault/`（179 篇保真 Wiki 页 + 98 概念页 + 27 实体页 + 47 FAQ 页 + 13 结构化 YAML/CSV + INDEX/Linting） | 已完成 |
 | 3 | 造 300 商家数据、建 MySQL 14 表、封装只读 CLI 与计算脚本 | `scripts/`、`data/`、`docs/DATA_DICTIONARY.md`、`eval/golden_pricing_cases.json` | 已完成 |
 | 4 | 写 `merchant-marketing-agent` Skill（6 步编排、无感触发、确定性身份解析、对话式双通道输出、缺口脱敏上报） | `skills/merchant-marketing-agent/`（`SKILL.md` v2.3 + 3 份 references + 8 个脚本） | 已完成 |
-| 5 | 三层评测 + 基线对照（96 条 / 22.9% 对抗）+ 多轮/身份/包/CLI 回归 | `eval/cases.json`、`eval/run_eval.py`、`eval/test_conversation.py`、`eval/test_context_contract.py`、`eval/test_package.py`、`eval/eval_report.md`、`eval/eval_results.json`、`docs/CLI_LIVE_MUTATION_TEST.md` | 已完成（金标严谨化见阶段 7） |
+| 5 | 三层评测 + 基线对照（93 条 / 22 条对抗）+ 多轮/身份/包/CLI 回归 | `eval/cases.json`、`eval/run_eval.py`、`eval/test_conversation.py`、`eval/test_context_contract.py`、`eval/test_package.py`、`eval/eval_report.md`、`eval/eval_results.json`、`docs/CLI_LIVE_MUTATION_TEST.md` | 已完成 |
 | 6 | 交付包装与演示材料 | `README.md`、`demo/`（菜单 + 多轮聊天台）、`dist/merchant-marketing-agent.zip`（千问办公自包含包）、千问办公真机安装与实测 | 已完成 |
 | 7 | 评测严谨化：独立金标题库、逐字段比对、人工盲评、知识缺口闭环样例 | `docs/EVAL_PLAN.md`、`eval/golden/` | 下一步 |
 

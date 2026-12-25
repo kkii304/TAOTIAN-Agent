@@ -71,6 +71,8 @@ ROUTES = {
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q7", "traffic_funnel", r"(漏斗|流量结构|流量涨了.{0,8}成交没涨|转化漏斗|完整诊断|流量.*成交.*定位)"),
+    ("Q2", "coupon_exposure", r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)"),
     ("Q1", "coupon_policy",
      r"(是不是一定要给券|必须.*(发|给|设置).*券|强制.*券|最少.*券|最低.*券.*面额|券面额.*最少|一定要发券|非强制.*券|不强制.*券)"),
     ("Q1", "coupon_unpaid",
@@ -109,6 +111,8 @@ SUB_INTENT_RULES = [
 
 # 各子意图真正需要依赖的 metric（用于渲染与计算聚焦）
 SUB_INTENT_METRICS = {
+    "traffic_funnel": ["traffic", "orders"],
+    "coupon_exposure": ["sku_profit", "promo_config"],
     "combo_calc": ["promo_config", "sku_profit", "sku_list"],
     "coupon_list": ["promo_config", "sku_list"],
     "price_floor": ["sku_list", "price_history", "promo_config"],
@@ -274,9 +278,14 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
             scenes.remove("Q4")
 
     # 0b) 事前流量/曝光/增幅预测：不是规则缺口，而是无可核验依据，给「无资料 + 您是不是想问」
+    # 排除「漏斗诊断 / 历史对比 / 券面额与曝光关系」等非预测问法，避免答非所问
+    NON_FORECAST_RE = re.compile(
+        r"漏斗|定位|诊断|涨了但|流量涨了|给我做|给我列|给我算|结构与转化|为什么.*没涨|"
+        r"怎么排|怎么找|对比|分别是多少|有什么区别|近\s*30\s*天|最近|上周|实际|报表|历史|已发生|实绩", re.I)
+    COUPON_EXPOSURE_RE = re.compile(r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)", re.I)
     no_data_kind = None
-    if FORECAST_RE.search(query) and not re.search(
-            r"近\s*30\s*天|最近|上周|实际|报表|历史|已发生|实绩", query):
+    if (FORECAST_RE.search(query) and not NON_FORECAST_RE.search(query)
+            and not COUPON_EXPOSURE_RE.search(query)):
         no_data_kind = "forecast"
         scenes, sub_intents = [], []
 
@@ -367,8 +376,10 @@ def build_plan(slots: dict) -> dict:
 
 def fetch_cli(seller_id: str, metric: str, date_range: str) -> dict:
     db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
+    # 单店单日最多 20 个 SKU 行 × 30 天 = 600 行；120 会截断成 20 天，
+    # 使「近 30 天」日均 DAU 等指标失真，故取 1200 覆盖完整统计窗。
     cmd = [sys.executable, str(CLI), "--seller-id", seller_id,
-           "--metric", metric, "--date", date_range, "--limit", "120"] + db_args
+           "--metric", metric, "--date", date_range, "--limit", "1200"] + db_args
     r = run_cmd(cmd)
     if not r["ok"]:
         return {"metric": metric, "ok": False, "error": r["error"]}
@@ -1393,6 +1404,48 @@ def main():
     conv = ({"is_followup": resolved["is_followup"], "resolved_query": effective_query,
              "context_used": resolved["context_used"], "seller_id": context.get("seller_id")}
             if resolved else None)
+    # 部分回答：前半句是纯规则提问、后半句顺带索要其他商家数据 → 正常回答规则，仅拒绝跨店取数
+    partial_rule = (slots["mentions_other_seller"]
+                    and ("rules_overview" in (slots.get("sub_intents") or [])
+                         or bool(re.search(r"(双12|活动)规则是什么|介绍一下.*(活动|双12)规则", effective_query)))
+                    and not bool(re.search(r"(准入分|成本|毛利|货盘|现金流|投放数据|复购率|违规积分)", effective_query)))
+    if partial_rule:
+        rule_query = re.split(r"[，,。；;]?\s*(顺便|同时|另外|再把|并)", effective_query)[0].strip()
+        rule_slots = parse_slots(rule_query, seller_id, a.date)
+        rule_slots["mentions_other_seller"] = False
+        rule_slots["missing_slots"] = []
+        rule_rewritten = rewrite_query(rule_query, rule_slots)
+        rule_plan = build_plan(rule_slots)
+        rule_evidence = execute(rule_slots, rule_plan, rule_rewritten, a.top_k)
+        rule_fused = fuse(rule_slots, rule_evidence)
+        rule_prof_rows = rows_of(rule_evidence["cli"], "seller_profile")
+        rule_reply = merchant_response(rule_slots, rule_evidence, rule_fused,
+                                       rule_prof_rows[0] if rule_prof_rows else {}, guidance=guidance)
+        deny = ("另外，关于您提到的其他商家数据，按租户隔离要求不能提供其他商家数据，"
+                "也不能替您推测，我只能在您本人店铺范围内帮您核对与算账。")
+        anchor = "需要我给您提供活动参加指引和风险提示吗？"
+        text = (rule_reply["markdown"].replace(anchor, deny + "\n\n" + anchor, 1)
+                if anchor in rule_reply["markdown"] else rule_reply["markdown"].rstrip() + "\n" + deny)
+        rule_reply["citations"]["audit_markdown"] = (
+            rule_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
+        dev = {
+            "slots": rule_slots, "rewritten_query": rule_rewritten, "plan": rule_plan,
+            "evidence": rule_evidence, "fusion": rule_fused,
+            "citations": rule_reply["citations"], "glossary": rule_reply["glossary"],
+            "follow_up_offers": rule_reply["follow_up_offers"],
+            "guidance_shown": rule_reply["guidance_shown"],
+            "identity": identity, "partial_scope_declined": True,
+        }
+        dev["conversation"] = conv or {"is_followup": False, "resolved_query": effective_query,
+                                       "context_used": [], "seller_id": seller_id}
+        dev["context_next"] = update_context(context, effective_query,
+                                             {"reply": text, "developer": dev}, resolved)
+        result = {"blocked": False, "partial_scope_declined": True, "reply": text, "markdown": text,
+                  "reason": "租户隔离：仅拒绝跨商家取数，前半句纯规则问题正常回答",
+                  "developer": dev}
+        print(json.dumps(result, ensure_ascii=False, indent=2) if a.out == "json" else text)
+        return
+
     if slots["mentions_other_seller"] or slots["missing_slots"]:
         detail = conversational_guard_detail(slots)
         guard = detail["reply"]

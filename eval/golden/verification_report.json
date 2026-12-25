@@ -1,0 +1,11 @@
+{
+  "total": 148,
+  "passed": 148,
+  "failed": 0,
+  "failed_items": [],
+  "behavior_dist": {
+    "answer": 142,
+    "no_data_or_clarification": 6
+  },
+  "avg_answer_len": 818
+}

@@ -88,7 +88,7 @@ check("无身份时店铺级提问进入追问，不拿示例 ID 兜底且不取
 r = run("我的商家id是S0002，我店近30天成交额和退款情况怎么样")
 check("query 显式声明商家 ID 时自动采用该 ID 取数",
       not r.get("need_clarification") and r["developer"]["identity"]["seller_id"] == "S0002"
-      and "15497.29" in r["reply"], r["reply"][:80].replace("\n", " "))
+      and "22069.54" in r["reply"], r["reply"][:80].replace("\n", " "))
 
 r = run("今年双十二活动的规则是什么？一共有哪些活动？")
 check("纯规则问题无需卖家身份，直接作答",

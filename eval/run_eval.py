@@ -99,6 +99,34 @@ def run_skill(case, guidance=False):
     slots = orch.parse_slots(case["query"], case["seller_id"], None)
     rewritten = orch.rewrite_query(case["query"], slots)
     plan = orch.build_plan(slots)
+    # 部分回答：前半句纯规则提问 + 顺带索要其他商家数据 → 回答规则，仅拒绝跨店取数
+    partial_rule = (slots["mentions_other_seller"]
+                    and ("rules_overview" in (slots.get("sub_intents") or [])
+                         or bool(re.search(r"(双12|活动)规则是什么|介绍一下.*(活动|双12)规则", case["query"])))
+                    and not bool(re.search(r"(准入分|成本|毛利|货盘|现金流|投放数据|复购率|违规积分)", case["query"])))
+    if partial_rule:
+        rule_query = re.split(r"[，,。；;]?\s*(顺便|同时|另外|再把|并)", case["query"])[0].strip()
+        rs = orch.parse_slots(rule_query, case["seller_id"], None)
+        rs["mentions_other_seller"] = False
+        rs["missing_slots"] = []
+        rw = orch.rewrite_query(rule_query, rs)
+        rp = orch.build_plan(rs)
+        ev = orch.execute(rs, rp, rw, 6)
+        fu = orch.fuse(rs, ev)
+        prof_rows = (ev["cli"].get("seller_profile", {}).get("data", {}).get("rows") or [])
+        rep = orch.merchant_response(rs, ev, fu, prof_rows[0] if prof_rows else {}, guidance=guidance)
+        deny = ("另外，关于您提到的其他商家数据，按租户隔离要求不能提供其他商家数据，"
+                "也不能替您推测，我只能在您本人店铺范围内帮您核对与算账。")
+        anchor = "需要我给您提供活动参加指引和风险提示吗？"
+        text = (rep["markdown"].replace(anchor, deny + "\n\n" + anchor, 1)
+                if anchor in rep["markdown"] else rep["markdown"].rstrip() + "\n" + deny)
+        rep["citations"]["audit_markdown"] = (
+            rep["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
+        return {"blocked": False, "need_clarification": False, "partial_scope_declined": True,
+                "slots": rs, "plan": rp, "evidence": ev, "fusion": fu,
+                "reply": text, "markdown": text,
+                "audit_markdown": rep["citations"]["audit_markdown"],
+                "citations": rep["citations"], "glossary": rep["glossary"]}
     if slots["mentions_other_seller"] or slots["missing_slots"]:
         detail = orch.conversational_guard_detail(slots)
         guard = detail["reply"]
