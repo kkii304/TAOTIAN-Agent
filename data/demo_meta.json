@@ -1,0 +1,107 @@
+{
+  "seed": 20261225,
+  "sellers": 300,
+  "sku_total": 2351,
+  "date_range": [
+    "2026-11-26",
+    "2026-12-25"
+  ],
+  "row_counts": {
+    "mch_sellers": 300,
+    "sku_master": 2351,
+    "price_history_daily": 70530,
+    "txn_orders_daily": 70530,
+    "trf_traffic_daily": 70530,
+    "prm_promo_config": 893,
+    "inv_inventory_daily": 70530,
+    "ad_campaign_daily": 15840,
+    "cnt_content_daily": 5481,
+    "fin_cashflow_daily": 9000,
+    "crm_customer_summary": 237,
+    "rsk_compliance": 54,
+    "wiki_gap_log": 5,
+    "live_session_daily": 1230
+  },
+  "anomaly_seller_ids": {
+    "coupon_conflict": [
+      "S0001",
+      "S0002",
+      "S0003",
+      "S0004",
+      "S0005"
+    ],
+    "uncovered_coupon": [
+      "S0006",
+      "S0007",
+      "S0008",
+      "S0009",
+      "S0010"
+    ],
+    "min_price_violation": [
+      "S0001",
+      "S0002",
+      "S0003",
+      "S0004",
+      "S0005",
+      "S0006",
+      "S0007",
+      "S0008",
+      "S0009",
+      "S0010"
+    ],
+    "stockout": [
+      "S0011",
+      "S0012",
+      "S0013",
+      "S0014",
+      "S0015"
+    ],
+    "high_refund": [
+      "S0016",
+      "S0017",
+      "S0018",
+      "S0019",
+      "S0020"
+    ],
+    "roi_inflated": [
+      "S0021",
+      "S0022",
+      "S0023",
+      "S0024",
+      "S0025"
+    ],
+    "ctr_cvr_drop": [
+      "S0026",
+      "S0027",
+      "S0028",
+      "S0029",
+      "S0030"
+    ],
+    "cash_tight": [
+      "S0026",
+      "S0027",
+      "S0028",
+      "S0029",
+      "S0030"
+    ],
+    "admission_fail": [
+      "S0031",
+      "S0032",
+      "S0033",
+      "S0034",
+      "S0035",
+      "S0036",
+      "S0037",
+      "S0038",
+      "S0039",
+      "S0040"
+    ]
+  },
+  "sparse_coverage": {
+    "ad_campaign_daily": 176,
+    "cnt_content_daily": 101,
+    "crm_customer_summary": 237,
+    "rsk_compliance": 54,
+    "live_session_daily": 82
+  }
+}

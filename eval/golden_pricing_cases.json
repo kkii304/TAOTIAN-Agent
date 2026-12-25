@@ -1,0 +1,282 @@
+[
+  {
+    "name": "黄金算例-299平行优惠",
+    "input": {
+      "list_price": 299,
+      "cost_price": 130,
+      "store_coupon": 30,
+      "official_discount_rate": 0.15,
+      "cross_store_discount": 50,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 4.5,
+      "return_loss_per_order": 3.0,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 174.15,
+      "total_discount_rate": 0.4176,
+      "true_gross_margin": 0.1805,
+      "breakeven_roi": 12.42,
+      "decision": "按保本ROI+安全边际设止损"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "高毛利健康款",
+    "input": {
+      "list_price": 199,
+      "cost_price": 60,
+      "store_coupon": 20,
+      "official_discount_rate": 0.12,
+      "cross_store_discount": 30,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 4.0,
+      "return_loss_per_order": 2.5,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 125.12,
+      "total_discount_rate": 0.3713,
+      "true_gross_margin": 0.4385,
+      "breakeven_roi": 2.95,
+      "decision": "重点资源位，阶梯优惠冲排名"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "薄利危险款",
+    "input": {
+      "list_price": 99,
+      "cost_price": 62,
+      "store_coupon": 10,
+      "official_discount_rate": 0.12,
+      "cross_store_discount": 20,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 4.5,
+      "return_loss_per_order": 3.0,
+      "target_net_margin": 0.08
+    },
+    "expected": {
+      "final_price": 57.12,
+      "total_discount_rate": 0.423,
+      "true_gross_margin": -0.2467,
+      "breakeven_roi": null,
+      "decision": "立即退出/撤销报名，停投放"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "确定性亏损款",
+    "input": {
+      "list_price": 89,
+      "cost_price": 60,
+      "store_coupon": 15,
+      "official_discount_rate": 0.12,
+      "cross_store_discount": 20,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 5.0,
+      "return_loss_per_order": 4.0,
+      "target_net_margin": 0.08
+    },
+    "expected": {
+      "final_price": 43.32,
+      "total_discount_rate": 0.5133,
+      "true_gross_margin": -0.6228,
+      "breakeven_roi": null,
+      "decision": "立即退出/撤销报名，停投放"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "无跨店满减",
+    "input": {
+      "list_price": 259,
+      "cost_price": 110,
+      "store_coupon": 25,
+      "official_discount_rate": 0.05,
+      "cross_store_discount": 0,
+      "platform_fee_rate": 0.04,
+      "fulfillment_cost": 4.0,
+      "return_loss_per_order": 3.0,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 221.05,
+      "total_discount_rate": 0.1465,
+      "true_gross_margin": 0.4307,
+      "breakeven_roi": 3.02,
+      "decision": "重点资源位，阶梯优惠冲排名"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "T3档12%立减",
+    "input": {
+      "list_price": 399,
+      "cost_price": 180,
+      "store_coupon": 40,
+      "official_discount_rate": 0.12,
+      "cross_store_discount": 50,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 6.0,
+      "return_loss_per_order": 4.5,
+      "target_net_margin": 0.12
+    },
+    "expected": {
+      "final_price": 261.12,
+      "total_discount_rate": 0.3456,
+      "true_gross_margin": 0.2405,
+      "breakeven_roi": 8.3,
+      "decision": "按保本ROI+安全边际设止损"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "T1档1%立减",
+    "input": {
+      "list_price": 69,
+      "cost_price": 28,
+      "store_coupon": 5,
+      "official_discount_rate": 0.01,
+      "cross_store_discount": 10,
+      "platform_fee_rate": 0.02,
+      "fulfillment_cost": 3.5,
+      "return_loss_per_order": 2.0,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 53.31,
+      "total_discount_rate": 0.2274,
+      "true_gross_margin": 0.3515,
+      "breakeven_roi": 3.98,
+      "decision": "重点资源位，阶梯优惠冲排名"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "高退货类目",
+    "input": {
+      "list_price": 299,
+      "cost_price": 120,
+      "store_coupon": 30,
+      "official_discount_rate": 0.1,
+      "cross_store_discount": 40,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 6.0,
+      "return_loss_per_order": 15.0,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 199.1,
+      "total_discount_rate": 0.3341,
+      "true_gross_margin": 0.2618,
+      "breakeven_roi": 6.18,
+      "decision": "主推放量，适度加券换转化"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "3C低毛利",
+    "input": {
+      "list_price": 1299,
+      "cost_price": 1050,
+      "store_coupon": 50,
+      "official_discount_rate": 0.05,
+      "cross_store_discount": 100,
+      "platform_fee_rate": 0.02,
+      "fulfillment_cost": 8.0,
+      "return_loss_per_order": 5.0,
+      "target_net_margin": 0.08
+    },
+    "expected": {
+      "final_price": 1084.05,
+      "total_discount_rate": 0.1655,
+      "true_gross_margin": -0.0006,
+      "breakeven_roi": null,
+      "decision": "立即退出/撤销报名，停投放"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  },
+  {
+    "name": "仅官方立减",
+    "input": {
+      "list_price": 159,
+      "cost_price": 70,
+      "store_coupon": 0,
+      "official_discount_rate": 0.1,
+      "cross_store_discount": 0,
+      "platform_fee_rate": 0.03,
+      "fulfillment_cost": 4.0,
+      "return_loss_per_order": 2.5,
+      "target_net_margin": 0.1
+    },
+    "expected": {
+      "final_price": 143.1,
+      "total_discount_rate": 0.1,
+      "true_gross_margin": 0.4354,
+      "breakeven_roi": 2.98,
+      "decision": "重点资源位，阶梯优惠冲排名"
+    },
+    "source_doc_ids": [
+      "RAW-L1-004",
+      "SIM-RULE-005",
+      "SIM-GEN-001",
+      "SIM-GEN-002",
+      "SIM-THR-001"
+    ]
+  }
+]
