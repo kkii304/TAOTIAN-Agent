@@ -1,6 +1,6 @@
 {
   "version": "v3.0",
-  "compiled_at": "2026-12-25T15:03:43",
+  "compiled_at": "2026-12-25T16:04:39",
   "applied_links": {
     "SKU": [
       "CVR",
@@ -765,6 +765,11 @@
       "doc_id": "RAW-L1-019",
       "output": "30_general_knowledge/RAW-L1-019 千牛 9.0 官方发布：简洁、高效、普惠与移动端报名.md"
     },
+    "RAW-L1-020.md": {
+      "sha256": "8e8e574453bbcbc2",
+      "doc_id": "RAW-L1-020",
+      "output": "10_platform_rules/RAW-L1-020 2026 淘宝天猫双12狂欢节和双旦礼遇季招商规则（官方规则全文要点）.md"
+    },
     "RAW-L2-001.md": {
       "sha256": "2739ec8577bbfb27",
       "doc_id": "RAW-L2-001",
@@ -894,6 +899,16 @@
       "sha256": "282d406990632aea",
       "doc_id": "RAW-L2-026",
       "output": "20_expert_strategy/RAW-L2-026 2026 天猫618全网类目品牌战报与宠物美妆格局.md"
+    },
+    "RAW-L2-027.md": {
+      "sha256": "fe06196105401f8f",
+      "doc_id": "RAW-L2-027",
+      "output": "20_expert_strategy/RAW-L2-027 2026 天猫双12售卖时间变更与双旦连档节奏解读.md"
+    },
+    "RAW-L2-028.md": {
+      "sha256": "293e58f8d018a1d4",
+      "doc_id": "RAW-L2-028",
+      "output": "20_expert_strategy/RAW-L2-028 2026 淘宝天猫双12活动玩法清单与优惠叠加口径.md"
     },
     "SIM-GEN-001.md": {
       "sha256": "b939bd2348ceb947",
@@ -1235,6 +1250,11 @@
       "doc_id": "SIM-RULE-025",
       "output": "10_platform_rules/SIM-RULE-025 发货时效与包邮服务要求.md"
     },
+    "SIM-RULE-026.md": {
+      "sha256": "83ec4cfbe5b349e7",
+      "doc_id": "SIM-RULE-026",
+      "output": "10_platform_rules/SIM-RULE-026 2026 双12 活动规则总览：一共有哪些活动.md"
+    },
     "SIM-STRAT-001.md": {
       "sha256": "5f6f530a21e5b44d",
       "doc_id": "SIM-STRAT-001",
@@ -1479,6 +1499,11 @@
       "sha256": "f76d4b988bbe9fe8",
       "doc_id": "SIM-STRUCT-008",
       "output": "40_structured/SIM-STRUCT-008 类目退货率与备货参数基线.md"
+    },
+    "SIM-STRUCT-009.md": {
+      "sha256": "43b943326baccb19",
+      "doc_id": "SIM-STRUCT-009",
+      "output": "40_structured/SIM-STRUCT-009 2026 双12 活动清单与节奏表.md"
     },
     "SIM-THR-001.md": {
       "sha256": "60d1db0cb2db257f",

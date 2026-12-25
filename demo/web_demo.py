@@ -20,6 +20,8 @@ import agent_orchestrator as orch
 wiki_retrieve.load_docs = lru_cache(maxsize=1)(wiki_retrieve.load_docs)
 
 PRESETS = [
+    {"id": "rules", "tag": "活动规则总览", "label": "给我介绍一下2026年双十二活动的规则，一共有哪些活动？", "seller": "S0083",
+     "query": "给我介绍一下2026年双十二活动的规则，一共有哪些活动？"},
     {"id": "q6", "tag": "选品上货", "label": "老板，我这次双12该主推哪几款货？", "seller": "S0001",
      "query": "老板，我这次双12该主推哪几款货？"},
     {"id": "q1", "tag": "活动报名", "label": "双12活动怎么报名？我手机上千牛能直接报吗？", "seller": "S0001",

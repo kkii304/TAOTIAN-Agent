@@ -59,10 +59,10 @@ def default_offers(scene: str) -> list[dict]:
             [offer(q, q) for q in g[:2]])
 
 
-def greeting(slots: dict) -> str:
+def greeting(slots: dict, uses_shop_data: bool = False) -> str:
     if slots.get("mentions_other_seller"):
         return "你好！"
-    if slots.get("seller_id"):
+    if uses_shop_data and slots.get("seller_id"):
         return "你好！我按您店铺近 30 天的实际经营数据核对了一遍"
     return "你好！我帮您把平台规则和当期口径核对了一遍"
 
@@ -332,6 +332,38 @@ def block_q5(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_rules_overview() -> dict:
+    """活动规则与活动清单总览（纯 Wiki 口径，不拉店铺经营数据）。"""
+    conclusion = ("2026 年双十二不是一个单日活动，而是「双12狂欢节 + 双旦礼遇季」连档共 22 天，"
+                  "核心玩法是官方立减 1% / 5% / 12% 三档（单件直降、商家承担让利）；"
+                  "同期还有聚划算、超级立减等可并行场次，以及店铺券、品类券、88VIP、红包、国补等并行权益。")
+    rows = [
+        ["双12狂欢节", "12/04 20:00 ～ 12/14 23:59", "官方立减 1% / 5% / 12%", "第一段主活动，商家承担让利"],
+        ["双旦礼遇季", "12/15 00:00 ～ 12/25 23:59", "官方立减（沿用双12规则）", "次日 00:00 无缝连档，两段共 22 天"],
+        ["聚划算 / 超级立减", "以报名页为准", "并行报入", "聚划算售价与开卖时间须一致；超级立减售卖期按双12规则生效"],
+        ["百亿补贴 / 淘宝秒杀 / 天天热卖 / 天天特价", "活动周期内", "不得重复报名", "同商品已报入则无法参加或被清退"],
+        ["店铺券 / 商品券 / 品类券 / 88VIP / 超级红包 / 国补", "券与权益各自有效期", "并行权益（非独立招商活动）", "可与官方立减按平行优惠叠加，店铺级券同级互斥"],
+    ]
+    sug = [
+        "1. **报名窗口**：商品报名 11/23 12:00 ～ 12/06 19:59 已截止，但截止后新上架商品仍可报名；开卖前 2 小时与开卖后 1.5 小时暂停报名，具体以报名页公告为准。",
+        "2. **准入硬门槛**：Lv.5 及以上考核卖家 3 分钟人工响应率 ≥ 60%，商品体验分 ≥ 60 分、限售区域比例 < 20%，并按层级限制可报款数（Lv.1–Lv.2 为 3–5 款），平台择优录取。",
+        "3. **价格与价保**：11/22 ～ 12/25 校验期内，活动标价不得高于最低标价、普惠券后价不得高于最低普惠券后价；价保到 2027-01-01 23:59:59，期间降价要退差。",
+        "4. **叠加与口径**：官方立减可与单品券、店铺券、品类券叠加且上不封顶；网传「跨店满减满 300 减 40」等属于第三方消费攻略，2026 年官方招商玩法中并未列跨店满减，以结算页为准。",
+    ]
+    return {
+        "conclusion": conclusion,
+        "data_lead": "本次双十二的活动清单如下：",
+        "table": table(["活动 / 玩法", "时间", "主要规则", "与双12的关系"], rows),
+        "reason": "因为报名会先校验店铺资质与近 30 天最低价，所以给您几点提醒：",
+        "suggestions": sug,
+        "operation": "报名和查看实时档位可走千牛 → 营销中心 → 活动报名 / 招商中心。",
+        "offers": [offer("需要，发给我", "需要", guidance=True),
+                   offer("先不用，看别的", "先不用"),
+                   offer("按我店铺情况，这次双12报哪几款比较稳？", "按我店铺情况，这次双12报哪几款比较稳？"),
+                   offer("官方立减叠上店铺券，到手价和毛利怎么算？", "官方立减叠上店铺券，到手价和毛利怎么算？")],
+    }
+
+
 def block_q1(cli: dict, slots: dict) -> dict:
     prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
     comp = next(iter(orch.rows_of(cli, "compliance")), {})
@@ -581,7 +613,9 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         b["scene"] = scene
         blocks.append(b)
 
-    if "price_term" in si:
+    if "rules_overview" in si:
+        add("Q1", block_rules_overview())
+    elif "price_term" in si:
         add("Q2", block_price_term(cli))
     elif "price_strategy" in si:
         add("Q3", block_price_strategy(cli))
@@ -615,7 +649,8 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
 
     order = {s: i for i, s in enumerate(slots["scenes"])}
     blocks.sort(key=lambda b: order.get(b["scene"], 99))
-    lines = [greeting(slots) + "。", ""]
+    uses_shop_data = any(b["scene"] != "Q1" or "rules_overview" not in si for b in blocks)
+    lines = [greeting(slots, uses_shop_data) + "。", ""]
     # 先给结论；复合问题按场景加自然衔接词，不重复同样的标题
     for idx, b in enumerate(blocks):
         prefix = "**先说结论**：" if idx == 0 else (

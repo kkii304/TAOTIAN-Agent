@@ -16,6 +16,7 @@ v1.2 关键升级：
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -40,7 +41,8 @@ ROUTES = {
     "Q1": {"metrics": ["seller_profile"], "calc": False,
            "keywords": ["报名", "入口", "怎么参加", "怎么报", "报哪些", "报哪个", "参加", "截止", "准入",
                         "操作", "手机端", "语音", "无障碍", "千牛", "分期免息", "签约", "批量导入",
-                        "主账号", "怎么开", "怎么设置", "可以吗", "怎么办"]},
+                        "主账号", "怎么开", "怎么设置", "可以吗", "怎么办", "规则", "有哪些活动",
+                        "活动清单", "活动介绍", "双十二", "玩法", "招商", "什么时候开始", "活动节奏"]},
     "Q2": {"metrics": ["sku_list", "promo_config"], "calc": True,
            "keywords": ["叠加", "一起用", "互斥", "满减", "券", "最低价", "锁价", "到手价", "官方立减",
                         "同时报", "冲突", "超级立减"]},
@@ -65,9 +67,13 @@ ROUTES = {
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q1", "rules_overview",
+     r"(介绍.*(活动|双12|双十二|大促).*规则|活动规则|双十二.*规则|双\s*12.*规则|招商规则|"
+     r"有哪些活动|哪些活动|一共有哪些|活动清单|活动总览|玩法清单|活动玩法|活动时间|什么时候开始|什么时候结束|"
+     r"活动节奏|连档|一起报|双旦礼遇季.*规则|报名窗口|活动介绍)"),
     ("Q2", "price_term", r"(活动价和普惠券后价|券后价.*区别|活动价.*区别|口径区别)"),
     ("Q3", "price_strategy", r"(活动价要不要|活动价.*日常|定价策略|降价幅度|活动价.*低|日常价.*活动价)"),
-    ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同)"),
+    ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同|到手多少钱|凑一起.*到手|券.*到手.*多少|一起用.*到手)"),
     ("Q2", "coupon_list", r"(有哪些券|优惠券清单|券列表|我的券|哪些.*券|锁价|券.*有效期|活动.*券|设置优惠券)"),
     ("Q2", "price_floor", r"(最低价|破价|券后价基线|历史最低|最低普惠)"),
     ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
@@ -114,12 +120,14 @@ SUB_INTENT_METRICS = {
     "compliance": ["compliance", "seller_profile"],
     "gmv_diag": ["orders", "traffic", "sku_profit"],
     "shop_score": ["seller_profile", "compliance"],
+    "rules_overview": [],
     "admission": ["seller_profile", "compliance"],
     "reject_fix": ["seller_profile", "compliance", "promo_config"],
-    "operation": ["seller_profile"],
+    "operation": ["seller_profile", "compliance"],
 }
 
-ACTIVITIES = ["双12", "双 12", "超级立减", "天天满减", "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
+ACTIVITIES = ["双12狂欢节", "双12", "双 12", "双十二", "双旦礼遇季", "超级立减", "天天满减",
+              "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
 REQUIRED_SELLER_SCENES = {"Q2", "Q3", "Q4", "Q5", "Q6", "Q7"}
 CALC_SCENES = {"Q2", "Q3", "Q4", "Q5"}
 SHOP_COUPONS = {"店铺券", "商品券"}
@@ -166,6 +174,17 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     scenes = sorted(set(scenes), key=lambda s: int(s[1:]))
 
     # ---- 消歧规则：避免关键词重叠导致答非所问 ----
+    # 0a) 「介绍活动规则 / 一共有哪些活动」是纯规则总览，不串店铺算价与明细
+    #     但「往年规则还能用吗 / 怎么叠加」属于过期裁决或叠加规则，不走总览
+    if "rules_overview" in sub_intents and (
+            re.search(r"往年|去年|旧版|过期|怎么叠加|能叠加|一起用|互斥|冲突|同时报", query)
+            or any(s != "Q1" for s in scenes)
+            or bool({"combo_calc", "coupon_list", "profit_calc", "stock_advice", "ad_plan",
+                     "product_table", "compliance", "gmv_diag", "price_reverse"} & set(sub_intents))):
+        sub_intents = [s for s in sub_intents if s != "rules_overview"]
+    if "rules_overview" in sub_intents:
+        scenes = ["Q1"]
+        sub_intents = ["rules_overview"]
     # 0) 口径/策略咨询只留对应场景，不渲染单品算价
     if "price_term" in sub_intents:
         scenes = ["Q2"]
@@ -261,8 +280,9 @@ def build_plan(slots: dict) -> dict:
         focus.update(SUB_INTENT_METRICS.get(si, []))
     # 子意图依赖的 metric 必须真正进入取数计划（否则渲染层拿到空数据）
     metrics.update(focus)
+    db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
     calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
-              "--date", slots["date_range"]] for x in sorted(metrics)]
+              "--date", slots["date_range"]] + db_args for x in sorted(metrics)]
     if CALC_SCENES & set(slots["scenes"]):
         calls.append(["python", str(CALC), "--input", "<case.json>"])
     return {"tasks": tasks, "metrics": sorted(metrics), "focus_metrics": sorted(focus),
@@ -270,8 +290,9 @@ def build_plan(slots: dict) -> dict:
 
 
 def fetch_cli(seller_id: str, metric: str, date_range: str) -> dict:
+    db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
     cmd = [sys.executable, str(CLI), "--seller-id", seller_id,
-           "--metric", metric, "--date", date_range, "--limit", "120"]
+           "--metric", metric, "--date", date_range, "--limit", "120"] + db_args
     r = run_cmd(cmd)
     if not r["ok"]:
         return {"metric": metric, "ok": False, "error": r["error"]}

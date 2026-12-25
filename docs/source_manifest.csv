@@ -1,4 +1,4 @@
-﻿doc_id,title,layer,source_level,source_url,effective_date,expire_date,applicable_scene,authority,crawl_date,file,note
+doc_id,title,layer,source_level,source_url,effective_date,expire_date,applicable_scene,authority,crawl_date,file,note
 RAW-L1-001,天猫优惠券叠加规则,platform_rules,L1,https://helpcenter.tmall.com/servicehall/knowledge_detail?knowledgeId=6649173,2026-03-10,2027-03-10,优惠券;叠加规则;核销,95,2026-12-25,RAW-L1-001.md,采集日期：2026-12-25
 RAW-L1-002,最低价规则解读,platform_rules,L1,https://helpcenter.tmall.com/servicehall/knowledge_detail?knowledgeId=20791068,2025-07-21,2027-12-31,最低价;活动层级;价格校验,95,2026-12-25,RAW-L1-002.md,采集日期：2026-12-25
 RAW-L1-003,优惠券使用规则（多件核销升级）,platform_rules,L1,https://helpcenter.tmall.com/servicehall/knowledge_detail?knowledgeId=20513621,2025-02-18,2027-12-31,优惠券核销;多件优惠;价保,95,2026-12-25,RAW-L1-003.md,采集日期：2026-12-25
@@ -196,3 +196,8 @@ SIM-THR-009,价格力与优惠竞争力阈值,expert_strategy,L3,自编模拟（
 SIM-THR-010,中小商家现金流与资损警戒线,expert_strategy,L3,自编模拟（基于公开信息整理）,2026-11-01,2027-12-31,现金流;资损;小商家;决策阈值,40,2026-12-25,SIM-THR-010.md,采集日期：2026-12-25
 SIM-THR-011,大促三阶段量化盯盘阈值,expert_strategy,L3,自编模拟（基于公开信息整理）,2026-11-01,2027-12-31,盯盘;蓄水期;爆发期;决策阈值,40,2026-12-25,SIM-THR-011.md,采集日期：2026-12-25
 SIM-THR-012,营销专家决策阈值一页速查表,expert_strategy,L3,自编模拟（基于公开信息整理）,2026-11-01,2027-12-31,决策阈值;速查;毛利率;投放费率,40,2026-12-25,SIM-THR-012.md,采集日期：2026-12-25
+RAW-L1-020,2026 淘宝天猫双12狂欢节和双旦礼遇季招商规则（官方规则全文要点）,platform_rules,L1,https://qn.taobao.com/headline/news/10730966,2026-11-23,2027-01-01,双12;双12狂欢节;双旦礼遇季;官方立减;活动报名;价保;最低价校验;招商准入,95,2026-12-25,RAW-L1-020.md,采集日期：2026-12-25
+RAW-L2-027,2026 天猫双12售卖时间变更与双旦连档节奏解读,expert_strategy,L2,https://www.topnews.cn/news/1451DFE044B14A79,2026-11-25,2026-12-31,双12;双12狂欢节;双旦礼遇季;连档;活动时间;官方立减,75,2026-12-25,RAW-L2-027.md,采集日期：2026-12-25
+RAW-L2-028,2026 淘宝天猫双12活动玩法清单与优惠叠加口径,expert_strategy,L2,https://www.maigoo.com/goomai/748578.html,2026-11-28,2026-12-31,双12;活动清单;活动玩法;优惠券;88VIP;红包;国补;叠加互斥,70,2026-12-25,RAW-L2-028.md,采集日期：2026-12-25
+SIM-RULE-026,2026 双12 活动规则总览：一共有哪些活动,platform_rules,L3,基于 RAW-L1-020 / RAW-L2-027 / RAW-L2-028 与 14 表数据字段口径重组整理（演示口径）,2026-11-23,2027-01-01,双12;活动清单;活动总览;活动规则;双旦礼遇季;官方立减;报名准入,45,2026-12-25,SIM-RULE-026.md,采集日期：2026-12-25
+SIM-STRUCT-009,2026 双12 活动清单与节奏表,structured,L3,基于 RAW-L1-020 / RAW-L2-027 / RAW-L2-028 结构化整理,2026-11-23,2027-01-01,双12;活动清单;活动总览;双旦礼遇季;结构化,45,2026-12-25,SIM-STRUCT-009.md,采集日期：2026-12-25

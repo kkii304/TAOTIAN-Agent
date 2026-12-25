@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ORCH = ROOT / "skills" / "merchant-marketing-agent" / "scripts" / "agent_orchestrator.py"
 
 DEMOS = [
+    ("活动规则总览｜给我介绍一下2026年双十二活动的规则，一共有哪些活动？（S0083）",
+     ["--seller-id", "S0083", "--query", "给我介绍一下2026年双十二活动的规则，一共有哪些活动？"]),
     ("选品上货｜老板，我这次双12该主推哪几款货？（S0001）",
      ["--seller-id", "S0001", "--query", "老板，我这次双12该主推哪几款货？"]),
     ("活动报名｜双12活动怎么报名？我手机上千牛能直接报吗？（S0001）",

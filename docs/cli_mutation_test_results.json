@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-12-25 16:22:12",
+  "elapsed_sec": 59.9,
+  "total": 27,
+  "passed": 27,
+  "failed": 0,
+  "prod_db_sha256": "3bc83617a09f07f8f8d7c544c43b401368525f7d10841d1e2db2c48baaa38fe9",
+  "test_db": "D:\\淘天面试项目\\data\\taotian_demo_cli_test.db",
+  "test_db_sha256_restored": true,
+  "checks": [
+    {
+      "id": "T01",
+      "title": "写入 CLI 拒绝写生产演示库",
+      "action": "insert -> data/taotian_demo.db",
+      "pass": true,
+      "evidence": "拒绝执行：默认禁止写生产演示库 data/taotian_demo.db，请使用隔离测试库副本"
+    },
+    {
+      "id": "T02",
+      "title": "只读取数连接不可写",
+      "action": "mode=ro probe",
+      "pass": true,
+      "evidence": "attempt to write a readonly database"
+    },
+    {
+      "id": "T03",
+      "title": "基线：无投放商家稀疏表返回 available:false",
+      "action": "read ad_daily S0012",
+      "pass": true,
+      "evidence": "该商家在稀疏表中无记录（未开展此项业务）"
+    },
+    {
+      "id": "T04",
+      "title": "INSERT 新增店铺券后 CLI 立即取到新券",
+      "action": "insert prm_promo_config",
+      "pass": true,
+      "evidence": "行数 4→5；新券面额=80.0"
+    },
+    {
+      "id": "T05",
+      "title": "Agent 券清单与组合叠加立即纳入新券",
+      "action": "agent Q2 combo_calc",
+      "pass": true,
+      "evidence": "回复包含 80 元券=True；含到手价=True"
+    },
+    {
+      "id": "T06",
+      "title": "租户隔离：S0002 看不到 S0001 新增券",
+      "action": "read promo_config S0002",
+      "pass": true,
+      "evidence": "S0002 券表不含 TEST-P-001"
+    },
+    {
+      "id": "T07",
+      "title": "UPDATE 修改券面额后 CLI 立即取到新值",
+      "action": "update face_value 80→120",
+      "pass": true,
+      "evidence": "face_value=120.0"
+    },
+    {
+      "id": "T08",
+      "title": "Agent 券组合重新按新面额算账",
+      "action": "agent Q2 combo_calc",
+      "pass": true,
+      "evidence": "回复包含 120 元券=True"
+    },
+    {
+      "id": "T09",
+      "title": "DELETE 删除券后 CLI 立即不再返回",
+      "action": "delete prm_promo_config",
+      "pass": true,
+      "evidence": "行数恢复到 4"
+    },
+    {
+      "id": "T10",
+      "title": "INSERT 广告记录后稀疏表从 available:false 切为 true",
+      "action": "insert ad_campaign_daily",
+      "pass": true,
+      "evidence": "available=True；有效投产比=1.5"
+    },
+    {
+      "id": "T11",
+      "title": "Agent 从稀疏跳过切换为投放复盘",
+      "action": "agent Q5 ad_plan",
+      "pass": true,
+      "evidence": "不再跳过=True；给出投放分析=True"
+    },
+    {
+      "id": "T12",
+      "title": "UPDATE 有效投产比后 CLI 立即取到新值",
+      "action": "update roi_effective 1.5→0.8",
+      "pass": true,
+      "evidence": "roi_effective=0.8"
+    },
+    {
+      "id": "T13",
+      "title": "Agent 按新投产比给出止损判断",
+      "action": "agent Q5 ad_plan",
+      "pass": true,
+      "evidence": "回复包含 0.8=True"
+    },
+    {
+      "id": "T14",
+      "title": "DELETE 广告记录后恢复稀疏 available:false",
+      "action": "delete ad_campaign_daily",
+      "pass": true,
+      "evidence": "该商家在稀疏表中无记录（未开展此项业务）"
+    },
+    {
+      "id": "T15",
+      "title": "INSERT 违规记录后 CLI 立即取到新记录",
+      "action": "insert rsk_compliance S0001",
+      "pass": true,
+      "evidence": "violation_points=12"
+    },
+    {
+      "id": "T16",
+      "title": "Agent 报名回答立即识别新增风险项",
+      "action": "agent Q1 operation",
+      "pass": true,
+      "evidence": "含风险项=True"
+    },
+    {
+      "id": "T17",
+      "title": "UPDATE 违规积分后 CLI 立即取到新值",
+      "action": "update violation_points 12→3",
+      "pass": true,
+      "evidence": "violation_points=3"
+    },
+    {
+      "id": "T18",
+      "title": "DELETE 违规记录后恢复稀疏状态",
+      "action": "delete rsk_compliance",
+      "pass": true,
+      "evidence": "该商家在稀疏表中无记录（未开展此项业务）"
+    },
+    {
+      "id": "T19",
+      "title": "INSERT 新日期订单后指定日期窗口立即可见",
+      "action": "insert txn_orders_daily 2026-12-26",
+      "pass": true,
+      "evidence": "窗口内 pay_orders=5；默认窗口不含该日期"
+    },
+    {
+      "id": "T20",
+      "title": "UPDATE 订单量后 CLI 立即取到新值",
+      "action": "update pay_orders 5→25",
+      "pass": true,
+      "evidence": "pay_orders=25；effective_amount=3475.0"
+    },
+    {
+      "id": "T21",
+      "title": "DELETE 新日期订单后该窗口恢复无数据",
+      "action": "delete txn_orders_daily",
+      "pass": true,
+      "evidence": "该商家在指定条件下无数据（不得补0或编造）"
+    },
+    {
+      "id": "T22",
+      "title": "INSERT 新 SKU 后 CLI sku_list 立即取到",
+      "action": "insert sku_master",
+      "pass": true,
+      "evidence": "SKU 数 4→5"
+    },
+    {
+      "id": "T23",
+      "title": "Agent 选品售卖数据表立即纳入新 SKU",
+      "action": "agent Q6 product_table",
+      "pass": true,
+      "evidence": "回复包含 S0001-SKU99=True"
+    },
+    {
+      "id": "T24",
+      "title": "UPDATE 标价为新 SKU 后 CLI 立即取到新值",
+      "action": "update list_price 199→299",
+      "pass": true,
+      "evidence": "list_price=299.0"
+    },
+    {
+      "id": "T25",
+      "title": "DELETE 新 SKU 后恢复基线 SKU 数",
+      "action": "delete sku_master",
+      "pass": true,
+      "evidence": "SKU 数恢复到 4"
+    },
+    {
+      "id": "T26",
+      "title": "INSERT 知识缺口日志后 CLI 立即取到",
+      "action": "insert wiki_gap_log",
+      "pass": true,
+      "evidence": "行数 1→2"
+    },
+    {
+      "id": "T27",
+      "title": "生产库零改动、测试库回滚至基线",
+      "action": "sha256 + 行数复核",
+      "pass": true,
+      "evidence": "生产库哈希一致=True；测试库哈希一致=True"
+    }
+  ]
+}

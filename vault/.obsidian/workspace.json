@@ -11,17 +11,10 @@
             "id": "c2c9b87038507177",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "40_structured/SIM-STRUCT-008 类目退货率与备货参数基线.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "SIM-STRUCT-008 类目退货率与备货参数基线"
+              "title": "新标签页"
             }
           }
         ]
@@ -175,20 +168,41 @@
   },
   "active": "c2c9b87038507177",
   "lastOpenFiles": [
-    "30_general_knowledge/SIM-OPS-007 价保服务与退差查询.md",
-    "30_general_knowledge/SIM-GEN-002 保本 ROI 与可承受投放费率.md",
-    "30_general_knowledge/RAW-L1-016 分期免息活动报名操作指南（千牛头条官方）.md",
-    "50_concepts/concept-备货系数.md",
-    "30_general_knowledge/SIM-GEN-003 转化率、点击率、客单价与 UV 价值.md",
-    "30_general_knowledge/RAW-L2-013 千牛无障碍模式（页面讲述人模式）设置与交叉印证.md",
-    "30_general_knowledge/RAW-L1-013 千牛语音通话视频通话功能官方使用说明.md",
-    "50_concepts/concept-0元单分摊.md",
-    "50_concepts/concept-百亿补贴.md",
-    "50_concepts/concept-保本单量.md",
-    "50_concepts/concept-边际ROI.md",
-    "02_来源分级与冲突裁决.md",
+    "80_faq/FAQ-Q1-010 给我介绍一下2026年双十二活动的规则，一共有哪些活动？.md",
+    "70_entities/entity-双旦礼遇季.md",
+    "40_structured/campaign_2026d12_catalog.csv",
+    "40_structured/SIM-STRUCT-009 2026 双12 活动清单与节奏表.md",
+    "10_platform_rules/SIM-RULE-026 2026 双12 活动规则总览：一共有哪些活动.md",
+    "20_expert_strategy/RAW-L2-028 2026 淘宝天猫双12活动玩法清单与优惠叠加口径.md",
+    "20_expert_strategy/RAW-L2-027 2026 天猫双12售卖时间变更与双旦连档节奏解读.md",
+    "10_platform_rules/RAW-L1-020 2026 淘宝天猫双12狂欢节和双旦礼遇季招商规则（官方规则全文要点）.md",
+    "20_expert_strategy/SIM-STRAT-044 GMV 与净成交差异及退款环节排查口径.md",
+    "20_expert_strategy/SIM-STRAT-043 现金流与回款账期预警口径.md",
+    "20_expert_strategy/SIM-STRAT-042 活动券清单与组合叠加测算 SOP.md",
+    "20_expert_strategy/SIM-STRAT-041 违规积分与风控合规自查口径.md",
+    "20_expert_strategy/SIM-STRAT-040 老客复购与 CLV 运营口径.md",
+    "90_gap_log/gap-20261225-102647.md",
     "lint_report.md",
     "conflicts.md",
-    "01_导航_按场景.md"
+    "compile_changelog.md",
+    "INDEX.md",
+    "90_gap_log/README.md",
+    "90_gap_log",
+    "80_faq/FAQ-Q5-009 大促结束后怎么复盘真实盈亏与复购？.md",
+    "80_faq/FAQ-Q5-008 素材疲劳了怎么办？内容怎么复盘？.md",
+    "80_faq/FAQ-Q5-007 人群怎么圈选？OAIPL 怎么倒推拉新量？.md",
+    "80_faq/FAQ-Q5-006 行业真实投放基准是多少？能直接照搬吗？.md",
+    "80_faq/FAQ-Q5-005 大促不同阶段怎么盯盘、怎么调预算？.md",
+    "80_faq/FAQ-Q5-004 蓄水期加购成本多少算达标？.md",
+    "80_faq/FAQ-Q5-003 点击率或转化率突然异常，怎么定位问题？.md",
+    "80_faq/FAQ-Q5-002 「ROI 低于 3 就砍」对不对？新品冷启动怎么投？.md",
+    "80_faq",
+    "70_entities",
+    "50_concepts",
+    "40_structured/stock_params.yaml",
+    "40_structured/real_2026_campaign_metrics.csv",
+    "40_structured/min_price_inclusion_matrix.yaml",
+    "40_structured/gross_margin_decision.csv",
+    "40_structured/formulas.yaml"
   ]
 }

@@ -5,7 +5,7 @@ description: 面向淘宝/天猫商家的营销专家 Agent Skill。商家用自
 
 # merchant-marketing-agent · 商家营销专家 Agent Skill
 
-> 版本 `v1.3`｜依赖 `wiki-compiler v3.0` 编译产物、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
+> 版本 `v1.4`｜依赖 `wiki-compiler v3.0` 编译产物（179 篇 raw，含 `RAW-L1-020` 官方双12招商规则与 `SIM-RULE-026` / `SIM-STRUCT-009` 活动总览）、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
 > 核心分工：**RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释**
 > 输出铁律：**问什么答什么，未命中的意图一律不取数、不计算、不输出；商家看到的是自然对话，依据与溯源只留在 JSON 开发者视图**
 
@@ -57,7 +57,7 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 |---|---|---|---|
 | `seller_id` | 定价/备货/投放类**必填** | 会话身份或显式提供，格式 `S\d{4}` | `S0001` |
 | `scene` | 必填 | 意图分类 Q1–Q7；**无法分类时必须追问，禁止默认 Q1** | `Q3 定价与利润` |
-| `sub_intents` | 必填 | 子意图白名单（如 `coupon_list`/`combo_calc`/`stock_table`/`customer`）；取数、计算与渲染均按此裁剪 | `["combo_calc", "stack_rule"]` |
+| `sub_intents` | 必填 | 子意图白名单（如 `rules_overview`/`coupon_list`/`combo_calc`/`stock_table`/`customer`）；取数、计算与渲染均按此裁剪 | `["rules_overview"]` |
 | `activity` | Q1/Q2/Q3 必填 | 活动名归一（双12/超级立减/天天满减/商品速爆/秒杀） | `2026 双12` |
 | `sku_id` | 单品级算账必填；店铺级可省 | query 或 `sku_list` 召回 | `S0001-SKU04` |
 | `date_range` | 复盘类必填，缺省用近 30 天 | query 或数据字典默认窗口 | `2026-11-26:2026-12-25` |
@@ -75,7 +75,7 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
-| Q1 参与入口与操作 | `10_platform_rules` + `30_general_knowledge` + 操作类 `SIM-OPS-*` + `80_faq` | `seller_profile`（准入指标） | 无 |
+| Q1 参与入口与操作 / 活动规则总览 | `10_platform_rules`（`RAW-L1-020`、`SIM-RULE-026`）+ `40_structured/campaign_2026d12_catalog.csv` + `70_entities` + `80_faq/FAQ-Q1-010` | `rules_overview` 纯规则不取店铺数据；报名准入类取 `seller_profile` | 无 |
 | Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` + `SIM-STRAT-042`（券清单与组合叠加 SOP） | `sku_list`、`promo_config` | 仅问券清单时不测算；问「叠加/组合」时从 `promo_config` 取有效期内达门槛券、判互斥、枚举合法组合逐组 `calc_sku` |
 | Q3 定价与利润 | `10_platform_rules` + `20_expert_strategy`（毛利率分档阈值）+ `40_structured/formulas.yaml` | `sku_profit`、`price_history`、`orders`、`seller_profile` | `calc_sku` + `scenario_analysis` |
 | Q4 备货与补货 | `20_expert_strategy` + `40_structured/stock_params.yaml`、`category_return_baseline.csv` | `inventory`、`orders`、`sku_list` | 备货区间与补货触发阈值 |
@@ -114,10 +114,10 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 
 ### Step 5 · 生成个性化输出（对话式商家回答 + 开发者依据）
 
-**双通道输出（v1.3）**：`merchant_reply.py` 生成商家可见的自然对话，`developer` JSON 保存全部依据；**商家正文不得出现 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`、依据表、裁决说明、内部表名或「## 1. 结论与动作」等四段标题**。四段审计版仅作为 `developer.citations.audit_markdown` 或 `--out audit` 供开发者与评测核验。
+**双通道输出（v1.4）**：`merchant_reply.py` 生成商家可见的自然对话，`developer` JSON 保存全部依据；**商家正文不得出现 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`、依据表、裁决说明、内部表名或「## 1. 结论与动作」等四段标题**。四段审计版仅作为 `developer.citations.audit_markdown` 或 `--out audit` 供开发者与评测核验。
 
 **对话组织顺序**：
-1. 先问好并按是否用到店铺数据自然承接（`你好！我按您店铺近 30 天的实际经营数据核对了一遍`）
+1. 先问好并按是否用到店铺数据自然承接（用到店铺数据：`你好！我按您店铺近 30 天的实际经营数据核对了一遍`；纯规则总览：`你好！我帮您把平台规则和当期口径核对了一遍`）
 2. **先说结论**：一句话直答；复合 query 用「关于报名 / 关于价格 / 关于备货」分条衔接
 3. 讲理由时用真实客服口吻引出数据：「以下是您店铺所有商品 30 天内的售卖数据」「本次优惠券如下」「下面是这款商品的成本和优惠拆解」
 4. 「因为……所以给您以下几点建议：」——**只输出有数据、非空、与命中子意图相关的条目**，例如没有「引流慎用」的商品就整条不列，没有滞销款就不列清仓建议，稀疏表无记录就不列对应建议

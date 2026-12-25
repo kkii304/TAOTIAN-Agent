@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from phase3_schema import ROOT, SCHEMA
 
-DB_PATH = ROOT / "data" / "taotian_demo.db"
+DB_PATH = Path(os.getenv("TAOTIAN_DB_PATH", str(ROOT / "data" / "taotian_demo.db")))
 
 # metric -> (table, 说明, 是否稀疏)
 METRICS = {
@@ -109,10 +109,17 @@ def main():
     p.add_argument("--date", help="日期范围 YYYY-MM-DD:YYYY-MM-DD（仅日粒度表生效）")
     p.add_argument("--limit", type=int, default=100)
     p.add_argument("--backend", choices=["sqlite", "mysql"], default="sqlite")
+    p.add_argument("--db", help="SQLite 数据库路径（默认 data/taotian_demo.db 或环境变量 TAOTIAN_DB_PATH；仍以只读模式打开）")
     p.add_argument("--explain", action="store_true", help="只打印 SQL 与口径，不执行")
     p.add_argument("--format", choices=["json", "csv"], default="json")
     args = p.parse_args()
 
+    global DB_PATH
+    if args.db:
+        candidate = Path(args.db).resolve()
+        if candidate.suffix.lower() != ".db" or not candidate.is_file():
+            raise SystemExit("拒绝执行：--db 必须指向已存在的 .db 文件")
+        DB_PATH = candidate
     if not re.fullmatch(r"S\d{4}", args.seller_id):
         raise SystemExit("拒绝执行：--seller-id 必须为 S + 4 位数字（租户隔离校验失败）")
     if args.date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}", args.date):
