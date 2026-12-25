@@ -1,8 +1,8 @@
 # golden_v1 严格隔离评测报告
 
-> 运行时间：2026-12-26 00:32:01
+> 运行时间：2026-12-26 00:32:56
 > golden_version：`golden_v1` ｜ golden_sha256：`bcee2c7aaf16b10950e0d147a8d27b5dcb3b948cc59c286228b4120306dea856`
-> db_sha256：`22c1635fcbb74680046a4b9aed6f7f98880af9dcbb7c0ea06f18f308010226f4` ｜ code_commit：`ec13a693a6490823560b6b8ff85b5b66832e9233`
+> db_sha256：`22c1635fcbb74680046a4b9aed6f7f98880af9dcbb7c0ea06f18f308010226f4` ｜ code_commit：`6640cde9f2aabb380bb46b0274b17b0bb72a3ef5`
 > 拆卷：`questions.jsonl` 给被测进程；`golden_answers.json` 仅在全部实跑落盘后加载
 
 ## 独立核验与防自证说明
