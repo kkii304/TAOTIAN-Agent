@@ -23,10 +23,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wiki_retrieve import SCENE_MAP, retrieve, tokenize
-
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "scripts"))
+from wiki_retrieve import SCENE_MAP, retrieve, tokenize
+from pricing_calc import calc_sku
+
 CLI = ROOT / "scripts" / "mysql_cli.py"
 CALC = ROOT / "scripts" / "pricing_calc.py"
 GAP_DIR = ROOT / "vault" / "90_gap_log"
@@ -35,7 +37,9 @@ DEFAULT_DATE = "2026-11-26:2026-12-25"
 # 场景 -> 需要的 CLI metric 与是否走确定性计算
 ROUTES = {
     "Q1": {"metrics": ["seller_profile"], "calc": False,
-           "keywords": ["报名", "入口", "怎么参加", "怎么报", "报哪些", "报哪个", "参加", "截止", "准入", "操作", "手机端", "语音", "无障碍", "千牛"]},
+           "keywords": ["报名", "入口", "怎么参加", "怎么报", "报哪些", "报哪个", "参加", "截止", "准入",
+                        "操作", "手机端", "语音", "无障碍", "千牛", "分期免息", "签约", "批量导入",
+                        "主账号", "怎么开", "怎么设置", "可以吗", "怎么办"]},
     "Q2": {"metrics": ["sku_list", "promo_config"], "calc": True,
            "keywords": ["叠加", "一起用", "互斥", "满减", "券", "最低价", "锁价", "到手价", "官方立减",
                         "同时报", "冲突", "超级立减"]},
@@ -48,9 +52,13 @@ ROUTES = {
     "Q5": {"metrics": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"], "calc": True,
            "keywords": ["roi", "投产", "直通车", "投放", "预算", "投多少", "止损", "acos", "tacos",
                         "ctr", "cvr", "复盘", "直播", "内容素材", "素材疲劳", "获客成本", "投流"]},
+    "Q6": {"metrics": ["sku_profit", "orders", "inventory", "sku_list", "promo_config"], "calc": False,
+           "keywords": ["上什么货", "上货", "选品", "货盘", "卖什么", "挑货", "主推哪", "哪些商品",
+                        "该上", "卖哪", "进货", "报品"]},
 }
 ACTIVITIES = ["双12", "双 12", "超级立减", "天天满减", "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
-REQUIRED_SELLER_SCENES = {"Q3", "Q4", "Q5"}
+REQUIRED_SELLER_SCENES = {"Q3", "Q4", "Q5", "Q6"}
+CALC_SCENES = {"Q2", "Q3", "Q4", "Q5"}
 
 
 def run_cmd(cmd: list, timeout: int = 45):
@@ -71,8 +79,6 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     for scene, cfg in ROUTES.items():
         scores[scene] = sum(1 for kw in cfg["keywords"] if kw.lower() in q)
     scenes = [s for s, v in sorted(scores.items(), key=lambda kv: -kv[1]) if v > 0]
-    if not scenes:
-        scenes = ["Q1"]
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
@@ -82,12 +88,14 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     asks_other = [x for x in re.findall(r"S\d{4}", query.upper()) if x != seller_id]
     slots = {
         "raw_query": query, "seller_id": seller_id, "scenes": scenes,
-        "primary_scene": scenes[0], "activity": activity,
+        "primary_scene": scenes[0] if scenes else "未知", "activity": activity,
         "sku_ids": sku_ids, "date_range": date_range or DEFAULT_DATE,
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other),
         "unknown_new_activity": unknown_new_activity,
     }
     missing = []
+    if not scenes:
+        missing.append("意图不明确（请说明想问选品上货、报名入口、优惠叠加、定价利润、备货补货还是投放复盘；我不会默认猜测）")
     if need_seller and not seller_id:
         missing.append("seller_id（涉及店铺经营数据，须确认商家身份）")
     if seller_id and not re.fullmatch(r"S\d{4}", seller_id):
@@ -108,6 +116,8 @@ def rewrite_query(query: str, slots: dict) -> str:
     """Step 1 输出：清洗后的检索 query，保留业务实体，不注入预测性措辞。"""
     q = re.sub(r"S\d{4}", "", query)
     q = re.sub(r"\s+", " ", q).strip()
+    if "Q6" in slots["scenes"]:
+        return f"{q} 选品 报品 货盘分层"
     if slots["activity"].startswith("2026 双12"):
         q = f"{q} 2026 双12"
     return q
@@ -125,10 +135,11 @@ def build_plan(slots: dict) -> dict:
         metrics.update(m)
         tasks.append({"scene": scene, "scene_name": SCENE_MAP[scene],
                       "wiki": True, "metrics": m, "calc": cfg["calc"]})
-    return {"tasks": tasks, "metrics": sorted(metrics),
-            "calls": [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
-                       "--date", slots["date_range"]] for x in sorted(metrics)] +
-                     [["python", str(CALC), "--input", "<case.json>"]]}
+    calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
+              "--date", slots["date_range"]] for x in sorted(metrics)]
+    if CALC_SCENES & set(slots["scenes"]):
+        calls.append(["python", str(CALC), "--input", "<case.json>"])
+    return {"tasks": tasks, "metrics": sorted(metrics), "calls": calls}
 
 
 def fetch_cli(seller_id: str, metric: str, date_range: str) -> dict:
@@ -232,11 +243,11 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
             except Exception as e:
                 (wiki_hits if kind == "wiki" else cli)[key] = {"ok": False, "error": str(e)}
 
-    if slots["seller_id"] and any(t["calc"] for t in plan["tasks"]):
+    if slots["seller_id"] and (CALC_SCENES & set(slots["scenes"])):
         case_bundle = assemble_case(slots, cli)
         calc = run_calc(case_bundle)
     else:
-        calc = {"available": False, "reason": "该场景无需确定性计算或缺少商家身份"}
+        calc = {"available": False, "reason": "命中场景无需确定性计算或缺少商家身份"}
     return {"wiki": wiki_hits, "cli": cli, "calc": calc}
 
 
@@ -301,7 +312,10 @@ def fuse(slots: dict, evidence: dict) -> dict:
                "query_abstract": "商家咨询往年活动规则是否仍适用，当前 Wiki 仅有已失效条款、缺当期有效口径",
                "scene": slots["primary_scene"], "hit_doc_ids": [],
                "reported_at": datetime.now().strftime("%Y-%m-%d")}
-    elif not active_hits or (coverage < 0.35 and (not hits or hits[0]["score"] < 22)):
+    elif not ("Q6" in slots["scenes"] and any(
+            v.get("ok") and (v["data"].get("rows") or [])
+            for k, v in evidence["cli"].items() if k in {"sku_profit", "sku_list"})) and (
+            not active_hits or (coverage < 0.35 and (not hits or hits[0]["score"] < 22))):
         gap = {
             "gap_tag": f"{slots['primary_scene']}/知识未覆盖",
             "query_abstract": "商家咨询活动规则或经营策略，当前 Wiki 未召回有效文档",
@@ -318,46 +332,109 @@ def fuse(slots: dict, evidence: dict) -> dict:
                           "calc": ["pricing_calc.run_case"] if "stack_breakdown" in evidence["calc"].get("pricing", {}) else []}}
 
 
+def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
+    """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
+    by_metric = {k: v.get("data", {}) for k, v in cli.items() if v.get("ok")}
+    rows = (by_metric.get("sku_profit", {}).get("rows") or
+            by_metric.get("sku_list", {}).get("rows") or [])
+    if not rows:
+        return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
+    items = []
+    for r in rows:
+        case = {"list_price": r.get("list_price"), "cost_price": r.get("cost_price"),
+                "platform_fee_rate": r.get("platform_fee_rate", 0.03),
+                "fulfillment_cost": r.get("fulfillment_cost", 4.5),
+                "return_loss_per_order": r.get("return_loss_per_order", 3.0)}
+        p = calc_sku(case)
+        margin = p["unit_economics"]["true_gross_margin"] if "unit_economics" in p else None
+        sales = int(r.get("sku_sales_30d") or 0)
+        gmv = float(r.get("sku_gmv_30d") or 0)
+        stock = int(r.get("stock_available") or 0)
+        turnover = float(r.get("turnover_days") or 0)
+        slow = bool(r.get("is_slow_moving")) or turnover > 60 or (sales == 0 and stock > 0)
+        new = bool(r.get("is_new_sku"))
+        if slow:
+            tier = "清仓/暂缓"
+        elif new:
+            tier = "新品测试"
+        elif margin is not None and margin < 0.08:
+            tier = "引流慎用"
+        elif margin is not None and margin >= 0.25 and sales > 0:
+            tier = "主推"
+        else:
+            tier = "谨慎"
+        items.append({"sku_id": r.get("sku_id", "—"), "category": str(r.get("category", "—")).replace("|", "／"),
+                      "list_price": float(r.get("list_price") or 0), "cost_price": float(r.get("cost_price") or 0),
+                      "sales": sales, "gmv": gmv, "margin": margin, "stock": stock,
+                      "turnover": turnover, "tier": tier})
+    items.sort(key=lambda x: -x["gmv"])
+    table = ["### 近 30 天商品售卖数据（按销售额降序）",
+             "| SKU | 类目 | 标价 | 成本 | 30天销量 | 30天销售额 | 真实毛利率 | 现库存 | 周转天数 | 分层 |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for e in items:
+        m = f"{e['margin']*100:.2f}%" if e["margin"] is not None else "—"
+        table.append(f"| {e['sku_id']} | {e['category']} | ¥{e['list_price']:.2f} | ¥{e['cost_price']:.2f} | "
+                     f"{e['sales']} | ¥{e['gmv']:.2f} | {m} | {e['stock']} | {e['turnover']:.1f} | {e['tier']} |")
+    ids = lambda tier: "、".join(e["sku_id"] for e in items if e["tier"] == tier)
+    thin = [e["sku_id"] for e in items if e["tier"] in {"谨慎", "引流慎用"}]
+    recs = ["**上货建议**（基于上表销量/毛利率/周转分层；L3 模拟专家经验，非平台官方规定）",
+            f"1. **主推（高毛利 + 有动销）**：{ids('主推') or '无'} —— 优先报活动、配小面额券放量 `[SQL:sku_master]` `[SQL:txn_orders_daily]` `[WIKI:SIM-STRAT-003]`",
+            f"2. **谨慎 / 引流慎用（毛利偏薄）**：{'、'.join(thin) or '无'} —— 严控优惠叠加，逐 SKU 核对是否负毛利 `[WIKI:SIM-STRAT-003]` `[WIKI:SIM-THR-001]`",
+            f"3. **清仓或暂缓（滞销/低周转）**：{ids('清仓/暂缓') or '无'} —— 优先清库存回笼现金，不建议作为大促主推 `[WIKI:SIM-STRAT-003]`",
+            f"4. **新品测试**：{ids('新品测试') or '无'} —— 小预算测试收藏加购与评价，不以大促投产门槛直接考核 `[WIKI:SIM-STRAT-003]`"]
+    return table, recs
+
+
 def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> str:
-    """Step 5：四段模板 + 弱势/无障碍追加段。"""
+    """Step 5：按命中场景严格裁剪的四段输出 + 弱势/无障碍追加段（问什么答什么）。"""
+    scenes = set(slots["scenes"])
     calc = evidence["calc"]
     pricing = calc.get("pricing", {})
     stock = calc.get("stock", {})
     ad = calc.get("ad", {})
     scenario = calc.get("scenario", {})
+    has_price = "stack_breakdown" in pricing
     lines = ["## 1. 结论与动作", ""]
 
-    scenes = set(slots["scenes"])
-    pricing_scene = bool({"Q2", "Q3"} & scenes)
-    if pricing_scene and "stack_breakdown" in pricing:
-        sb, ue, th, dec = pricing["stack_breakdown"], pricing["unit_economics"], pricing["ad_thresholds"], pricing["decision"]
-        lines.append(f"- **定价结论（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}（总让利 {sb['total_discount_rate']*100:.2f}%），"
-                     f"真实毛利率 {ue['true_gross_margin']*100:.2f}% → 风险档位「{dec['risk']}」，{dec['action']} "
-                     f"`[WIKI:{dec['gross_margin_decision_doc']}]` `[CALC:calc_sku]`")
-        if sb["store_coupon"] == 0 and sb["official_discount"] == 0 and sb["cross_store_discount"] == 0:
-            lines.append("- > 口径提示：本次未指定券/立减参数，按 0 优惠测算，仅为基础毛利基线；报名后须按实际活动档位重算，不可作为大促最终利润结论")
-    elif pricing_scene and slots["seller_id"]:
-        lines.append("- **定价结论**：缺少可计算的商品或优惠参数，未做估算；请先确认 SKU 与实配券面额。")
-    if "stack_breakdown" in pricing and bool({"Q2", "Q3", "Q5"} & scenes):
-        th = pricing["ad_thresholds"]
-        if th["breakeven_roi"]:
-            lines.append(f"- **投放门槛**：可承受投放费率 {th['affordable_ad_rate']*100:.2f}%，保本 ROI {th['breakeven_roi']}，"
-                         f"止损线约 {th['stop_loss_roi']} `[WIKI:SIM-GEN-002]` `[CALC:calc_sku]`")
-        else:
-            lines.append("- **投放门槛**：可承受投放费率 ≤ 0，保本 ROI 不可达，**立即停投** `[WIKI:SIM-THR-001]`")
+    # Q6：先给商品历史售卖数据表，再给上货分层建议；不输出定价/投放结论
+    if "Q6" in scenes:
+        t, recs = build_product_table(evidence["cli"])
+        lines += t + [""] + recs
 
-    if ad.get("action"):
-        lines.append(f"- **投放动作**：有效 ROI {ad.get('roi_effective', '—')} / 保本 ROI "
-                     f"{ad.get('breakeven_roi', '不可达')} → {ad['action']} "
-                     f"`[WIKI:SIM-THR-003]` `[CALC:ad_stop_loss]`")
-    if stock.get("recommended_stock") is not None:
+    if "Q1" in scenes:
+        lines.append("- **参与路径**：千牛工作台 → 营销中心 → 活动报名/招商中心，核对准入与近 30 天最低价后提交 "
+                     "`[WIKI:SIM-OPS-001]` `[SQL:mch_sellers]`")
+    if "Q2" in scenes and has_price:
+        sb = pricing["stack_breakdown"]
+        lines.append(f"- **叠加结论（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}（总让利 "
+                     f"{sb['total_discount_rate']*100:.2f}%）`[WIKI:RAW-L1-004]` `[CALC:calc_sku]`")
+    if "Q3" in scenes:
+        if has_price:
+            sb, ue, th, dec = (pricing["stack_breakdown"], pricing["unit_economics"],
+                               pricing["ad_thresholds"], pricing["decision"])
+            lines.append(f"- **定价结论（{calc.get('sku_id')}）**：到手价 ¥{sb['final_price']}（总让利 "
+                         f"{sb['total_discount_rate']*100:.2f}%），真实毛利率 {ue['true_gross_margin']*100:.2f}% "
+                         f"→ 风险档位「{dec['risk']}」，{dec['action']} "
+                         f"`[WIKI:{dec['gross_margin_decision_doc']}]` `[CALC:calc_sku]`")
+            if sb["store_coupon"] == 0 and sb["official_discount"] == 0 and sb["cross_store_discount"] == 0:
+                lines.append("- > 口径提示：本次未指定券/立减参数，按 0 优惠测算，仅为基础毛利基线；报名后须按实际活动档位重算，不可作为大促最终利润结论")
+            if th["breakeven_roi"]:
+                lines.append(f"- **保本门槛**：可承受投放费率 {th['affordable_ad_rate']*100:.2f}%，保本 ROI "
+                             f"{th['breakeven_roi']}，止损线约 {th['stop_loss_roi']} `[WIKI:SIM-GEN-002]` `[CALC:calc_sku]`")
+            else:
+                lines.append("- **保本门槛**：可承受投放费率 ≤ 0，保本 ROI 不可达（无正毛利空间，不宜投放）"
+                             " `[WIKI:SIM-THR-001]` `[CALC:calc_sku]`")
+        elif slots["seller_id"]:
+            lines.append("- **定价结论**：缺少可计算的商品或优惠参数，未做估算；请先确认 SKU 与实配券面额。")
+    if "Q4" in scenes and stock.get("recommended_stock") is not None:
         lines.append(f"- **备货建议**：建议备货 {stock['recommended_stock']} 件，安全库存 {stock['safety_stock']}，"
                      f"补货触发线 {stock['replenish_trigger_stock']} 件（L3 模拟专家经验，非平台官方规定）"
                      f" `[WIKI:SIM-THR-005]` `[CALC:stock_advice]`")
-    if "Q1" in slots["scenes"]:
-        lines.append("- **参与路径**：千牛工作台 → 营销中心 → 活动报名/招商中心，核对准入与近 30 天最低价后提交 "
-                     "`[WIKI:SIM-OPS-001]` `[SQL:mch_sellers]`")
-    if "stack_breakdown" not in pricing and "Q1" not in slots["scenes"] and not slots["seller_id"]:
+    if "Q5" in scenes and ad.get("action"):
+        lines.append(f"- **投放动作**：有效 ROI {ad.get('roi_effective', '—')} / 保本 ROI "
+                     f"{ad.get('breakeven_roi', '不可达')} → {ad['action']} "
+                     f"`[WIKI:SIM-THR-003]` `[CALC:ad_stop_loss]`")
+    if not slots["seller_id"] and not ({"Q1", "Q6"} & scenes) and not has_price:
         lines.append("- 当前为通用规则问答；提供 `seller_id` 后可结合店铺数据给个性化数值结论。")
     for s in fused["sparse_skipped"]:
         lines.append(f"- > 稀疏表跳过：`{s['table']}` 无该商家记录 —— {s['handling']}")
@@ -370,39 +447,63 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
                      f"{h['effective_date'] or '—'} | {summ} |")
     sql_tables = fused["citations"]["sql"]
     if sql_tables:
-        lines.append("")
-        lines.append("- 数据来源表：" + "、".join(f"`[SQL:{t}]`" for t in sql_tables))
+        lines += ["", "- 数据来源表：" + "、".join(f"`[SQL:{t}]`" for t in sql_tables)]
     if fused["conflicts"]:
         lines += ["", "> 裁决说明：" + "；".join(fused["conflicts"]) + "。最终以平台实时口径为准。"]
-    lines += ["", "## 3. 计算与假设", "", "**规则确定值**（由 `pricing_calc.py` 计算，禁止心算）"]
-    if "stack_breakdown" in pricing:
+
+    # ---- 第 3 段：仅计算命中场景需要的值 ----
+    lines += ["", "## 3. 计算与假设"]
+    calc_lines = []
+    if {"Q2", "Q3"} & scenes and has_price:
         sb, ue, th = pricing["stack_breakdown"], pricing["unit_economics"], pricing["ad_thresholds"]
-        lines += [f"- 平行优惠叠加：标价 ¥{sb['list_price']} − 店铺券 ¥{sb['store_coupon']} "
-                  f"− 官方立减 ¥{sb['official_discount']} − 跨店满减 ¥{sb['cross_store_discount']} "
-                  f"= **¥{sb['final_price']}** `[WIKI:RAW-L1-004]`",
-                  f"- 真实毛利：到手价 ¥{sb['final_price']} − 成本 ¥{ue['cost_price']} "
-                  f"− 平台服务费 ¥{ue['platform_fee']} − 履约 ¥{ue['fulfillment_cost']} "
-                  f"− 退货损耗 ¥{ue['return_loss_per_order']} = **¥{ue['unit_gross_profit']}**；"
-                  f"真实毛利率 **{ue['true_gross_margin']*100:.2f}%** `[WIKI:SIM-GEN-001]`",
-                  f"- 保本单量：{th['breakeven_orders'] if th['breakeven_orders'] is not None else '无固定成本或未达正毛利'}；"
-                  f"保本 ROI：{th['breakeven_roi'] if th['breakeven_roi'] is not None else '不可达'}"]
-    else:
-        lines.append("- 本轮无确定性数值输出（未满足计算前提，禁止默认填充）。")
-    lines += ["", "**假设推演值**（不预测大盘流量/CTR/CVR，仅按历史基线与三档系数）"]
-    if scenario.get("scenarios"):
-        lines += ["| 情景 | 假设单量 | 有效订单 | 推演净利 |", "|---|---|---|---|"]
+        calc_lines += ["**规则确定值**（由 `pricing_calc.py` 计算，禁止心算）",
+                       f"- 平行优惠叠加：标价 ¥{sb['list_price']} − 店铺券 ¥{sb['store_coupon']} "
+                       f"− 官方立减 ¥{sb['official_discount']} − 跨店满减 ¥{sb['cross_store_discount']} "
+                       f"= **¥{sb['final_price']}** `[WIKI:RAW-L1-004]`",
+                       f"- 真实毛利：到手价 ¥{sb['final_price']} − 成本 ¥{ue['cost_price']} "
+                       f"− 平台服务费 ¥{ue['platform_fee']} − 履约 ¥{ue['fulfillment_cost']} "
+                       f"− 退货损耗 ¥{ue['return_loss_per_order']} = **¥{ue['unit_gross_profit']}**；"
+                       f"真实毛利率 **{ue['true_gross_margin']*100:.2f}%** `[WIKI:SIM-GEN-001]`",
+                       f"- 保本单量：{th['breakeven_orders'] if th['breakeven_orders'] is not None else '无固定成本或未达正毛利'}；"
+                       f"保本 ROI：{th['breakeven_roi'] if th['breakeven_roi'] is not None else '不可达'}"]
+    elif "Q5" in scenes and has_price:
+        th = pricing["ad_thresholds"]
+        calc_lines += ["**规则确定值**（由 `pricing_calc.py` 计算，禁止心算）",
+                       f"- 保本 ROI：{th['breakeven_roi'] if th['breakeven_roi'] is not None else '不可达'}；"
+                       f"止损线：{th['stop_loss_roi'] if th['stop_loss_roi'] is not None else '不可达'} "
+                       f"`[WIKI:SIM-THR-003]` `[CALC:ad_stop_loss]`"]
+    elif "Q4" in scenes and stock.get("recommended_stock") is not None:
+        calc_lines += ["**假设推演值**（L3 模拟专家经验，非平台官方规定）",
+                       f"- 备货参数：波动系数 1.3、安全库存 {stock['safety_stock']}、补货触发线 "
+                       f"{stock['replenish_trigger_stock']} 件 `[WIKI:SIM-THR-005]` `[CALC:stock_advice]`"]
+    if not calc_lines:
+        calc_lines.append("- 本轮无确定性数值输出（命中场景为规则/操作/选品问答，未做定价或投放计算，禁止默认填充）。")
+    lines += calc_lines
+    if {"Q2", "Q3"} & scenes and scenario.get("scenarios"):
+        lines += ["", "**假设推演值**（不预测大盘流量/CTR/CVR，仅按历史基线与三档系数）",
+                  "| 情景 | 假设单量 | 有效订单 | 推演净利 |", "|---|---|---|---|"]
         for k, v in scenario["scenarios"].items():
             lines.append(f"| {k} | {v['orders']} | {v['effective_orders']} | ¥{v['net_profit']} |")
         a = scenario["assumptions"]
         lines.append(f"> 待确认假设：日均单量 {a['baseline_daily_orders']}、活动天数 {a['activity_days']}、"
                      f"计划投放 ¥{a['planned_ad_spend']}、退款率 {a['refund_rate']*100:.2f}%；"
                      f"优惠参数来自 {calc.get('discount_source', '—')}。")
-    else:
-        lines.append("- 缺历史日均单量，不输出三档推演，待商家确认假设。")
-    lines += ["", "## 4. 下一步动作与风险提示", "",
-              "- 资损红线：真实毛利率 < 8% 不报或必须调券/上调活动价；有效 ROI < 止损线即停投，单次加预算不超 20% `[WIKI:SIM-THR-001]` `[WIKI:SIM-THR-003]`",
-              "- 核验入口：千牛工作台 → 营销中心 → 营销健康中心 / 招商中心，报名前复核近 30 天最低价与锁价状态",
-              f"- 口径声明：依据日期 {datetime.now().strftime('%Y-%m-%d')}，平台规则与实时价格以商家后台展示为准；L3 阈值为模拟专家经验，非平台官方规定"]
+    elif not ({"Q2", "Q3"} & scenes):
+        lines.append("- 本轮不输出三档利润推演（未命中定价/利润场景）。")
+
+    # ---- 第 4 段：只写命中场景相关风险 ----
+    lines += ["", "## 4. 下一步动作与风险提示"]
+    if {"Q2", "Q3"} & scenes:
+        lines.append("- 资损红线：真实毛利率 < 8% 不报或必须调券/上调活动价 `[WIKI:SIM-THR-001]`")
+    if "Q5" in scenes:
+        lines.append("- 资损红线：有效 ROI < 止损线即停投，单次加预算不超 20% `[WIKI:SIM-THR-003]`")
+    if "Q4" in scenes:
+        lines.append("- 库存风险：按补货提前期触发补货，滞销款结合周转天数清仓 `[WIKI:SIM-THR-005]`")
+    if "Q6" in scenes:
+        lines.append("- 选品口径：分层阈值来自 L3 模拟专家经验（非平台官方规定），报名前须逐 SKU 核对近 30 天最低价与活动准入 `[WIKI:SIM-STRAT-003]`")
+    lines.append("- 核验入口：千牛工作台 → 营销中心 → 营销健康中心 / 招商中心"
+                 + ("，报名前复核近 30 天最低价与锁价状态" if {"Q1", "Q2"} & scenes else ""))
+    lines.append(f"- 口径声明：依据日期 {datetime.now().strftime('%Y-%m-%d')}，平台规则与实时价格以商家后台展示为准；L3 阈值为模拟专家经验，非平台官方规定")
     if fused["gap"]:
         lines.append(f"- 知识缺口：`{fused['gap']['gap_tag']}` 未覆盖，已按脱敏契约上报，建议人工复核；不编造平台条款")
     pref = profile.get("accessibility_pref", "常规")

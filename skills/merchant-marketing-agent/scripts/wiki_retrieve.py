@@ -29,7 +29,7 @@ LAYER_BONUS = {"80_faq": 2.2, "70_entities": 1.8, "50_concepts": 1.5, "40_struct
 LEVEL_BONUS = {"L1": 2.5, "L2": 1.5, "L3": 0.4}
 SCENE_MAP = {
     "Q1": "Q1 参与入口与操作", "Q2": "Q2 规则与优惠叠加", "Q3": "Q3 定价与利润",
-    "Q4": "Q4 备货与补货", "Q5": "Q5 投放与复盘",
+    "Q4": "Q4 备货与补货", "Q5": "Q5 投放与复盘", "Q6": "Q6 选品与上货",
 }
 
 
@@ -227,8 +227,8 @@ def balance_layers(hits: list, top_k: int) -> list:
 
     take(reco, max(1, top_k // 2))
     take(struct, 1)
-    raw_l1_first = sorted(raw, key=lambda h: (0 if h["source_level"] == "L1" else 1, -h["score"]))
-    take(raw_l1_first, max(1, top_k - len(chosen)))
+    raw_ranked = sorted(raw, key=lambda h: (-h["score"], 0 if h["source_level"] == "L1" else 1))
+    take(raw_ranked, max(1, top_k - len(chosen)))
     take(hits, top_k)
     return sorted(chosen, key=lambda x: -x["score"])
 

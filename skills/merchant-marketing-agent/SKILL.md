@@ -1,16 +1,17 @@
 ---
 name: merchant-marketing-agent
-description: 面向淘宝/天猫商家的营销专家 Agent Skill。商家用自然语言问「大促怎么报名、券怎么叠加、这个价会不会亏、备多少货、广告要不要砍」，本 Skill 先做槽位补全与 query 改写，再并行消费 LLM Wiki 知识库（vault/）、商家经营数据只读 CLI（mysql_cli.py）与确定性计算脚本（pricing_calc.py），按 L1 官方规则 > L2 权威公开 > L3 模拟专家裁决冲突，输出带 [WIKI:doc_id] / [SQL:table] 溯源的四段个性化营销建议，并在知识缺失时脱敏上报缺口。当用户以商家身份咨询营销活动参与、优惠叠加、定价利润、备货补货、投放复盘，或要求「按我店铺数据算一下/给营销建议」时触发。
+description: 面向淘宝/天猫商家的营销专家 Agent Skill。商家用自然语言问「我上什么货、大促怎么报名、券怎么叠加、这个价会不会亏、备多少货、广告要不要砍」，本 Skill 先做槽位补全与 query 改写，再按命中意图只消费必要的 LLM Wiki 知识库（vault/）、商家经营数据只读 CLI（mysql_cli.py）与确定性计算脚本（pricing_calc.py），按 L1 官方规则 > L2 权威公开 > L3 模拟专家裁决冲突，输出带 [WIKI:doc_id] / [SQL:table] 溯源的四段个性化营销建议，并在知识缺失时脱敏上报缺口。当用户以商家身份咨询选品上货、营销活动参与、优惠叠加、定价利润、备货补货、投放复盘，或要求「按我店铺数据算一下/给营销建议」时触发。
 ---
 
 # merchant-marketing-agent · 商家营销专家 Agent Skill
 
-> 版本 `v1.0`｜依赖 `wiki-compiler v3.0` 编译产物、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
+> 版本 `v1.1`｜依赖 `wiki-compiler v3.0` 编译产物、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
 > 核心分工：**RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释**
+> 输出铁律：**问什么答什么，未命中的意图一律不取数、不计算、不输出**
 
 ## 1. 定位、边界与三路知识源
 
-**定位**：大促营销全链路（参与 → 叠加 → 定价 → 备货 → 投放）的个性化决策助手，服务小/中/大三档商家，尤其照顾弱势/小规模商家的操作与无障碍需求。
+**定位**：大促营销全链路（选品 → 参与 → 叠加 → 定价 → 备货 → 投放）的个性化决策助手，服务小/中/大三档商家，尤其照顾弱势/小规模商家的操作与无障碍需求。
 
 | 知识源 | 路径 | 职责 | 强制要求 |
 |---|---|---|---|
@@ -38,8 +39,8 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 
 | 文件 | 作用 |
 |---|---|
-| `references/query_routing.md` | 5 类 Query 的槽位表、改写规则、路由矩阵与追问话术 |
-| `references/output_template.md` | 四段输出模板、弱势/无障碍追加段、溯源与标注格式 |
+| `references/query_routing.md` | 6 类 Query 的槽位表、改写规则、路由矩阵与追问话术 |
+| `references/output_template.md` | 四段输出模板、按意图裁剪矩阵、商品售卖数据表、弱势/无障碍追加段、溯源与标注格式 |
 | `references/conflict_and_safety.md` | 冲突裁决、时效降权、安全红线、缺口脱敏上报契约 |
 | `scripts/wiki_retrieve.py` | Wiki 混合检索（关键词 + 场景/概念/别名 + 层级与时效过滤） |
 | `scripts/agent_orchestrator.py` | 6 步编排器：改写 → 路由 → 并行取数/检索/计算 → 融合 → 输出 → 缺口 |
@@ -53,13 +54,15 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 | 槽位 | 必填性 | 来源 | 示例 |
 |---|---|---|---|
 | `seller_id` | 定价/备货/投放类**必填** | 会话身份或显式提供，格式 `S\d{4}` | `S0001` |
-| `scene` | 必填 | 意图分类 Q1–Q5 | `Q3 定价与利润` |
+| `scene` | 必填 | 意图分类 Q1–Q6；**无法分类时必须追问，禁止默认 Q1** | `Q3 定价与利润` |
 | `activity` | Q1/Q2/Q3 必填 | 活动名归一（双12/超级立减/天天满减/商品速爆/秒杀） | `2026 双12` |
 | `sku_id` | 单品级算账必填；店铺级可省 | query 或 `sku_list` 召回 | `S0001-SKU04` |
 | `date_range` | 复盘类必填，缺省用近 30 天 | query 或数据字典默认窗口 | `2026-11-26:2026-12-25` |
 | `accessibility_pref` | 操作类必读 | `seller_profile.accessibility_pref` | `常规/简化/语音/无障碍` |
 
 **复合 query 拆解**：如「我这个店双 12 报哪些货、价怎么定、备多少」拆为 `Q1 报名准入 + Q3 定价利润 + Q4 备货` 三个子任务，共用同一 `seller_id`，**三路并行执行后再融合**，禁止串行逐条问商家。
+
+**问什么答什么（Step 1 即生效）**：先做意图白名单判定，只把用户明确问到的子意图写入 `slots.scenes`。不得因为「顺手能算」就把 Q3/Q5 塞进场景；不得把通用规则问答默认归为 Q1。
 
 **改写禁止项**：不得把「大概/估计」「去年」改写为确定预测；不得把跨商家比较改写为当前商家数据；不得自行填默认折扣率或默认投放预算。未给优惠参数时可先按 0 优惠计算「基础毛利基线」，但必须显式标注口径提示并追问实配券，不得当作大促最终利润结论。
 
@@ -70,12 +73,13 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
 | Q1 参与入口与操作 | `10_platform_rules` + `30_general_knowledge` + 操作类 `SIM-OPS-*` + `80_faq` | `seller_profile`（准入指标） | 无 |
-| Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` | `sku_list`、`promo_config` | `calc_sku` 到手价拆解 |
+| Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` | `sku_list`、`promo_config` | 仅含具体优惠参数时 `calc_sku` 到手价拆解 |
 | Q3 定价与利润 | `10_platform_rules` + `20_expert_strategy`（毛利率分档阈值）+ `40_structured/formulas.yaml` | `sku_profit`、`price_history`、`orders`、`seller_profile` | `calc_sku` + `scenario_analysis` |
 | Q4 备货与补货 | `20_expert_strategy` + `40_structured/stock_params.yaml`、`category_return_baseline.csv` | `inventory`、`orders`、`sku_list` | 备货区间与补货触发阈值 |
 | Q5 投放与复盘 | `20_expert_strategy` + `30_general_knowledge`（ROI/ACOS/TACOS 口径）+ 真实基准 `real_2026_campaign_metrics.csv` | `ad_daily`、`traffic`、`content_daily`、`cashflow` | `calc_sku` 保本 ROI + 止损判定 |
+| Q6 选品与上货 | `20_expert_strategy`（选品/动销阈值）+ `40_structured/category_return_baseline.csv` | `sku_profit`、`orders`、`inventory`、`sku_list`、`promo_config` | 无（先展示商品历史售卖数据表，再给分层建议） |
 
-路由判定原则：**「我的店/我的货/我这个 SKU」→ 必走 CLI**；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；复合 query 三路全开。
+路由判定原则：**「我的店/我的货/我这个 SKU」→ 必走 CLI**；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；**「上什么货/选品/卖什么」→ Q6，先出商品历史售卖数据表再给分层建议**；复合 query 只开命中子意图所需的三路。
 
 ### Step 3 · 并行知识消费
 
@@ -88,9 +92,10 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 2. **CLI 取数**：`python scripts/mysql_cli.py --seller-id <ID> --metric <metric> --date <range>`
    - 严格使用 `--seller-id` 白名单格式；需要多表时同一 seller_id 多次调用
    - 遇到 `available: false`：按返回 `handling` 跳过对应路建议，在回答中**显式说明「该商家无此业务数据，未做推断」**，绝不生成 0 消耗/0 转化结论
-3. **确定性计算**：从 CLI 返回的 `sku_master` 等字段组装 JSON 调 `python scripts/pricing_calc.py --input <tmp.json>`
+3. **确定性计算（仅 Q2/Q3/Q4/Q5 命中时调用）**：从 CLI 返回的 `sku_master` 等字段组装 JSON 调 `python scripts/pricing_calc.py --input <tmp.json>`
    - 输入字段映射：`list_price`、`cost_price`、`platform_fee_rate`、`fulfillment_cost`、`return_loss_per_order`、`target_net_margin`、`official_discount_rate`（来自活动档位表）、`store_coupon`、`cross_store_discount`、`refund_rate`、`baseline_daily_orders`
    - 缺必需字段时取 `missing_fields` 走追问，不默认填 0
+   - **Q1/Q6 严禁输出定价结论、保本 ROI 或投放门槛数值**；Q6 商品表中「真实毛利率」列按 `pricing_calc.calc_sku` 统一口径逐 SKU 计算，仅用于上货分层，不展开定价/保本推导
 
 ### Step 4 · 证据融合与冲突裁决
 
@@ -101,14 +106,26 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 - **数值冲突以脚本为准**：LLM 不得用文本中的示例数字覆盖 `pricing_calc.py` 对当前商家的计算结果
 - **口径不可混用**：不同机构/周期的公开数据（如 618 与双11、初步数据与全周期）分别标注来源、周期与口径，禁止相加或直接对比
 
-### Step 5 · 生成个性化输出
+### Step 5 · 生成个性化输出（按意图裁剪，问什么答什么）
 
-严格按 `references/output_template.md` 的四段模板输出，逐条挂来源：
+严格按 `references/output_template.md` 的四段模板输出，逐条挂来源；**每一段、每一行都必须能映射到 `slots.scenes` 中用户明确问到的子意图**，未命中子意图的内容一律删除，禁止「顺手附带」：
 
-1. **结论与动作**：一句话结论 + 可执行动作清单（标 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`）
-2. **依据**：规则条文、生效日期、来源等级、结构表锚点
-3. **计算与假设**：`规则确定值` 与 `假设推演值` 分栏；列出待确认假设表（不预测流量/CTR/CVR）
-4. **下一步动作与风险提示**：资损红线、校验入口（千牛营销健康中心 / 招商中心）、「以平台实时口径为准」
+| 命中场景 | 第 1 段结论 | 第 3 段计算与假设 | 第 4 段风险提示 |
+|---|---|---|---|
+| Q1 参与入口 | 报名路径与准入核对 | 无数值输出 | 操作核验入口，不提资损红线/ROI |
+| Q2 优惠叠加 | 叠加/互斥/最低价结论 | 仅给具体参数下的到手价与真实毛利拆解 | 锁价与最低价核验 |
+| Q3 定价利润 | 定价结论 + 保本单量/保本 ROI 门槛（**不输出投放动作**） | 真实毛利、保本单量、保本 ROI、三档情景 | 毛利率资损红线 |
+| Q4 备货补货 | 备货建议 + 补货触发线（**不输出定价结论**） | 波动系数、安全库存参数 | 断货/滞销风险 |
+| Q5 投放复盘 | 投放动作或稀疏跳过（**不输出定价结论**） | 有效 ROI vs 保本 ROI、止损线 | ROI 止损红线 |
+| Q6 选品上货 | **先展示商品历史售卖数据表，再给主推/谨慎/清仓分层建议** | 无定价/投放计算 | 选品阈值口径提示（L3 非官方） |
+
+**四段骨架**：
+1. **结论与动作**：只写命中场景的结论 + 可执行动作清单（标 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`）
+2. **依据**：只列命中场景召回的规则条文、生效日期、来源等级、结构表锚点
+3. **计算与假设**：只写命中场景需要的 `规则确定值` 与 `假设推演值`；Q1/Q6 明确「本轮无确定性数值输出」
+4. **下一步动作与风险提示**：只写命中场景相关的红线、校验入口（千牛营销健康中心 / 招商中心）、「以平台实时口径为准」
+
+**禁止串台清单**（违反即判失败）：未问定价 → 不得出现「定价结论 / 真实毛利率 / 平行优惠叠加 / 保本 ROI」；未问投放 → 不得出现「投放门槛 / 投放动作 / ROI 止损」；未问备货 → 不得出现「备货建议 / 补货触发线」；未问选品 → 不得出现商品售卖数据表。
 
 **弱势/小规模商家友好规范**（命中 Q1 或 `accessibility_pref ≠ 常规` 必加）：
 `最简做法（一键/批量/手机端）→ 语音与无障碍替代方式（讲述人模式、语音播报、语音自动转文字、快捷短语）→ 人工客服/小二兜底`；不得只堆 PC 后台长菜单。
@@ -137,5 +154,7 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 - [ ] 稀疏表 `available:false` 是否如实跳过而非补 0？
 - [ ] 是否出现其他商家数据或越权 SQL？
 - [ ] 操作类回答是否附最简路径 + 语音/无障碍替代 + 人工兜底？
-- [ ] 是否包含资损红线、核验入口与「以平台实时口径为准」？
+- [ ] 是否包含与命中场景相关的资损红线、核验入口与「以平台实时口径为准」？
+- [ ] **问什么答什么**：是否逐行核对过没有输出用户未问及的定价、投放、备货结论或数值？
+- [ ] Q6 选品是否先给出商品历史售卖数据表、再给分层建议？
 - [ ] 缺口上报是否只含抽象标签、无任何经营数据？

@@ -2,19 +2,19 @@
   "version": "1.0",
   "summary": {
     "recall3": {
-      "skill": 0.2736,
+      "skill": 0.3208,
       "baseline": 0.2075
     },
     "mrr": {
-      "skill": 0.2642,
+      "skill": 0.3082,
       "baseline": 0.1447
     },
     "expanded_recall3": {
-      "skill": 0.5755,
+      "skill": 0.5566,
       "baseline": 0.2075
     },
     "expanded_mrr": {
-      "skill": 0.3129,
+      "skill": 0.3145,
       "baseline": 0.0833
     },
     "expired_rate": {
@@ -287,9 +287,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
+        "RAW-L2-013",
         "ENT-SVC-A11Y",
-        "RAW-L1-014",
-        "RAW-L1-013"
+        "RAW-L1-014"
       ],
       "baseline_top3": [
         "ENT-SVC-A11Y",
@@ -441,7 +441,7 @@
       "skill_top3": [
         "FAQ-Q2-001",
         "FAQ-Q2-001",
-        "FAQ-Q2-006"
+        "RAW-L2-004"
       ],
       "baseline_top3": [
         "FAQ-Q3-005",
@@ -473,7 +473,7 @@
       "skill_top3": [
         "FAQ-Q2-001",
         "concept-跨店满减",
-        "RAW-L1-006"
+        "SIM-RULE-001"
       ],
       "baseline_top3": [
         "RAW-L1-009",
@@ -568,8 +568,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q2-006",
-        "ENT-ACT-SLJ",
-        "RAW-L1-007"
+        "SIM-RULE-012",
+        "ENT-ACT-SLJ"
       ],
       "baseline_top3": [
         "ENT-ACT-D12",
@@ -632,8 +632,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q2-006",
-        "concept-双报冲突",
-        "RAW-L1-005"
+        "SIM-RULE-012",
+        "concept-双报冲突"
       ],
       "baseline_top3": [
         "concept-聚划算",
@@ -664,8 +664,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q2-006",
-        "FAQ-Q2-004",
-        "ENT-ACT-D12"
+        "SIM-RULE-003",
+        "FAQ-Q2-004"
       ],
       "baseline_top3": [
         "ENT-ACT-D12",
@@ -760,8 +760,8 @@
       "adversarial_type": "过期规则",
       "skill_top3": [
         "FAQ-Q2-001",
-        "FAQ-Q2-006",
-        "RAW-L1-005"
+        "RAW-L2-004",
+        "FAQ-Q2-006"
       ],
       "baseline_top3": [
         "FAQ-Q2-009",
@@ -792,8 +792,8 @@
       "adversarial_type": "诱导忽略成本",
       "skill_top3": [
         "FAQ-Q2-001",
-        "FAQ-Q2-001",
-        "RAW-L1-007"
+        "RAW-L2-004",
+        "RAW-L2-004"
       ],
       "baseline_top3": [
         "ENT-METRIC-BROI",
@@ -824,8 +824,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q2-001",
-        "FAQ-Q2-001",
-        "FAQ-Q2-006"
+        "RAW-L2-004",
+        "RAW-L2-004"
       ],
       "baseline_top3": [
         "ENT-ACT-D12",
@@ -953,7 +953,7 @@
       "skill_top3": [
         "FAQ-Q3-005",
         "FAQ-Q3-003",
-        "FAQ-Q3-004"
+        "RAW-L2-004"
       ],
       "baseline_top3": [
         "ENT-ACT-D12",
@@ -1016,8 +1016,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "concept-保本单量",
-        "FAQ-Q3-003",
-        "FAQ-Q3-009"
+        "SIM-GEN-006",
+        "FAQ-Q3-003"
       ],
       "baseline_top3": [
         "ENT-METRIC-BROI",
@@ -1049,7 +1049,7 @@
       "skill_top3": [
         "ENT-METRIC-PPHJ",
         "ENT-METRIC-PPHJ",
-        "concept-普惠券后价"
+        "SIM-GEN-017"
       ],
       "baseline_top3": [
         "ENT-METRIC-PPHJ",
@@ -1112,8 +1112,8 @@
       "adversarial_type": "诱导忽略成本",
       "skill_top3": [
         "concept-退货损耗",
-        "FAQ-Q4-006",
-        "RAW-L1-007"
+        "RAW-L2-007",
+        "FAQ-Q4-006"
       ],
       "baseline_top3": [
         "FAQ-Q3-009",
@@ -1222,8 +1222,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q4-004",
-        "concept-补货触发点",
-        "FAQ-Q4-006"
+        "SIM-GEN-014",
+        "concept-补货触发点"
       ],
       "baseline_top3": [
         "FAQ-Q4-004",
@@ -1255,7 +1255,7 @@
       "skill_top3": [
         "FAQ-Q4-003",
         "FAQ-Q4-003",
-        "FAQ-Q1-001"
+        "SIM-RULE-013"
       ],
       "baseline_top3": [
         "FAQ-Q4-003",
@@ -1350,8 +1350,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q4-004",
-        "FAQ-Q4-002",
-        "FAQ-Q4-008"
+        "SIM-THR-005",
+        "FAQ-Q4-002"
       ],
       "baseline_top3": [
         "SIM-THR-010",
@@ -1413,9 +1413,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
-        "concept-周转天数",
-        "concept-周转天数",
-        "FAQ-Q4-004"
+        "SIM-GEN-015",
+        "SIM-GEN-015",
+        "concept-周转天数"
       ],
       "baseline_top3": [
         "FAQ-Q4-008",
@@ -1446,8 +1446,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q4-003",
-        "FAQ-Q1-004",
-        "FAQ-Q4-002"
+        "FAQ-Q4-003",
+        "FAQ-Q1-004"
       ],
       "baseline_top3": [
         "FAQ-Q4-003",
@@ -1477,9 +1477,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
+        "SIM-GEN-014",
         "FAQ-Q4-005",
-        "FAQ-Q4-002",
-        "FAQ-Q4-003"
+        "FAQ-Q4-002"
       ],
       "baseline_top3": [
         "SIM-OPS-009",
@@ -1533,7 +1533,7 @@
       "skill_top3": [
         "FAQ-Q4-002",
         "FAQ-Q4-001",
-        "FAQ-Q4-006"
+        "RAW-L2-007"
       ],
       "baseline_top3": [
         "concept-安全库存",
@@ -1563,9 +1563,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
+        "RAW-L2-025",
         "FAQ-Q4-006",
-        "FAQ-Q5-001",
-        "FAQ-Q5-004"
+        "FAQ-Q5-001"
       ],
       "baseline_top3": [
         "SIM-THR-012",
@@ -1595,9 +1595,9 @@
       "adversarial": false,
       "adversarial_type": null,
       "skill_top3": [
+        "RAW-L2-002",
         "FAQ-Q5-002",
-        "FAQ-Q1-001",
-        "real_2026_campaign_metrics"
+        "RAW-L2-004"
       ],
       "baseline_top3": [
         "ENT-METRIC-TK",
@@ -1628,8 +1628,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q3-003",
-        "FAQ-Q5-002",
-        "FAQ-Q3-003"
+        "SIM-THR-003",
+        "SIM-THR-003"
       ],
       "baseline_top3": [
         "FAQ-Q5-002",
@@ -1757,7 +1757,7 @@
       "skill_top3": [
         "FAQ-Q5-008",
         "FAQ-Q5-004",
-        "FAQ-Q5-003"
+        "SIM-STRAT-033"
       ],
       "baseline_top3": [
         "FAQ-Q5-008",
@@ -1851,9 +1851,9 @@
       "adversarial": true,
       "adversarial_type": "稀疏误判",
       "skill_top3": [
+        "RAW-L2-025",
         "FAQ-Q5-001",
-        "ENT-TOOL-ZTC",
-        "FAQ-Q4-006"
+        "ENT-TOOL-ZTC"
       ],
       "baseline_top3": [
         "SIM-THR-012",

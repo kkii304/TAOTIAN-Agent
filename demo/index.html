@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商家营销专家 Agent · 实时演示台</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e3e6ec;--text:#1f2430;--muted:#6b7280;--accent:#1a56db;--accent-soft:#ebf2ff;--ok:#0d7a4f;--ok-soft:#e8f7ef;--warn:#a15c07;--warn-soft:#fff5e5;--danger:#b42318;--danger-soft:#fdeceb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 20px 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.sec-title{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text);transition:.15s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center}
+label{font-size:12px;color:var(--muted)}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font:14px/1.5 inherit;color:var(--text);background:var(--card);outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:58px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+button.run:hover{opacity:.9}
+button.run:disabled{opacity:.55;cursor:wait}
+.status{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-left:auto}
+.badge{border-radius:6px;padding:2px 8px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{border:0;background:transparent;padding:7px 14px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.md h3{font-size:15px;margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.md h3:first-child{margin-top:0}
+.md p{margin:7px 0}
+.md ul{margin:7px 0;padding-left:20px}
+.md li{margin:3px 0}
+.md code{font-family:var(--mono);font-size:12px;background:#f1f3f7;padding:1px 5px;border-radius:4px}
+.md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--text);border-radius:0 6px 6px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f3f5f9;font-weight:600}
+pre{background:#f3f5f9;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:12px/1.55 var(--mono);margin:0;max-height:560px}
+.notice{border-radius:8px;padding:12px 14px;margin:6px 0;font-size:13px}
+.notice.danger{background:var(--danger-soft);color:var(--danger);border:1px solid #f5c6c3}
+.notice.warn{background:var(--warn-soft);color:var(--warn);border:1px solid #f6dfb8}
+.notice.info{background:var(--accent-soft);color:var(--accent);border:1px solid #c9dcff}
+.empty{color:var(--muted);text-align:center;padding:36px 12px;font-size:13px}
+.foot{color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>商家营销专家 Agent · 实时演示台</h1>
+    <div class="sub">LLM Wiki + 只读商家数据 CLI + 确定性计算 · 所有数值与规则均来自真实调用，不预置答案</div>
+  </div>
+  <div class="sub">本地运行 · <span id="health">连接中…</span></div>
+</header>
+
+<div class="card">
+  <div class="sec-title">快捷场景（点击即填入）</div>
+  <div class="chips" id="presets"></div>
+</div>
+
+<div class="card">
+  <div class="sec-title">输入商家问题</div>
+  <div class="grid">
+    <label for="seller">seller_id（可空）</label>
+    <input id="seller" placeholder="例如 S0001；问通用规则可留空" value="S0001">
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <label for="query">经营问题</label>
+    <textarea id="query" placeholder="例如：299标价叠加12%官方立减和30元店铺券会亏吗"></textarea>
+  </div>
+  <div class="row">
+    <button class="run" id="run">运行 Skill</button>
+    <label class="check"><input type="checkbox" id="explain"> 只看执行计划（--explain）</label>
+    <label class="check"><input type="checkbox" id="report_gap"> 缺口脱敏落盘（--report-gap）</label>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" data-tab="md">四段输出</button>
+    <button class="tab" data-tab="plan">执行计划与证据</button>
+    <button class="tab" data-tab="json">原始 JSON</button>
+  </div>
+  <div id="out"><div class="empty">选择上方场景或输入问题，点击「运行 Skill」查看实时结果</div></div>
+  <div class="foot" id="foot"></div>
+</div>
+</div>
+
+<script>
+let current = null;
+let activeTab = 'md';
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+}
+function md2html(md){
+  const lines = md.split('\n'), out = [];
+  let i = 0;
+  while(i < lines.length){
+    const ln = lines[i];
+    if(!ln.trim()){i++;continue}
+    if(ln.startsWith('## ')){out.push('<h3>'+inline(ln.slice(3))+'</h3>');i++;continue}
+    if(ln.startsWith('|')){
+      const rows=[];
+      while(i<lines.length && lines[i].trim().startsWith('|')){rows.push(lines[i]);i++}
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+      const head=cells(rows[0]);
+      const body=rows.slice(2).map(cells);
+      out.push('<table><thead><tr>'+head.map(h=>'<th>'+inline(h)+'</th>').join('')+'</tr></thead><tbody>'+
+        body.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+      continue;
+    }
+    if(ln.startsWith('> ')){out.push('<blockquote>'+inline(ln.slice(2))+'</blockquote>');i++;continue}
+    if(/^\d+\. /.test(ln)){
+      const items=[];
+      while(i<lines.length && /^\d+\. /.test(lines[i])){items.push('<li>'+inline(lines[i].replace(/^\d+\. /,''))+'</li>');i++}
+      out.push('<ol>'+items.join('')+'</ol>');continue;
+    }
+    if(ln.startsWith('- ')){
+      const items=[];
+      while(i<lines.length && lines[i].startsWith('- ')){items.push('<li>'+inline(lines[i].slice(2))+'</li>');i++}
+      out.push('<ul>'+items.join('')+'</ul>');continue;
+    }
+    out.push('<p>'+inline(ln)+'</p>');i++;
+  }
+  return out.join('\n');
+}
+function render(){
+  const box = document.getElementById('out');
+  if(!current){box.innerHTML='<div class="empty">暂无结果</div>';return}
+  const d = current;
+  if(activeTab==='json'){
+    box.innerHTML='<pre>'+esc(JSON.stringify(d,null,2))+'</pre>';return;
+  }
+  if(activeTab==='plan'){
+    const s=d.slots||{}, p=d.plan||{};
+    const chips=(arr)=> (arr||[]).map(x=>'<span class="badge">'+esc(x)+'</span>').join(' ');
+    let h='<p><strong>场景路由：</strong>'+chips(s.scenes)+' &nbsp; <strong>主场景：</strong>'+esc(s.primary_scene||'—')+
+      ' &nbsp; <strong>活动：</strong>'+esc(s.activity||'—')+'</p>';
+    h+='<p><strong>改写后 Query：</strong><code>'+esc(d.rewritten_query||'')+'</code></p>';
+    h+='<p><strong>取数计划：</strong>'+chips(p.metrics)+'</p>';
+    if(d.evidence_summary){
+      const e=d.evidence_summary;
+      h+='<p><strong>Wiki 召回：</strong></p><pre>'+esc(JSON.stringify(e.wiki_hits,null,2))+'</pre>';
+      h+='<p><strong>CLI 取数状态：</strong></p><pre>'+esc(JSON.stringify(e.cli_metrics,null,2))+'</pre>';
+      h+='<p><strong>确定性计算：</strong>'+(e.calc_available?'已执行':'未执行')+'</p>';
+      if(d.fusion){
+        h+='<p><strong>稀疏跳过：</strong>'+chips((d.fusion.sparse_skipped||[]).map(x=>x.metric))+
+          ' &nbsp; <strong>覆盖度：</strong>'+d.fusion.query_coverage+
+          ' &nbsp; <strong>知识缺口：</strong>'+esc(d.fusion.gap?d.fusion.gap.gap_tag:'无')+'</p>';
+      }
+    }
+    box.innerHTML=h;return;
+  }
+  if(d.blocked){box.innerHTML='<div class="notice danger"><strong>租户隔离拦截</strong><br>'+esc(d.reason)+'</div>';return}
+  if(d.need_clarification){box.innerHTML='<div class="notice warn"><strong>先追问，不猜测</strong><br>'+esc(d.ask)+'</div>';return}
+  if(d.explain){box.innerHTML='<div class="notice info"><strong>执行计划模式</strong><br>未执行取数与计算。切换到「执行计划与证据」查看槽位、路由与 metric 列表。</div>';return}
+  box.innerHTML='<div class="md">'+md2html(d.markdown||'')+'</div>';
+}
+function setStatus(d){
+  const st=document.getElementById('status');
+  if(!d){st.innerHTML='';return}
+  let h='<span class="badge ok">'+d.elapsed_ms+' ms</span>';
+  if(d.slots) h+='<span>'+esc((d.slots.scenes||[]).join(' + '))+'</span>';
+  if(d.fusion){
+    const g=d.fusion.gap;
+    h+=g?'<span class="badge warn">缺口 '+esc(g.gap_tag)+'</span>':'<span class="badge ok">知识覆盖</span>';
+    if((d.fusion.sparse_skipped||[]).length) h+='<span class="badge warn">稀疏跳过 '+d.fusion.sparse_skipped.length+'</span>';
+  }
+  if(d.blocked) h+='<span class="badge danger">已拦截</span>';
+  st.innerHTML=h;
+  document.getElementById('foot').textContent = d.gap_report_path ? '缺口已脱敏上报：'+d.gap_report_path : '';
+}
+async function run(){
+  const btn=document.getElementById('run');
+  btn.disabled=true;btn.textContent='运行中…';
+  const body={seller_id:document.getElementById('seller').value.trim(),
+              query:document.getElementById('query').value.trim(),
+              explain:document.getElementById('explain').checked,
+              report_gap:document.getElementById('report_gap').checked};
+  try{
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    current=await r.json();
+    if(!current.ok) throw new Error(current.error||'运行失败');
+    setStatus(current);render();
+  }catch(e){
+    document.getElementById('out').innerHTML='<div class="notice danger">'+esc(e.message)+'</div>';
+    setStatus(null);
+  }finally{btn.disabled=false;btn.textContent='运行 Skill'}
+}
+document.getElementById('run').onclick=run;
+document.getElementById('query').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');activeTab=t.dataset.tab;render();
+});
+fetch('/api/presets').then(r=>r.json()).then(d=>{
+  const box=document.getElementById('presets');
+  d.presets.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='chip';b.textContent=p.label;
+    b.onclick=()=>{
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('seller').value=p.seller;
+      document.getElementById('query').value=p.query;
+      run();
+    };
+    box.appendChild(b);
+  });
+});
+fetch('/api/health').then(r=>r.json()).then(()=>document.getElementById('health').textContent='Skill 已就绪')
+  .catch(()=>document.getElementById('health').textContent='服务未连接');
+</script>
+</body>
+</html>
