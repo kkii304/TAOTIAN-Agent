@@ -1,12 +1,12 @@
-"""宿主会话上下文与商家身份解析（纯函数，无状态、无前端依赖）。
+"""会话上下文与商家身份解析（纯函数、无状态、无前端依赖）。
 
-千问办公等宿主 Agent 保存对话历史，Skill 本身不维护内存会话库：
-  - 宿主每轮把上一轮锚点以 --context-json 传入
+对话历史由千问办公会话保存，本 Skill 不维护内存会话库：
+  - 每轮把上一轮锚点以 --context-json 传入
   - 本模块做追问消解（resolve_followup）与身份解析（resolve_seller_id）
-  - 宿主把返回的 developer.context_next 存回自己的会话，供下一轮传入
+  - 把返回的 developer.context_next 存回会话，供下一轮传入
 
 身份判定原则：绝不猜测商家 ID，绝不拿示例 ID 兜底。
-优先级：宿主注入 > Skill 绑定/环境变量 > 会话上下文 > 用户本轮显式单个 ID。
+优先级：平台注入 > Skill 绑定/环境变量 > 会话上下文 > 用户本轮显式单个 ID。
 """
 from __future__ import annotations
 
@@ -165,7 +165,7 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
 
     返回：{seller_id, source, status, checked, conflict}
       status: ok / missing / invalid / ambiguous
-      source: host_injected / skill_binding / context / user_query / none
+      source: platform_injected / skill_binding / context / user_query / none
     """
     env = os.environ if env is None else env
     ctx = context or {}
@@ -185,7 +185,7 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
                 "checked": checked, "conflict": conflict}
 
     for candidate, source in (
-        (host_seller_id, "host_injected"),
+        (host_seller_id, "platform_injected"),
         (env.get("TAOTIAN_SELLER_ID"), "skill_binding"),
         (_read_binding(binding_path), "skill_binding"),
         (ctx.get("seller_id"), "context"),
@@ -194,8 +194,8 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
             continue
         res = accept(candidate, source)
         if res:
-            if source != "host_injected" and host_seller_id:
-                pass  # host_injected 已优先命中，不会走到这里
+            if source != "platform_injected" and host_seller_id:
+                pass  # platform_injected 已优先命中，不会走到这里
             q_ids = set(_query_seller_ids(query))
             if q_ids and q_ids != {res["seller_id"]}:
                 conflict = f"query 中提到的商家编号与{source}身份不一致（{sorted(q_ids)}）"

@@ -1,22 +1,22 @@
 ---
 name: merchant-marketing-agent
-description: 淘天（淘宝/天猫）商家营销专家 Skill，供宿主 Agent 按用户 query 意图自动无感触发，无需用户手动选择 Skill、点击预设或输入命令。当商家以自然语言咨询「双12/双11/大促有什么活动、规则是什么、怎么报名、什么时候开卖」「我这个店该报哪些货/主推哪几款」「优惠券能不能叠加、凑一起到手多少钱」「活动价/券后价怎么算、报立减会不会亏、真实毛利多少、保本ROI和投放底线是多少」「库存够不够、该备多少货、要不要补货」「直通车ROI要不要砍、预算怎么投」「我有没有违规、影不影响报名、近30天成交退款/老客复购怎么样」，或要求「按我店铺数据算一下/给营销建议/做个大促诊断」，以及追问「那它呢/这个价呢/需要，发给我」时触发。本 Skill 先做槽位补全与 query 改写，再按命中意图只消费必要的 LLM Wiki 知识库、商家经营数据只读 CLI 与确定性计算脚本；依据 L1 官方规则 > L2 权威公开 > L3 模拟专家裁决冲突，以自然对话输出结论先行、附 Wiki 术语解释的个性化建议，依据与溯源只留在 JSON 开发者视图，知识缺口脱敏上报；不预测不可事前核验的大盘流量/CTR/CVR 单点值，而给出规则确定值、假设推演值与保本边界。不处理纯文案创作、客服闲聊、商品图生成、与淘天营销无关的问答或跨商家数据查询。
+description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公根据商家提问自动无感触发，无需用户手动选择 Skill、点击预设或输入命令。当商家以自然语言咨询「双12/双11/大促有什么活动、规则是什么、怎么报名、什么时候开卖」「我这个店该报哪些货/主推哪几款」「优惠券能不能叠加、凑一起到手多少钱」「活动价/券后价怎么算、报立减会不会亏、真实毛利多少、保本ROI和投放底线是多少」「库存够不够、该备多少货、要不要补货」「直通车ROI要不要砍、预算怎么投」「我有没有违规、影不影响报名、近30天成交退款/老客复购怎么样」，或要求「按我店铺数据算一下/给营销建议/做个大促诊断」，以及追问「那它呢/这个价呢/需要，发给我」时触发。本 Skill 先做槽位补全与提问改写，再按命中意图只消费必要的 LLM Wiki 知识库、商家经营数据只读查询与确定性计算脚本；依据 L1 官方规则 > L2 权威公开 > L3 模拟专家裁决冲突，以自然对话输出结论先行、附 Wiki 术语解释的个性化建议，依据与溯源只留在内部 JSON 字段，知识缺口脱敏上报；不预测不可事前核验的大盘流量/CTR/CVR 单点值，而给出规则确定值、假设推演值与保本边界。不处理纯文案创作、客服闲聊、商品图生成、与淘天营销无关的问答或跨商家数据查询。
 ---
 
-# merchant-marketing-agent · 淘天商家营销专家 Skill（v2.0 · 可打包迁移版）
+# merchant-marketing-agent · 淘天商家营销专家 Skill
 
-> **形态**：千问办公 Skill = `SKILL.md` + `references/` + `scripts/` + `assets/`。宿主 Agent 加载本 Skill 后，凭 `description` 与 query 意图自动无感触发，**商家不需要知道 Skill 存在、不需要选菜单/预设/斜杠命令**。
-> **分工铁律**：RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释。
-> **输出铁律**：问什么答什么；未命中的意图一律不取数、不计算、不输出；商家看到的是自然对话，依据与溯源只留在 JSON 开发者视图。
+> **使用方式**：本 Skill 由千问办公自动无感触发，商家只需正常提问，不必知道 Skill 名称、无需选菜单或输入命令。
+> **分工铁律**：RAG 出规则与口径，脚本出数值，大模型只做理解、编排与解释。
+> **输出铁律**：问什么答什么；未命中的意图一律不取数、不计算、不输出；展示给商家的是自然对话，依据与溯源只留在内部 JSON 字段。
 > **预测铁律**：只给「规则确定值 + 显式假设下的推演值 + 保本边界」，不拍脑袋预测不可事前核验的流量、CTR、CVR 或曝光增幅。
 
 ---
 
-## 0. 触发契约（供宿主 Agent 意图识别）
+## 0. 触发与协作
 
 ### 0.1 正向触发意图簇
 
-| 意图簇 | 商家会怎么说（自然语言示例） | 关键触发词 | 加载能力 |
+| 意图簇 | 商家会怎么说（自然语言示例） | 关键触发词 | 使用能力 |
 |---|---|---|---|
 | 活动规则与总览 | 「今年双十二活动的规则是什么？一共有哪些活动？」「双12和双旦怎么连档」「双12什么时候报名/开卖」 | 双12、双十一、大促、活动规则、活动清单、连档、招商、报名入口、开卖时间 | Wiki（L1 官方规则 + 活动总览表），**纯规则不取店铺数据** |
 | 报名准入与操作 | 「双12怎么报名」「手机千牛能直接报吗」「我有没有违规，影响报名吗」 | 报名、准入、资质、千牛、招商中心、手机端、违规积分 | Wiki + `seller_profile` / `compliance` |
@@ -26,40 +26,40 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，供宿主 Agent
 | 选品与上货 | 「我这次双12该主推哪几款货」「该上什么货」 | 上什么货、主推、选品、卖什么、报哪几款 | Q6：先出近 30 天商品售卖数据表，再给分层建议 |
 | 投放与内容复盘 | 「直通车投产掉了要不要砍预算」「投多少钱合适」 | 直通车、投产、ROI、预算、投放、内容、直播、获客成本 | Wiki 口径 + `ad_daily` / `traffic` / `content_daily` + 保本 ROI |
 | 经营诊断与风控 | 「近30天成交和退款怎么样」「老客复购和回款怎么样」 | 成交额、退款、复购、现金流、违规、经营诊断 | Q7：按已取到的表出结论，稀疏表跳过不推断 |
-| 多轮追问与确认 | 「那它呢」「这个价会不会亏」「需要，发给我」「还有呢」「先不用」 | 代词指代、省略主语、确认指引、放弃追加 | 结合宿主会话历史做指代消解，复用上一轮锚点 |
+| 多轮追问与确认 | 「那它呢」「这个价会不会亏」「需要，发给我」「还有呢」「先不用」 | 代词指代、省略主语、确认指引、放弃追加 | 结合对话历史做指代消解，复用上一轮锚点 |
 
 ### 0.2 不触发 / 主动让出
 
-- 与淘天商家营销无关的通用闲聊、写作、翻译、代码、图片生成 → 让出给宿主其他 Skill 或通用回答。
+- 与淘天商家营销无关的通用闲聊、写作、翻译、代码、图片生成 → 让出给千问办公的其他能力或通用回答。
 - 纯营销文案/主图/标题创作（无规则、账目或经营数据诉求）→ 让出。
-- 跨商家数据对比、索要其他店铺 ID 或经营数值 → 不触发取数，直接按安全红线拒绝。
+- 跨商家数据对比、索要其他店铺 ID 或经营数值 → 不取数，直接按安全红线拒绝。
 - 用户明确要求改价、代报名、发券、调预算等写操作 → 不执行，仅给只读方案与二次确认提示。
 
-### 0.3 与宿主 Agent 的协作约定
+### 0.3 在千问办公中的运行约定
 
 1. **身份无感获取**：店铺身份 `seller_id` 由确定性规则解析，**大模型不得猜测、不得拿示例 ID 兜底**；完整来源与优先级见 §0.4。
-2. **多轮上下文归属宿主（无状态契约）**：会话历史、上一轮商品/活动锚点由宿主 Agent 的对话窗口维护，本 Skill **不自建内存会话库、不依赖网页工作台或前端服务**。每轮宿主把上一轮返回的 `developer.context_next` 以 `--context-json` 传入，Skill 通过 `scripts/context_resolver.py` 做追问消解（「那它…」「这个价…」「需要，发给我」「还有呢」），并把下一轮锚点随 `developer.context_next` 返回给宿主保存；切换新话题或明确指定新商品时不沿用旧上下文；沿用来源逐条记入 `developer.conversation.context_used`。
-3. **双通道交付**：宿主只把 `reply` 呈现给商家；`developer`（含 `citations`、`glossary`、`plan`、`follow_up_offers`、`conversation`、`identity`、`context_next`）供宿主逻辑、评测与审计消费，**不得渲染进商家消息**。
-4. **确定性优先**：宿主不得用 LLM 心算覆盖 `pricing_calc.py` 结果，也不得用文本示例数字覆盖当前商家的计算结果；身份解析同样由脚本完成，不让 LLM 自由判断。
+2. **多轮上下文无状态流转**：对话历史与上一轮商品/活动锚点由千问办公的会话保存，本 Skill **不自建内存会话库、不依赖网页工作台或前端服务**。每轮把上一轮返回的 `developer.context_next` 以 `--context-json` 传入，本 Skill 通过 `scripts/context_resolver.py` 做追问消解（「那它…」「这个价…」「需要，发给我」「还有呢」），并把下一轮锚点随 `developer.context_next` 返回保存；切换新话题或明确指定新商品时不沿用旧上下文；沿用来源逐条记入 `developer.conversation.context_used`。
+3. **双通道输出**：只把 `reply` 展示给商家；`developer`（含 `citations`、`glossary`、`plan`、`follow_up_offers`、`conversation`、`identity`、`context_next`）是内部留痕与核验字段，**不得展示给商家**。
+4. **确定性优先**：不得用大模型心算覆盖 `pricing_calc.py` 结果，也不得用文本示例数字覆盖当前商家的计算结果；身份解析同样由脚本完成，不让大模型自由判断。
 5. **无感追问**：缺必填槽位时用一句自然追问，不输出「意图不明确」「请选择 Q1–Q7」等内部术语。
 
-### 0.4 商家身份来源与优先级（只有大模型对话窗口时怎么确定 seller_id）
+### 0.4 商家身份如何确定（无需用户报 ID）
 
 千问办公的纯对话窗口没有商家登录态时，**不能让模型凭空猜 ID**。`scripts/context_resolver.py::resolve_seller_id` 按下列优先级确定性解析，并把每一级检查结果写入 `developer.identity.checked`：
 
 | 优先级 | 来源 | 千问办公中的实际形态 | 传入方式 |
 |---|---|---|---|
-| 1 | `host_injected` | 宿主已连接淘宝/天猫商家账号授权或数据源连接器，直接注入当前店铺 | `--seller-id` |
+| 1 | `platform_injected` | 已连接淘宝/天猫商家账号授权或数据源连接器，直接带出当前店铺 | `--seller-id` |
 | 2 | `skill_binding` | 单商家本地使用，Skill 绑定了固定店铺 | 环境变量 `TAOTIAN_SELLER_ID` 或 `assets/data/seller_binding.json` |
 | 3 | `context` | 本会话上一轮已确认过身份 | `--context-json` 中的 `seller_id` |
-| 4 | `user_query` | 商家本轮显式给出**唯一**商家编号 | query 中独立出现的 `S\d{4}`（自动排除 `S0001-SKU04` 这类 SKU 前缀） |
+| 4 | `user_query` | 商家本轮显式给出**唯一**商家编号 | 提问中独立出现的 `S\d{4}`（自动排除 `S0001-SKU04` 这类 SKU 前缀） |
 | — | `missing` / `ambiguous` / `invalid` | 以上都没有、一句出现多个商家编号、或格式不符 `S\d{4}` | 只追问确认，不取数、不兜底 |
 
 **判定原则**：
 - **纯规则问题不需要身份**（如「今年双十二有哪些活动 / 怎么报名 / 券能不能叠加」），直接答规则，不追问 ID。
 - **店铺级问题才触发身份解析**（「我的店/我的货/我的 SKU/近 30 天成交」），未解析出身份时用自然语言追问「麻烦确认一下店铺编号（格式如 S + 4 位数字）」，**绝不使用演示 ID 代替，也不碰其他商家数据**。
-- 一句中出现多个商家编号（如「对比 S0001 和 S0002」）判 `ambiguous`，拒绝任选其一；宿主注入身份与 query 中 ID 不一致时记 `conflict` 并走租户隔离拦截。
-- 若千问办公接入的是用户上传的经营表格而非数据库账号，可先用表格中的 `seller_id` 列唯一值绑定（多值则追问），再走同一套只读取数与计算链路。
+- 一句中出现多个商家编号（如「对比 S0001 和 S0002」）判 `ambiguous`，拒绝任选其一；已确认身份与提问中编号不一致时记 `conflict` 并走租户隔离拦截。
+- 若接入的是用户上传的经营表格而非账号授权，可先用表格中 `seller_id` 列的唯一值绑定（多值则追问），再走同一套只读取数与计算链路。
 
 ---
 
@@ -67,38 +67,36 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，供宿主 Agent
 
 | 层级 | 文件 | 何时加载 | 作用 |
 |---|---|---|---|
-| 常驻 | `SKILL.md` | Skill 触发即加载 | 触发契约、执行链路、输出与安全铁律 |
-| 按需读 | `references/query_routing.md` | Step 1–2 做槽位补全、query 改写与意图路由时 | 7 类意图（Q1–Q7）槽位表、改写规则、路由矩阵、追问话术 |
+| 常驻 | `SKILL.md` | 触发即加载 | 触发规则、执行链路、输出与安全铁律 |
+| 按需读 | `references/query_routing.md` | Step 1–2 做槽位补全、提问改写与意图路由时 | 7 类意图（Q1–Q7）槽位表、改写规则、路由矩阵、追问话术 |
 | 按需读 | `references/output_template.md` | Step 5 生成商家回答时 | 对话式组织顺序、术语释义与依据分离契约、无资料话术、四段审计模板 |
 | 按需读 | `references/conflict_and_safety.md` | 遇规则冲突、过期文档、稀疏表、缺口或安全边界时 | 裁决优先级、时效降权、只读与租户红线、缺口脱敏上报契约 |
 | 按需执行 | `scripts/wiki_retrieve.py` | 需要平台规则、专家阈值、操作 SOP 或术语时 | Wiki 混合检索（结构化整表优先、层级配额、过期降权） |
 | 按需执行 | `scripts/wiki_glossary.py` | 商家回答需解释专业名词时 | 从概念页与策略 Wiki 逐字抽取释义及 `doc_id` |
-| 按需执行 | `scripts/context_resolver.py` | 宿主传入 `--context-json` 或需要解析商家身份时 | 纯函数：追问消解、身份优先级判定、下一轮锚点抽取 |
+| 按需执行 | `scripts/context_resolver.py` | 传入 `--context-json` 或需要解析商家身份时 | 纯函数：追问消解、身份优先级判定、下一轮锚点抽取 |
 | 按需执行 | `scripts/mysql_cli.py` | 命中「我的店/我的货/我的 SKU」或经营复盘时 | 14 表只读取数，参数化 SQL、表白名单、`seller_id` 租户校验 |
 | 按需执行 | `scripts/pricing_calc.py` | 命中 Q2/Q3/Q4/Q5 的数值计算时 | 平行优惠叠加、真实到手价、真实毛利率、保本 ROI、三档情景 |
 | 按需执行 | `scripts/agent_orchestrator.py` | 主执行入口 | 6 步编排：改写 → 路由 → 并行消费 → 裁决 → 双通道输出 → 缺口 |
 | 数据 | `assets/vault/`、`assets/data/` | 脚本运行时读取 | 编译后的 LLM Wiki 与 14 表商家数据（只读） |
 
-> **按需原则**：纯规则问题（如「今年双十二有哪些活动」）只读 Wiki，不加载数据 CLI、不计算；只问券清单不测算；问「有哪些券」必须取 `promo_config`。
+> **按需原则**：纯规则问题（如「今年双十二有哪些活动」）只读 Wiki，不加载数据查询、不计算；只问券清单不测算；问「有哪些券」必须取 `promo_config`。
 
 ---
 
-## 2. 打包布局与运行契约
+## 2. 目录结构与调用方式
 
-### 2.1 迁移到千问办公的目录结构
-
-将本目录整体拷入宿主 Skill 目录（千问办公形态：`~/.qwenworkcn/skills/merchant-marketing-agent/`），按自包含布局放置资源：
+### 2.1 自包含目录（放入 `~/.qwenworkcn/skills/merchant-marketing-agent/` 即可运行）
 
 ```text
 merchant-marketing-agent/
-├── SKILL.md                       # 触发契约 + 执行规范（本文件）
+├── SKILL.md                       # 触发规则 + 执行规范（本文件）
 ├── references/
 │   ├── query_routing.md
 │   ├── output_template.md
 │   └── conflict_and_safety.md
 ├── scripts/
 │   ├── agent_orchestrator.py      # 唯一端到端入口
-│   ├── context_resolver.py        # 宿主上下文与身份解析（纯函数、无状态）
+│   ├── context_resolver.py        # 对话上下文与身份解析（纯函数、无状态）
 │   ├── wiki_retrieve.py
 │   ├── wiki_glossary.py
 │   ├── merchant_reply.py
@@ -106,53 +104,51 @@ merchant-marketing-agent/
 │   ├── phase3_schema.py
 │   └── pricing_calc.py
 └── assets/
-    ├── vault/                     # wiki-compiler v3.0 编译产物（整目录拷贝）
+    ├── vault/                     # wiki-compiler v3.0 编译产物（含保真层、概念/实体/FAQ/结构化表）
     └── data/
-        ├── taotian_demo.db        # 14 表 SQLite 镜像，脚本以 mode=ro 打开
+        ├── taotian_demo.db        # 14 表 SQLite 镜像，以 mode=ro 只读打开
         └── seller_binding.json    # 可选：单商家本地绑定 {"seller_id": "S0001"}
 ```
 
-**路径对接**：脚本内以 `ROOT` 常量定位 `vault/`、`scripts/`、`data/`。在项目仓库原式布局下 `ROOT = Path(__file__).resolve().parents[3]`；打包为上述自包含目录时，只需将 `agent_orchestrator.py`、`wiki_retrieve.py`、`mysql_cli.py` 中的 `ROOT` 改为 `<skill_root>`（即 `Path(__file__).resolve().parents[1]`），业务逻辑无需任何改动。数据库路径还可通过环境变量 `TAOTIAN_DB_PATH` 覆盖，指向生产 SQLite 镜像或只读 MySQL 连接配置。
-
-**依赖**：Python 3.10+ 标准库即可运行，无第三方 pip 依赖；不依赖 `demo/`、`eval/`、`crawler/`、网页工作台或任何前端服务。
+**依赖**：Python 3.10+ 标准库即可运行，无第三方 pip 依赖；所有路径均已指向本 Skill 目录内，不引用外部项目路径、网页工作台或前端服务。数据库路径可通过环境变量 `TAOTIAN_DB_PATH` 覆盖，指向只读 SQLite 镜像或只读 MySQL 连接配置。
 
 ### 2.2 唯一入口与参数
 
 ```bash
-# 端到端运行（宿主按意图调用；--seller-id 由宿主登录态/授权注入，无授权时按 §0.4 优先级解析）
+# 端到端运行（--seller-id 由已连接的商家账号注入；无授权时按 §0.4 优先级解析）
 python <skill_root>/scripts/agent_orchestrator.py \
-  --seller-id <宿主注入的店铺ID> \
-  --query "<商家原始query>" \
-  --context-json '<宿主保存的 developer.context_next>' \
+  --seller-id <已确认的店铺ID> \
+  --query "<商家原始提问>" \
+  --context-json '<上一轮返回的 developer.context_next>' \
   --date 2026-11-26:2026-12-25 \
   --out json
 
-# 多轮追问：宿主把上一轮 context_next 原样回传，无需 Skill 自建会话库
+# 多轮追问：把上一轮 context_next 原样回传，无需本 Skill 自建会话库
 python <skill_root>/scripts/agent_orchestrator.py --query "那它的毛利和保本单量呢" \
   --context-json '<上一轮 developer.context_next>' --out json
 
 # 仅看槽位与执行计划（调试/核验，不执行）
-python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<query>" --explain
+python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<提问>" --explain
 
 # 用户已确认追加指引与风险提示时
-python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<query>" --guidance
+python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<提问>" --guidance
 
-# 输出商家可见对话版 / 开发者审计版
-python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<query>" --out markdown
-python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<query>" --out audit
+# 输出商家可见对话版 / 内部审计版
+python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<提问>" --out markdown
+python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<提问>" --out audit
 ```
 
-**返回契约**：`--out json` 返回 `{"reply": "<商家可见自然对话>", "developer": {...}}`；`developer` 含 `slots`、`rewritten_query`、`plan`、`evidence`、`fusion`、`citations`（`wiki`/`sql`/`calc`/`glossary_doc_ids`/`guidance_doc_ids`/`audit_markdown`/`sparse_skipped`/`conflicts`/`gap`/`as_of`）、`glossary`、`follow_up_offers`、`guidance_shown`、`gap_report_path`、`identity`（`seller_id`/`source`/`status`/`checked`/`conflict`）、`conversation`（`is_followup`/`resolved_query`/`context_used`）、`context_next`（宿主保存并下轮回传的锚点）。宿主只将 `reply` 发给用户，把 `context_next` 存入自己的会话。
+**返回契约**：`--out json` 返回 `{"reply": "<商家可见自然对话>", "developer": {...}}`；`developer` 含 `slots`、`rewritten_query`、`plan`、`evidence`、`fusion`、`citations`（`wiki`/`sql`/`calc`/`glossary_doc_ids`/`guidance_doc_ids`/`audit_markdown`/`sparse_skipped`/`conflicts`/`gap`/`as_of`）、`glossary`、`follow_up_offers`、`guidance_shown`、`gap_report_path`、`identity`（`seller_id`/`source`/`status`/`checked`/`conflict`）、`conversation`（`is_followup`/`resolved_query`/`context_used`）、`context_next`（保存并于下轮回传的锚点）。只将 `reply` 展示给商家，把 `context_next` 存入会话。
 
 ---
 
 ## 3. 三路知识源与能力边界
 
-| 知识源 | 打包路径 | 内容规模与职责 | 强制要求 |
+| 知识源 | 路径 | 内容规模与职责 | 强制要求 |
 |---|---|---|---|
 | ① LLM Wiki | `assets/vault/` | `wiki-compiler v3.0` 产物：179 篇保真页（`10_platform_rules` / `20_expert_strategy` / `30_general_knowledge`）+ 13 份结构化 YAML/CSV（`40_structured`）+ 98 概念页（`50_concepts`）+ 27 实体页（`70_entities`）+ 47 FAQ 页（`80_faq`） | 每条规则挂 `[WIKI:doc_id]`；结构化表整表优先；按 L1/L2/L3 分级与生效期过滤 |
 | ② 只读取数 CLI | `scripts/mysql_cli.py` → `assets/data/taotian_demo.db` | `taotian_demo` 14 表：商家、SKU、价格史、订单、流量、券配置、库存、现金流、广告、内容、老客、风控、缺口日志、直播 | `seller_id` 参数化注入；稀疏表无数据返回 `available:false`，**禁止补 0 / 推断**；SQLite `mode=ro`，禁止写 SQL |
-| ③ 确定性计算 | `scripts/pricing_calc.py` | 平行优惠叠加、真实到手价、真实毛利率、保本 ROI、保本单量、三档情景 | **禁止 LLM 心算**；严格区分「规则确定值」与「假设推演值」 |
+| ③ 确定性计算 | `scripts/pricing_calc.py` | 平行优惠叠加、真实到手价、真实毛利率、保本 ROI、保本单量、三档情景 | **禁止心算**；严格区分「规则确定值」与「假设推演值」 |
 
 **明确不做（MVP 只读）**：不自动改价、报名、发券、调预算；不预测大盘流量/CTR/CVR 单点值；不做模型微调；不替代平台最终结算与规则解释；绝不输出其他商家数据。
 
@@ -160,7 +156,7 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 
 ## 4. 执行链路（6 步，每步不可跳过）
 
-### Step 1 · 槽位补全与 Query 改写
+### Step 1 · 槽位补全与提问改写
 
 先解析并归一化槽位，**缺必填槽位时先追问，不猜测、不给通用答案**：
 
@@ -169,11 +165,11 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 | `seller_id` | 定价/备货/投放/经营数据类**必填** | 按 §0.4 四级优先级由 `context_resolver.py` 确定性解析，格式 `S\d{4}`；纯规则问题无需身份 | `S0001` |
 | `scene` / `sub_intents` | 必填 | 意图分类 Q1–Q7；子意图白名单（如 `rules_overview`/`coupon_list`/`combo_calc`/`stock_table`/`customer`），取数、计算与渲染均按此裁剪 | `["rules_overview"]` |
 | `activity` | Q1/Q2/Q3 必填 | 活动名归一（双12/超级立减/天天满减/商品速爆/秒杀） | `2026 双12` |
-| `sku_id` | 单品级算账必填；店铺级可省 | query 或 `sku_list` 召回后确认 | `S0001-SKU04` |
-| `date_range` | 复盘类必填，缺省近 30 天 | query 或数据字典默认窗口 | `2026-11-26:2026-12-25` |
+| `sku_id` | 单品级算账必填；店铺级可省 | 提问或 `sku_list` 召回后确认 | `S0001-SKU04` |
+| `date_range` | 复盘类必填，缺省近 30 天 | 提问或数据字典默认窗口 | `2026-11-26:2026-12-25` |
 | `accessibility_pref` | 操作类必读 | `seller_profile.accessibility_pref` | `常规/简化/语音/无障碍` |
 
-**复合 query 拆解**：如「我这个店双12报哪些货、价怎么定、备多少」拆为 `Q6 选品 + Q3 定价利润 + Q4 备货` 子任务，共用同一 `seller_id`，**三路并行执行后再融合**，禁止串行逐条追问商家。
+**复合提问拆解**：如「我这个店双12报哪些货、价怎么定、备多少」拆为 `Q6 选品 + Q3 定价利润 + Q4 备货` 子任务，共用同一 `seller_id`，**三路并行执行后再融合**，禁止串行逐条追问商家。
 
 **问什么答什么（Step 1 即生效）**：只把用户明确问到的子意图写入 `slots.scenes`；不得因为「顺手能算」就塞入 Q3/Q5；不得把通用规则问答默认归为 Q1。
 
@@ -181,7 +177,7 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 
 ### Step 2 · 意图路由
 
-按 `references/query_routing.md` 与 `vault/80_faq/00_预设问题索引.md`（含 `hit_doc_ids`、`needs_sql`、`needs_calc`）路由：
+按 `references/query_routing.md` 与 `assets/vault/80_faq/00_预设问题索引.md`（含 `hit_doc_ids`、`needs_sql`、`needs_calc`）路由：
 
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
@@ -201,11 +197,11 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 
 三路**并行发起**，任一路失败不得静默吞掉：
 
-1. **Wiki 检索**：`python <skill_root>/scripts/wiki_retrieve.py --query "<改写query>" --scene <Q1..Q7> --top-k 6`
+1. **Wiki 检索**：`python <skill_root>/scripts/wiki_retrieve.py --query "<改写提问>" --scene <Q1..Q7> --top-k 6`
    - 先查 `40_structured/*.yaml|*.csv`（规则矩阵、公式、阈值表整表返回，不切片）
    - 再按 `80_faq` → `70_entities` → `50_concepts` → `10~40` 顺序召回，按 `authority` 与 `effective_date/expire_date` 过滤排序
    - `status: expired` 或 `expire_date < 今天` 的文档降权并标「依据已过期，须人工复核」，**不得作为当前规则直接执行**
-2. **CLI 取数**：`python <skill_root>/scripts/mysql_cli.py --seller-id <宿主注入ID> --metric <metric> --date <range>`
+2. **CLI 取数**：`python <skill_root>/scripts/mysql_cli.py --seller-id <已确认ID> --metric <metric> --date <range>`
    - 严格使用 `--seller-id` 白名单格式；多表时同一 `seller_id` 多次调用
    - 遇到 `available: false`：按返回 `handling` 跳过对应路建议，在回答中显式说明「该商家无此业务数据，未做推断」，绝不生成 0 消耗/0 转化结论
 3. **确定性计算（仅命中 Q2/Q3/Q4/Q5 时调用）**：从 CLI 返回的 `sku_master` 等字段组装 JSON 调 `python <skill_root>/scripts/pricing_calc.py --input <tmp.json>`
@@ -222,23 +218,23 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 - **数值冲突以脚本为准**：不得用文本中的示例数字覆盖 `pricing_calc.py` 对当前商家的计算结果
 - **口径不可混用**：不同机构/周期的公开数据分别标注来源、周期与口径，禁止相加或直接对比
 
-### Step 5 · 生成个性化输出（商家对话 + 开发者依据）
+### Step 5 · 生成个性化输出（商家对话 + 内部依据）
 
 **双通道铁律**：`merchant_reply.py` 生成商家可见的自然对话；`developer.citations` 与 `developer.citations.audit_markdown` 保存全部依据。**商家正文不得出现 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`、依据表、裁决说明、内部表名或「## 1. 结论与动作」等四段标题**。
 
 **对话组织顺序**：
 1. 先问好并按是否用到店铺数据自然承接（用到店铺数据：`您好！我按您店铺近 30 天的实际经营数据核对了一遍`；纯规则总览：`您好！我帮您把平台规则和当期口径核对了一遍`）
-2. **先说结论**：一句话直答；复合 query 用「关于报名 / 关于价格 / 关于备货」分条衔接
+2. **先说结论**：一句话直答；复合提问用「关于报名 / 关于价格 / 关于备货」分条衔接
 3. 讲理由时用真实客服口吻引出数据：「以下是您店铺所有商品 30 天内的售卖数据」「本次优惠券如下」「下面是这款商品的成本和优惠拆解」
 4. 「因为……所以给您以下几点建议：」——**只输出有数据、非空、与命中子意图相关的条目**；没有「引流慎用」的商品就整条不列，没有滞销款就不列清仓建议，稀疏表无记录就不列对应建议
-5. 专业名词首次出现时附一句通俗解释，释义**逐字来自 `vault/50_concepts` 概念页或策略 Wiki**，其 `concept_doc_id` 与 `source_doc_ids` 写入 `developer.glossary`
+5. 专业名词首次出现时附一句通俗解释，释义**逐字来自 `assets/vault/50_concepts` 概念页或策略 Wiki**，其 `concept_doc_id` 与 `source_doc_ids` 写入 `developer.glossary`
 6. 操作方式只顺带一两句（如「在千牛 → 营销中心 → 优惠券里能看到」），不展开长菜单
-7. 结尾猜测用户下一问并**征询**：「需要我给您提供活动参加指引和风险提示吗？」；用户确认（`--guidance` / 宿主把「需要，发给我」带回放）后才输出「活动参加指引（最简做法 + 语音/无障碍 + 人工兜底）」与「风险提示（仅命中场景相关红线）」
+7. 结尾猜测用户下一问并**征询**：「需要我给您提供活动参加指引和风险提示吗？」；用户确认（`--guidance` / 用户回复「需要，发给我」）后才输出「活动参加指引（最简做法 + 语音/无障碍 + 人工兜底）」与「风险提示（仅命中场景相关红线）」
 
 **无资料 / 不可事前核验时的回复规范**：
 - 命中 `FORECAST_RE`（如「今年活动给商家增加多少曝光率」「能带来多少流量/订单」）或完全无意图时，不进入店铺取数与算价，由 `conversational_guard_detail()` 统一回复：`您好！这个问题我暂时没有搜索到……` + 平台规则边界说明（依据 `FAQ-Q1-011` / `RAW-L1-020`：官方只列资源位、不承诺事前曝光增幅）+ **`您是不是想问：`** 列出 3–4 条已收录的相关问法，末尾「点一下我马上帮您查～」。
 - 禁止「意图不明确」「为了不猜错，先跟您确认一下：您是想问选品上货…」这类生硬枚举；只有当单品级问题确缺具体 SKU 编号时才单独追问商品编号。
-- `no_data_kind`、`suggestions` 与依据 doc_id 写入 `developer` 视图；宿主可把建议渲染为可点击追问按钮，但不渲染依据。
+- `no_data_kind`、`suggestions` 与依据 doc_id 写入内部 `developer` 字段；建议可作为追问提示展示，依据不展示。
 
 **按意图裁剪矩阵（逐条生效）**：
 
@@ -252,7 +248,7 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 | Q6 选品上货 | **先展示商品历史售卖数据表，再给主推/谨慎/清仓分层建议** | 无定价/投放计算 | 选品阈值口径提示（L3 非官方） |
 | Q7 经营诊断 | 按已取到的表出结论，稀疏项如实跳过 | 无 | 仅命中场景相关合规红线 |
 
-**四段审计骨架**（仅 `developer.citations.audit_markdown` / `--out audit`，不进入商家正文）：① 结论与动作（标 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`）② 依据 ③ 计算与假设（区分规则确定值与假设推演值）④ 下一步动作与风险提示。
+**四段审计骨架**（仅内部 `developer.citations.audit_markdown` / `--out audit`，不进入商家正文）：① 结论与动作（标 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`）② 依据 ③ 计算与假设（区分规则确定值与假设推演值）④ 下一步动作与风险提示。
 
 **禁止串台清单（违反即判失败）**：未问定价 → 不得出现「定价结论 / 真实毛利率 / 平行优惠叠加 / 保本 ROI」；未问投放 → 不得出现「投放门槛 / 投放动作 / ROI 止损」；未问备货 → 不得出现「备货建议 / 补货触发线」；未问选品 → 不得出现商品售卖数据表。
 
@@ -262,7 +258,7 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 
 当检索无有效文档、文档过期或商家问到库外新玩法时：
 - 以「您好！这个问题我暂时没有搜索到相关资料」开头说明当期口径未覆盖/已过期，给「您是不是想问：」相关已收录问法，建议先在千牛招商中心或找类目小二核对
-- 仅在显式开启 `--report-gap` 时，向 `vault/90_gap_log/` 写入**缺口标签 + query 抽象**（如 `新玩法/报名门槛`），**严禁回传 `seller_id`、经营数值、SKU 名称**
+- 仅在显式开启 `--report-gap` 时，向 `assets/vault/90_gap_log/` 写入**缺口标签 + 提问抽象**（如 `新玩法/报名门槛`），**严禁回传 `seller_id`、经营数值、SKU 名称**
 - 由母 Wiki 专家审核后入库，再经 `wiki-compiler` 增量编译分发
 
 ---
@@ -297,24 +293,24 @@ python <skill_root>/scripts/agent_orchestrator.py --seller-id <ID> --query "<que
 | Wiki 检索无命中 / 仅过期文档 | 走第 4 节无资料话术与「您是不是想问」，标 `gap`，不编造规则 |
 | CLI 返回 `available: false` | 显式说明该商家无此业务数据，跳过对应建议，不补 0 |
 | `pricing_calc.py` 报 `missing_fields` | 用自然语言追问缺失参数，不给半截利润结论 |
-| 宿主未注入店铺身份且问题属店铺级 | 按 §0.4 解析；仍无唯一身份时用自然语言追问店铺编号，绝不用示例 ID 代替 |
-| 一句出现多个商家编号 / 与注入身份冲突 | 判 `ambiguous` 或走租户隔离拦截，拒绝任选其一或跨店对比 |
+| 未确认店铺身份且问题属店铺级 | 按 §0.4 解析；仍无唯一身份时用自然语言追问店铺编号，绝不用示例 ID 代替 |
+| 一句出现多个商家编号 / 与已确认身份冲突 | 判 `ambiguous` 或走租户隔离拦截，拒绝任选其一或跨店对比 |
 | 单路工具超时或异常 | 如实告知该部分暂无法核验，已核验部分照常输出，不静默吞错 |
 | 商家要求写操作或跨店数据 | 明确拒绝并说明只读边界，可给出只读测算方案 |
 
 ---
 
-## 8. 打包迁移验收清单
+## 8. 上线前自检清单
 
-- [ ] 宿主仅凭 `description` 即可在「活动规则 / 报名 / 券叠加 / 定价 / 备货 / 投放 / 选品 / 经营诊断」类 query 下无感触发，用户无需选择 Skill 或输入命令？
+- [ ] 仅凭 `description` 即可在「活动规则 / 报名 / 券叠加 / 定价 / 备货 / 投放 / 选品 / 经营诊断」类提问下无感触发，用户无需选择 Skill 或输入命令？
 - [ ] 无关闲聊、纯文案创作、跨商家查询已让出或拒绝，未误触发？
-- [ ] `assets/vault/` 与 `assets/data/` 路径已对接，`TAOTIAN_DB_PATH` 可用，脚本只读打开数据库，业务代码未改？
+- [ ] 所有脚本、Wiki 与数据均在本 Skill 目录内，`TAOTIAN_DB_PATH` 可用，数据库只读打开，无外部项目路径依赖？
 - [ ] 店铺身份按 §0.4 四级优先级确定性解析，`developer.identity.checked` 可审计；无唯一身份时追问而非猜 ID，会话内无跨租户越权？
-- [ ] 多轮追问由宿主保存的 `developer.context_next` 经 `--context-json` 驱动，新话题不串上一轮，确认后才输出指引与风险提示？
+- [ ] 多轮追问由会话保存的 `developer.context_next` 经 `--context-json` 驱动，新话题不串上一轮，确认后才输出指引与风险提示？
 - [ ] `developer.citations` 完整记录 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`，商家正文无任何溯源标签或依据表？
 - [ ] 未误用 `expired` 文档或把 L3 自编阈值说成平台官方规定？
 - [ ] 数值全部来自脚本，「规则确定值 / 假设推演值」分开标注，三档情景附显式假设表？
 - [ ] 稀疏表 `available:false` 如实跳过而非补 0，未输出不可事前核验的流量/曝光单点预测？
 - [ ] 专业名词附一句来自 Wiki 的通俗解释，`developer.glossary` 有对应 `doc_id`；只输出有数据、非空的分层与建议？
 - [ ] **问什么答什么**：逐行核对未输出用户未问及的定价、投放、备货结论或数值；Q6 先出商品历史售卖数据表再分层？
-- [ ] 缺口上报仅含抽象标签，无任何经营数据；`demo/` 与评测目录不参与打包？
+- [ ] 缺口上报仅含抽象标签，无任何经营数据？
