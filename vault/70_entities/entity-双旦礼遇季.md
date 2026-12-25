@@ -6,7 +6,7 @@ category: "营销活动"
 aliases: ["双旦", "双旦连档"]
 source_doc_ids: ["RAW-L1-020", "RAW-L2-027", "SIM-RULE-026", "SIM-STRUCT-009", "SIM-RULE-002"]
 related_concepts: ["官方立减", "跨店满减", "店铺券", "SKU", "客单价", "平行优惠"]
-related_faq_ids: ["FAQ-Q1-010", "FAQ-Q2-006", "FAQ-Q4-002"]
+related_faq_ids: ["FAQ-Q1-010", "FAQ-Q1-011", "FAQ-Q2-006", "FAQ-Q4-002"]
 version: "v3.0"
 updated_at: "2026-12-25"
 status: "active"
@@ -40,6 +40,7 @@ status: "active"
 ## 关联预设问题
 
 - [[FAQ-Q1-010 给我介绍一下2026年双十二活动的规则，一共有哪些活动？|FAQ-Q1-010]]
+- [[FAQ-Q1-011 今年活动给商家增加多少曝光率？|FAQ-Q1-011]]
 - [[FAQ-Q2-006 超级立减和双12能同时报吗？哪些活动之间冲突？|FAQ-Q2-006]]
 - [[FAQ-Q4-002 大促连档 16 天以上，备货和履约怎么算？|FAQ-Q4-002]]
 

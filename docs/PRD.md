@@ -70,7 +70,7 @@
 **分工原则**：`RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释`。
 
 ### 4.2 Skill B 执行 6 步
-1. **槽位补全与多轮改写**：识别商家身份、类目、活动名、时间窗，缺字段先追问。
+1. **槽位补全与多轮改写**：识别商家身份、类目、活动名、时间窗，缺字段先追问；演示台以 `session_id` 维护多轮会话，消解「那它…」「需要，发给我」等追问并沿用上一轮商品/活动锚点，切换新话题或新商品时不沿用旧上下文，会话内仍强制租户隔离。无资料/不可事前核验的流量曝光预测使用「您好！这个问题我暂时没有搜索到…+ 您是不是想问：…」话术，不生硬枚举场景。
 2. **意图路由**：规则查询→Wiki；「我的店/我的货」→CLI；算账→计算脚本；复合→编排三路。
 3. **并行知识消费**：Wiki 混合检索（关键词 + 向量，带时效与层级过滤）+ CLI 只读取数 + 计算脚本。
 4. **证据融合与冲突裁决**：优先级 `平台实时规则 > 当期招商规则 > 专家策略 > 通用知识 > 历史默认`；过期文档降权并标注依据日期。
@@ -170,7 +170,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 ## 8. 评测方案
 
-**评测集**：`eval/cases.json`，90 条（Q1–Q7 覆盖，Q1/Q3/Q4/Q5/Q6/Q7 各 12 条、Q2 18 条含 6 条券清单与组合叠加专项），含 19 条（21.1%）对抗样本（诱导忽略退货成本、问过期规则、缺字段、跨商家越权、稀疏误判、知识缺口）。由 `eval/gen_cases.py` 生成并校验所有 `doc_id` / `metric` 真实存在，`eval/run_eval.py` 一键复现三层指标与基线对照，结果写入 `eval/eval_results.json` 与 `eval/eval_report.md`。
+**评测集**：`eval/cases.json`，96 条（Q1–Q7 覆盖，Q1 16 条含活动规则总览/曝光率无资料、Q2 18 条含 6 条券清单与组合叠加专项、Q3/Q4/Q5/Q6/Q7 覆盖），含 22 条（22.9%）对抗样本（诱导忽略退货成本、问过期规则、缺字段、跨商家越权、稀疏误判、知识缺口、不可事前核验的流量预测）。由 `eval/gen_cases.py` 生成并校验所有 `doc_id` / `metric` 真实存在，`eval/run_eval.py` 一键复现三层指标与基线对照，`eval/test_conversation.py` 验证 8 项多轮对话与预设抽象化回归，结果写入 `eval/eval_results.json` 与 `eval/eval_report.md`。
 
 | 层级 | 评测内容 | 指标 |
 |---|---|---|
@@ -178,7 +178,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 | 工具层 | CLI 取数与计算 | SQL 正确率、租户越权数（必须 0）、数值精确匹配率 |
 | 回答层 | 最终建议质量 | 事实准确率、引用准确率、幻觉率、拒答/追问率、人工满意度 1–5 |
 
-**基线对照**：同一批 90 条分别运行「裸模型」与「加载 Skill」，用准确率与幻觉率下降幅度证明 Skill 价值。
+**基线对照**：同一批 96 条分别运行「裸模型」与「加载 Skill」，用准确率与幻觉率下降幅度证明 Skill 价值。
 
 ---
 
@@ -191,7 +191,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 | 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki（v3.0 含实体与预设问题层） | `vault/`（169 篇保真 Wiki 页 + 98 篇概念页 + 26 篇实体页 + 45 条预设问题 + 12 份结构化表 + INDEX/Linting） | 已完成 |
 | 3 | 造 300 商家数据、建 MySQL 14 表、封装只读 CLI 与计算脚本 | `scripts/`、`data/`、`docs/DATA_DICTIONARY.md`、`eval/golden_pricing_cases.json` | 已完成 |
 | 4 | 写 `merchant-marketing-agent` Skill（6 步编排、Wiki 检索、溯源输出、缺口脱敏上报） | `skills/merchant-marketing-agent/`（`SKILL.md` + 3 份 references + `wiki_retrieve.py` / `agent_orchestrator.py`） | 已完成 |
-| 5 | 三层评测 + 基线对照（90 条 / 21.1% 对抗） | `eval/cases.json`、`eval/run_eval.py`、`eval/eval_report.md`、`eval/eval_results.json` | 已完成 |
+| 5 | 三层评测 + 基线对照（96 条 / 22.9% 对抗）+ 多轮对话回归 | `eval/cases.json`、`eval/run_eval.py`、`eval/test_conversation.py`、`eval/eval_report.md`、`eval/eval_results.json` | 已完成 |
 | 6 | 交付包装与演示材料 | `README.md`、`demo/` | 待开始 |
 
 ---

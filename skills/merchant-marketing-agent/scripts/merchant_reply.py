@@ -61,10 +61,10 @@ def default_offers(scene: str) -> list[dict]:
 
 def greeting(slots: dict, uses_shop_data: bool = False) -> str:
     if slots.get("mentions_other_seller"):
-        return "你好！"
+        return "您好！"
     if uses_shop_data and slots.get("seller_id"):
-        return "你好！我按您店铺近 30 天的实际经营数据核对了一遍"
-    return "你好！我帮您把平台规则和当期口径核对了一遍"
+        return "您好！我按您店铺近 30 天的实际经营数据核对了一遍"
+    return "您好！我帮您把平台规则和当期口径核对了一遍"
 
 
 # ==================== 各场景对话块 ====================
@@ -582,18 +582,20 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
                         bool(re.search(r"往年|去年|旧版|以前|历史版本|过期", slots["raw_query"])))
     if hard_gap:
         is_old = "过期" in gap["gap_tag"]
-        main = ("你好！您问的这个玩法，我这边知识库里只有往年的旧规则，已经不能拿来指导这次报名了，"
-                "不敢直接给您套用。建议先在千牛招商中心或找类目小二核对当期口径。"
+        sugg = orch.NO_DATA_SUGGESTIONS["gap"]
+        main = ("您好！这个问题我暂时没有搜索到当期可核验资料：知识库里只有往年的旧规则，"
+                "已经不能拿来指导这次报名了，不敢直接给您套用。建议先在千牛招商中心或找类目小二核对当期口径。"
                 if is_old else
-                "你好！您问的这个玩法目前我的知识库里还没有当期官方规则，不敢随便给您说口径，"
-                "建议先在千牛招商中心或找类目小二核对，确认后我再帮您结合店铺数据算账。")
+                "您好！这个问题我暂时没有搜索到相关资料，知识库里还没有这个玩法的当期官方规则，"
+                "不敢随便给您说口径。建议先在千牛招商中心或找类目小二核对，确认后我再帮您结合店铺数据算账。")
         tail = ("\n\n好的，也给您补上通用的报名步骤和风险提示："
                 "\n\n**活动参加指引**\n1. 最简做法：千牛 APP → 营销中心 → 活动报名 → 一键报名/批量设置（≤ 3 步）。"
                 "\n2. 语音与无障碍替代：可开启页面讲述人模式、千牛语音播报、语音自动转文字与快捷短语。"
                 "\n3. 兜底：找不到入口或操作受阻，直接联系千牛人工客服 / 类目小二复核。"
                 "\n\n**风险提示**\n- 未核实的新玩法规则不要直接照搬历史经验，最终以平台实时口径为准。"
                 if guidance else
-                "\n\n需要我给您提供活动参加指引和风险提示吗？也可以先问我已收录的双12报名或优惠叠加问题。")
+                "\n\n您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
+                "\n\n点一下我马上帮您查～ 也可以让我提供活动参加指引和风险提示。")
         return {
             "markdown": main + tail,
             "glossary": [],

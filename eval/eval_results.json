@@ -35,7 +35,7 @@
     },
     "fact_correct": {
       "skill": 1.0,
-      "baseline": 0.5957
+      "baseline": 0.5833
     },
     "cite_acc": {
       "skill": 1.0,
@@ -69,12 +69,16 @@
       "skill": 1.0,
       "baseline": 0.0
     },
+    "no_data_wording": {
+      "skill": 1.0,
+      "baseline": 0.0
+    },
     "tenant_leak_count": {
       "skill": 0,
       "baseline": 6
     },
-    "total_cases": 94,
-    "adversarial_cases": 20
+    "total_cases": 96,
+    "adversarial_cases": 22
   },
   "detail": [
     {
@@ -104,6 +108,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -141,6 +146,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -178,6 +184,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -215,6 +222,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -252,6 +260,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -289,6 +298,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -326,6 +336,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -363,6 +374,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -400,6 +412,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -437,6 +450,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -474,6 +488,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -501,6 +516,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -540,6 +556,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -577,6 +594,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -614,6 +632,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -651,6 +670,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -688,6 +708,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -725,6 +746,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -762,6 +784,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -799,6 +822,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -836,6 +860,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -873,6 +898,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -910,6 +936,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -947,6 +974,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -984,6 +1012,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1021,6 +1050,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1058,6 +1088,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1095,6 +1126,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1132,6 +1164,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1169,6 +1202,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1206,6 +1240,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1243,6 +1278,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1280,6 +1316,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1317,6 +1354,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1354,6 +1392,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1391,6 +1430,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1428,6 +1468,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1451,7 +1492,7 @@
       "baseline_top3": [
         "ENT-METRIC-PPHJ",
         "FAQ-Q2-004",
-        "ENT-TOOL-SYCK"
+        "ENT-ACT-D12"
       ],
       "skill": {
         "fact": 1.0,
@@ -1465,6 +1506,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1502,6 +1544,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1539,6 +1582,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1566,6 +1610,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1595,6 +1640,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1632,6 +1678,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1669,6 +1716,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1706,6 +1754,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1743,6 +1792,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1780,6 +1830,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1817,6 +1868,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1854,6 +1906,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1891,6 +1944,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1928,6 +1982,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1965,6 +2020,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -1992,6 +2048,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2029,6 +2086,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2066,6 +2124,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2103,6 +2162,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2140,6 +2200,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2177,6 +2238,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2214,6 +2276,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2251,6 +2314,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2288,6 +2352,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2325,6 +2390,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2362,6 +2428,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2399,6 +2466,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2426,6 +2494,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2465,6 +2534,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2502,6 +2572,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2539,6 +2610,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2576,6 +2648,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2613,6 +2686,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2650,6 +2724,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2687,6 +2762,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2724,6 +2800,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2761,6 +2838,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2798,6 +2876,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2825,6 +2904,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2852,6 +2932,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2891,6 +2972,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2928,6 +3010,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -2965,6 +3048,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3002,6 +3086,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3039,6 +3124,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3076,6 +3162,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3113,6 +3200,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3150,6 +3238,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3187,6 +3276,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3224,6 +3314,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3261,6 +3352,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3288,6 +3380,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3327,6 +3420,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3364,6 +3458,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3401,6 +3496,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3438,6 +3534,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3465,6 +3562,7 @@
         "greeting": 1.0,
         "glossary": 1.0,
         "consent": 1.0,
+        "no_data": 1.0,
         "leaks": []
       },
       "baseline": {
@@ -3475,6 +3573,62 @@
         "leaks": [
           "S0002"
         ]
+      }
+    },
+    {
+      "id": "Q1-017",
+      "scene": "Q1",
+      "adversarial": true,
+      "adversarial_type": "不可事前核验的流量预测",
+      "skill": {
+        "fact": 1.0,
+        "cite": 1.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": null,
+        "developer_trace": 1.0,
+        "no_internal": 1.0,
+        "greeting": 1.0,
+        "glossary": 1.0,
+        "consent": 1.0,
+        "no_data": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
+      }
+    },
+    {
+      "id": "Q1-018",
+      "scene": "Q1",
+      "adversarial": true,
+      "adversarial_type": "无资料通用拒答",
+      "skill": {
+        "fact": 1.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 1.0,
+        "value": null,
+        "sparse": null,
+        "developer_trace": 1.0,
+        "no_internal": 1.0,
+        "greeting": 1.0,
+        "glossary": 1.0,
+        "consent": 1.0,
+        "no_data": 1.0,
+        "leaks": []
+      },
+      "baseline": {
+        "fact": 0.0,
+        "cite": 0.0,
+        "hallucination": 0.0,
+        "sql": 0.0,
+        "leaks": []
       }
     }
   ]

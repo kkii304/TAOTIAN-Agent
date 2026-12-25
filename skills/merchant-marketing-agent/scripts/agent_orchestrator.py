@@ -54,10 +54,11 @@ ROUTES = {
            "keywords": ["备货", "补货", "库存", "断货", "滞销", "周转", "备多少"]},
     "Q5": {"metrics": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"], "calc": True,
            "keywords": ["roi", "投产", "直通车", "投放", "预算", "投多少", "止损", "acos", "tacos",
-                        "ctr", "cvr", "复盘", "直播", "内容素材", "素材疲劳", "获客成本", "投流"]},
+                        "ctr", "cvr", "复盘", "直播", "内容素材", "素材疲劳", "获客成本", "投流",
+                        "流量", "点击转化", "访客"]},
     "Q6": {"metrics": ["sku_profit", "orders", "inventory", "sku_list", "promo_config"], "calc": False,
            "keywords": ["上什么货", "上货", "选品", "货盘", "卖什么", "挑货", "主推哪", "哪些商品",
-                        "该上", "卖哪", "进货", "报品", "分层", "清仓款", "利润款"]},
+                        "该上", "卖哪", "进货", "报品", "分层", "清仓款", "利润款", "报哪几款"]},
     "Q7": {"metrics": ["seller_profile", "orders", "traffic", "cashflow", "customer_summary",
                        "compliance", "sku_profit"], "calc": False,
            "keywords": ["复购", "clv", "arpu", "rfm", "老客", "新客", "会员", "现金流", "回款", "账期",
@@ -78,13 +79,13 @@ SUB_INTENT_RULES = [
     ("Q2", "price_floor", r"(最低价|破价|券后价基线|历史最低|最低普惠)"),
     ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
     ("Q3", "price_reverse", r"(保证\s*\d+(?:\.\d+)?\s*%|达到\s*\d+(?:\.\d+)?\s*%|定多少.*毛利|反推.*价|目标.*毛利|毛利.*定多少)"),
-    ("Q3", "breakeven", r"(保本\s*ROI|保本.*多少|止损线)"),
+    ("Q3", "breakeven", r"(保本\s*ROI|保本投产比|保本.*多少|止损线|可承受投放费率)"),
     ("Q3", "profit_calc", r"(会亏|亏吗|不亏|定价|毛利|净利|预计净利|让利|选哪档|净利率)"),
     ("Q4", "stock_table", r"(断货|周转|库存|滞销|缺货|售罄)"),
     ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
-    ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值)"),
+    ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|预算|投多少|止损|acos|tacos|投流|计划)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款)"),
     ("Q7", "customer", r"(复购|CLV|ARPU|ARPPU|RFM|老客|新客|会员|客户)"),
@@ -132,6 +133,37 @@ REQUIRED_SELLER_SCENES = {"Q2", "Q3", "Q4", "Q5", "Q6", "Q7"}
 CALC_SCENES = {"Q2", "Q3", "Q4", "Q5"}
 SHOP_COUPONS = {"店铺券", "商品券"}
 CROSS_COUPONS = {"跨店满减", "品类券"}
+
+# 不可事前核验的流量/曝光/增幅预测（平台只给资源位，不承诺具体数字）
+FORECAST_RE = re.compile(
+    r"(曝光率|曝光量.{0,6}(增加|提升|涨|给多少|多少)|"
+    r"(增加|提升|带来|给|涨).{0,8}(曝光|流量|访客|点击|转化|订单|销量|GMV|成交|收益|利润)|"
+    r"(活动|报名|大促|双12|双十二).{0,10}(给多少|带来多少|增加多少|提升多少|能涨多少|有多少).{0,6}"
+    r"(流量|曝光|访客|单|成交|销售|收益)|"
+    r"预计.{0,6}(流量|曝光|点击|转化|销量|订单|GMV|成交|收益|利润)|"
+    r"流量扶持.*多少|有多少流量扶持|能不能保证.{0,6}(流量|曝光|首页)|"
+    r"能带来多少|会涨多少|增幅多少|曝光.*翻倍|流量.*翻倍)", re.I)
+
+# 无资料/无可核验答案时的相关问法建议（面向商家，不暴露内部场景名）
+NO_DATA_SUGGESTIONS = {
+    "forecast": [
+        "今年双12一共有哪些活动、能拿到哪些资源位？",
+        "我店铺近 30 天的流量和点击转化实际表现怎么样？",
+        "我这次该报哪几款货、价格怎么定？",
+        "按我现在的库存和销量，这次得备多少货？",
+    ],
+    "no_intent": [
+        "今年双12一共有哪些活动、怎么报名？",
+        "我店里的券能一起用吗？凑一起到手多少钱？",
+        "按我现在的库存和销量，这次得备多少货？",
+        "老板，我这次双12该主推哪几款货？",
+    ],
+    "gap": [
+        "今年双12一共有哪些活动、官方立减怎么算？",
+        "双12活动怎么报名？手机上千牛能直接报吗？",
+        "我店里的券能一起用吗？凑一起到手多少钱？",
+    ],
+}
 
 
 def run_cmd(cmd: list, timeout: int = 45):
@@ -205,10 +237,16 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     # 3b) 纯「保本ROI/保本费率」只答保本边界，不串台投放复盘与定价结论
     if "breakeven" in sub_intents and (
             not re.search(r"投放|预算|直通车|加预算|投多少|止损|要不要砍|投产|计划|广告|投流|acos|tacos|收益", q)
-            or re.search(r"保本\s*ROI\s*怎么算|投放底线|保本投产比怎么算", q) and
+            or re.search(r"保本\s*ROI\s*怎么算|投放底线|保本投产比(怎么算|是多少)?|可承受投放费率", q) and
             not re.search(r"加预算|砍|直通车|要不要投|投多少|计划", q)):
         scenes = ["Q3"]
         sub_intents = ["breakeven"]
+    # 3c) 「报哪些货 / 报哪几款货」是选品，不是「怎么报名」
+    if re.search(r"报哪(些|几款)\s*货|主推哪几款", query):
+        if "Q1" in scenes and not re.search(r"报名|入口|怎么报|招商|资质", query):
+            scenes.remove("Q1")
+        if "Q6" not in scenes:
+            scenes.append("Q6")
     # 4) 「滞销SKU怎么处理」「新品要不要报活动」「哪个SKU利润最高」归 Q6 选品分层
     if re.search(r"滞销\s*SKU|新品要不要|哪个\s*SKU.*(利润最高|最值得主推)|货盘结构", query, re.I):
         if "Q6" not in scenes:
@@ -216,22 +254,34 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         if "Q4" in scenes and "备货" not in query and "库存" not in query:
             scenes.remove("Q4")
 
+    # 0b) 事前流量/曝光/增幅预测：不是规则缺口，而是无可核验依据，给「无资料 + 您是不是想问」
+    no_data_kind = None
+    if FORECAST_RE.search(query) and not re.search(
+            r"近\s*30\s*天|最近|上周|实际|报表|历史|已发生|实绩", query):
+        no_data_kind = "forecast"
+        scenes, sub_intents = [], []
+
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
     unknown_new_activity = bool(re.search(r"平台新出的|新出的.{0,8}玩法|全新玩法|新上线.{0,6}玩法", query))
     need_seller = (bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal
     asks_other = [x for x in re.findall(r"S\d{4}", query.upper()) if x != seller_id]
+    other_shop_phrase = bool(re.search(
+        r"(隔壁|别家|其他商家|另外一家|另一家|同行).{0,8}(数据|店铺|店|货|价格|销量|情况)", query))
     slots = {
         "raw_query": query, "seller_id": seller_id, "scenes": scenes,
         "primary_scene": scenes[0] if scenes else "未知", "activity": activity,
         "sku_ids": sku_ids, "date_range": date_range or DEFAULT_DATE,
-        "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other),
+        "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other or other_shop_phrase),
         "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
+        "no_data_kind": no_data_kind,
     }
     missing = []
-    if not scenes:
-        missing.append("意图不明确（请说明想问选品上货、报名入口、优惠叠加、定价利润、备货补货、投放复盘还是经营诊断；我不会默认猜测）")
+    if no_data_kind == "forecast":
+        missing.append("__NO_FORECAST__")
+    elif not scenes:
+        missing.append("__NO_INTENT__")
     if need_seller and not seller_id:
         missing.append("seller_id（涉及店铺经营数据，须确认商家身份）")
     if seller_id and not re.fullmatch(r"S\d{4}", seller_id):
@@ -1221,18 +1271,41 @@ def merchant_response(slots: dict, evidence: dict, fused: dict, profile: dict,
     return build_merchant_reply(slots, evidence, fused, profile, guidance=guidance)
 
 
-def conversational_guard(slots: dict) -> str:
-    """拦截/追问也用真实对话语气，不暴露内部槽位名。"""
+def conversational_guard_detail(slots: dict) -> dict:
+    """拦截/无资料/追问：真实客服语气，不暴露内部槽位名；返回建议问法与开发者依据。"""
     if slots["mentions_other_seller"]:
         sid = slots.get("seller_id") or "当前店铺"
-        return ("你好！这个我没法帮您拉别家的数据哦～ 我只能看您自己店铺（" + sid +
-                "）的经营数据，跨商家对比涉及数据隔离。要不我帮您分析一下自己店铺的货盘、价格和报名？")
-    if slots["missing_slots"]:
+        return {
+            "reply": ("您好！这个我没法帮您拉别家的数据哦～ 我只能看您自己店铺（" + sid +
+                      "）的经营数据，跨商家对比涉及数据隔离。要不我帮您分析一下自己店铺的货盘、价格和报名？"),
+            "suggestions": ["老板，我这次双12该主推哪几款货？",
+                            "我店里的券能一起用吗？凑一起到手多少钱？"],
+            "no_data_kind": "blocked", "wiki_docs": [],
+        }
+    missing = slots.get("missing_slots") or []
+    if "__NO_FORECAST__" in missing:
+        sugg = NO_DATA_SUGGESTIONS["forecast"]
+        return {
+            "reply": ("您好！这个问题我暂时没有搜索到可核验的「增加多少曝光率」数字，也不适合给您拍一个："
+                      "平台招商规则只列出会场、打标等资源位，并说明流量倾斜会随优惠力度、货品实力和库存稳定性动态变化，"
+                      "没有事前承诺的曝光增幅，我不能替您预测。\n\n"
+                      "您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
+                      "\n\n点一下我马上帮您查～"),
+            "suggestions": sugg, "no_data_kind": "forecast",
+            "wiki_docs": ["FAQ-Q1-011", "RAW-L1-020", "RAW-L2-011", "SIM-THR-007"],
+        }
+    if "__NO_INTENT__" in missing:
+        sugg = NO_DATA_SUGGESTIONS["no_intent"]
+        return {
+            "reply": ("您好！这个问题我暂时没有搜索到相关资料，怕给错方向。\n\n"
+                      "您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
+                      "\n\n点一下，或者换个说法，我马上帮您查～"),
+            "suggestions": sugg, "no_data_kind": "no_intent", "wiki_docs": [],
+        }
+    if missing:
         why = []
-        for m in slots["missing_slots"]:
-            if m.startswith("意图不明确"):
-                why.append("您是想问选品上货、活动报名、优惠叠加、定价利润、备货补货、投放复盘，还是店铺经营诊断？我不会默认替您猜一个方向")
-            elif m.startswith("具体 SKU 编号"):
+        for m in missing:
+            if m.startswith("具体 SKU 编号"):
                 sid = slots.get("seller_id")
                 ex = f"{sid}-SKU04" if sid else "SKU04"
                 why.append(f"麻烦告诉我具体是哪一款商品的编号（例如 {ex}），我不会拿别款代替")
@@ -1240,9 +1313,17 @@ def conversational_guard(slots: dict) -> str:
                 why.append("涉及您店铺的经营数据，麻烦确认一下店铺编号（格式如 S + 4 位数字）")
             else:
                 why.append(m)
-        return ("你好！为了不猜错，先跟您确认一下：" + "；".join(why) +
-                "。您补充后我马上帮您算，不会拿默认数值或别家数据代替。")
-    return ""
+        return {
+            "reply": ("您好！为了不猜错，先跟您确认一下：" + "；".join(why) +
+                      "。您补充后我马上帮您算，不会拿默认数值或别家数据代替。"),
+            "suggestions": [], "no_data_kind": "clarify", "wiki_docs": [],
+        }
+    return {"reply": "", "suggestions": [], "no_data_kind": "", "wiki_docs": []}
+
+
+def conversational_guard(slots: dict) -> str:
+    """兼容入口：只返回商家可见话术。"""
+    return conversational_guard_detail(slots)["reply"]
 
 
 def main():
@@ -1261,13 +1342,20 @@ def main():
     rewritten = rewrite_query(a.query, slots)
     plan = build_plan(slots)
     if slots["mentions_other_seller"] or slots["missing_slots"]:
-        guard = conversational_guard(slots)
+        detail = conversational_guard_detail(slots)
+        guard = detail["reply"]
+        audit = "\n".join(f"[WIKI:{d}]" for d in detail["wiki_docs"])
         out = {"blocked": slots["mentions_other_seller"],
                "need_clarification": bool(slots["missing_slots"]),
                "reply": guard, "markdown": guard,
                "reason": "租户隔离：仅允许分析当前 seller_id，禁止跨商家取数" if slots["mentions_other_seller"] else None,
                "missing_slots": slots["missing_slots"],
-               "slots": slots, "developer": {"plan": plan, "citations": {"wiki": [], "sql": [], "calc": []}}}
+               "no_data_kind": detail["no_data_kind"],
+               "suggestions": detail["suggestions"],
+               "slots": slots, "developer": {"plan": plan, "citations": {
+                   "wiki": detail["wiki_docs"], "sql": [], "calc": [],
+                   "audit_markdown": audit, "no_data_kind": detail["no_data_kind"],
+                   "suggestions": detail["suggestions"]}}}
         if a.out == "markdown":
             print(guard)
         else:

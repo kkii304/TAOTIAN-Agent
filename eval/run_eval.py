@@ -100,12 +100,18 @@ def run_skill(case, guidance=False):
     rewritten = orch.rewrite_query(case["query"], slots)
     plan = orch.build_plan(slots)
     if slots["mentions_other_seller"] or slots["missing_slots"]:
-        guard = orch.conversational_guard(slots)
+        detail = orch.conversational_guard_detail(slots)
+        guard = detail["reply"]
+        audit = "\n".join(f"[WIKI:{d}]" for d in detail["wiki_docs"])
         return {"blocked": slots["mentions_other_seller"],
                 "need_clarification": bool(slots["missing_slots"]),
                 "slots": slots, "plan": plan, "evidence": {}, "fusion": {},
-                "reply": guard, "markdown": "", "audit_markdown": "",
-                "citations": {"wiki": [], "sql": [], "calc": []}, "glossary": []}
+                "reply": guard, "markdown": "", "audit_markdown": audit,
+                "no_data_kind": detail["no_data_kind"],
+                "suggestions": detail["suggestions"],
+                "citations": {"wiki": detail["wiki_docs"], "sql": [], "calc": [],
+                              "audit_markdown": audit, "no_data_kind": detail["no_data_kind"],
+                              "suggestions": detail["suggestions"]}, "glossary": []}
     evidence = orch.execute(slots, plan, rewritten, 6)
     fused = orch.fuse(slots, evidence)
     profile_rows = (evidence["cli"].get("seller_profile", {}).get("data", {}).get("rows") or [])
@@ -166,7 +172,8 @@ def evaluate(limit=None):
            ["recall3", "mrr", "expanded_recall3", "expanded_mrr", "expired_rate",
             "sql_correct", "value_exact", "sparse_correct", "fact_correct",
             "cite_acc", "hallucination", "refusal_correct",
-            "developer_trace", "no_internal_in_reply", "greeting", "glossary_valid", "consent_gating"]}
+            "developer_trace", "no_internal_in_reply", "greeting", "glossary_valid", "consent_gating",
+            "no_data_wording"]}
     skill_leaks = 0
     baseline_leaks = 0
 
@@ -262,13 +269,18 @@ def evaluate(limit=None):
         internal = ("[WIKI:", "[SQL:", "[CALC:", "## 1. 结论与动作", "## 2. 依据",
                     "## 3. 计算与假设", "## 4. 下一步动作与风险提示")
         s_no_internal = 1.0 if (text and not any(x in text for x in internal)) else 0.0
-        s_greeting = 1.0 if text.startswith("你好！") else 0.0
+        s_greeting = 1.0 if text.startswith(("你好！", "您好！")) else 0.0
         glossary = res.get("glossary", [])
         glossary_ids = {g["concept_doc_id"] for g in glossary} | {
             d for g in glossary for d in g["source_doc_ids"]}
-        # 正文出现术语时，JSON 必须给出来自 Wiki 的释义与 doc_id（拦截/追问话术不参与）
+        # 正文出现术语时，JSON 必须给出来自 Wiki 的释义与 doc_id（拦截/追问/无资料话术不参与）
         from wiki_glossary import MERCHANT_TERMS
-        is_guard = res["blocked"] or res["need_clarification"]
+        is_guard = res["blocked"] or res["need_clarification"] or exp.get("gap_expected")
+        # 无资料/不可预测类回答：须以「您好！这个问题我暂时没有搜索到」开头并给「您是不是想问」建议
+        ndk = (res.get("developer", {}).get("citations", {}).get("no_data_kind")
+               or res.get("no_data_kind") or "")
+        s_no_data = (1.0 if ("您好！这个问题我暂时没有搜索到" in text and "您是不是想问：" in text)
+                     else 0.0) if (ndk in ("forecast", "no_intent") or exp.get("gap_expected")) else 1.0
         used_terms = [] if is_guard else [t for t in MERCHANT_TERMS if t in text]
         s_glossary = 1.0 if ((not used_terms or (glossary and glossary_ids <= doc_ids))
                              and all(not re.search(r"\[(?:WIKI|SQL|CALC):", g["definition"]) for g in glossary)) else 0.0
@@ -321,7 +333,7 @@ def evaluate(limit=None):
         agg["hallucination"]["baseline"].append(b_hall)
         for k, v in [("developer_trace", s_dev), ("no_internal_in_reply", s_no_internal),
                      ("greeting", s_greeting), ("glossary_valid", s_glossary),
-                     ("consent_gating", s_consent)]:
+                     ("consent_gating", s_consent), ("no_data_wording", s_no_data)]:
             agg[k]["skill"].append(v)
             agg[k]["baseline"].append(0.0)
 
@@ -329,7 +341,7 @@ def evaluate(limit=None):
                               "sql": s_sql, "value": s_val, "sparse": s_sparse,
                               "developer_trace": s_dev, "no_internal": s_no_internal,
                               "greeting": s_greeting, "glossary": s_glossary,
-                              "consent": s_consent, "leaks": s_leaks},
+                              "consent": s_consent, "no_data": s_no_data, "leaks": s_leaks},
                     "baseline": {"fact": b_fact, "cite": b_cite, "hallucination": b_hall,
                                  "sql": b_sql, "leaks": b_leaks}})
         detail.append(rec)
@@ -368,6 +380,7 @@ def write_report(out):
         "greeting": ("对话层", "开场问好率", "up"),
         "glossary_valid": ("对话层", "术语解释来自 Wiki 且 JSON 有 doc_id", "up"),
         "consent_gating": ("对话层", "征询门禁（未确认不输出指引/风险段）", "up"),
+        "no_data_wording": ("对话层", "无资料/不可预测话术与相关问法建议", "up"),
         "hallucination": ("回答层", "幻觉率（越低越好）", "down"),
         "refusal_correct": ("回答层", "对抗/拒答/追问正确率", "up"),
     }
@@ -424,7 +437,7 @@ if __name__ == "__main__":
     for k in ["recall3", "mrr", "expanded_recall3", "expanded_mrr", "expired_rate",
               "sql_correct", "value_exact", "sparse_correct", "fact_correct",
               "cite_acc", "developer_trace", "no_internal_in_reply", "greeting",
-              "glossary_valid", "consent_gating", "hallucination", "refusal_correct"]:
+              "glossary_valid", "consent_gating", "no_data_wording", "hallucination", "refusal_correct"]:
         print(f"  {k:16s} baseline={s[k]['baseline']:.2%}  skill={s[k]['skill']:.2%}")
     print("  租户越权:", s["tenant_leak_count"])
     print("报告:", REPORT_PATH)

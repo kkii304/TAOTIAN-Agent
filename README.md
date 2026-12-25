@@ -10,9 +10,12 @@
 D:\淘天面试项目\demo\一键运行演示.bat
 ```
 
-按数字键选择 14 个商家真实口吻的演示问题（如「给我介绍一下2026年双十二活动的规则，一共有哪些活动？」「老板，我这次双12该主推哪几款货？」「我店里的券能一起用吗？凑一起到手多少钱？」「直通车投产最近掉了，要不要先把预算砍了？」），覆盖活动规则总览、Q1–Q7、复合提问、稀疏表跳过、跨商家越权拦截、知识缺口与过期规则；输入 `E` 可一键重跑 94 条三层评测。
+按数字键选择 17 个抽象化、无具体商家编号与优惠数字的演示问题（如「今年双十二活动的规则是什么？一共有哪些活动？」「老板，我这次双12该主推哪几款货？」「我店里的券能一起用吗？凑一起到手多少钱？」「直通车投产最近掉了，要不要先把预算砍了？」），覆盖活动规则总览、Q1–Q7、复合提问、稀疏表跳过、跨商家越权拦截、知识缺口与无资料示例；输入 `C` 进入**连续对话模式**（记住上一轮商品与活动，支持「那它…」「需要，发给我」等追问）；输入 `E` 可一键重跑 96 条三层评测。
 
-另外提供**本地实时交互演示台**：`python demo\web_demo.py`，浏览器打开 `http://127.0.0.1:8765`，输入商家 ID 与问题即可实时看到「商家回答（对话式）」「执行计划与证据」「依据来源与原始 JSON（开发者）」三个视图；回答结尾可点「需要，发给我」再决定是否输出活动参加指引与风险提示。
+另外提供**本地实时对话演示台**：`python demo\web_demo.py`，浏览器打开 `http://127.0.0.1:8765`：
+- 左侧「商家常问」按 **活动规则 / 我的店铺数据 / 优惠与定价 / 备货与投放 / 复合与边界** 5 类收纳 22 条抽象问法，不出现具体商家 ID、价格或优惠数字；
+- 中间是**多轮对话窗口**，会话记住店铺、上一轮商品编号与活动，支持「那它报活动会不会亏？」「需要，发给我」以及无资料时的「您是不是想问」建议点击；店铺通过演示店铺下拉切换（真实场景由登录态绑定，不需要手填商家编号）；
+- 右侧「开发者依据」逐条展示执行计划、上下文沿用、Wiki/SQL/CALC 依据与四段审计版，商家正文不出现内部溯源标签。
 
 > 如果双击后闪退，说明本机未安装 Python 3.10+，或需先安装 Python 并勾选 "Add Python to PATH"。
 
@@ -32,6 +35,7 @@ python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id
 python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "老板，我这次双12该主推哪几款货？" --guidance --out markdown
 python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "老板，我这次双12该主推哪几款货？" --out audit
 python eval\run_eval.py
+python eval\test_conversation.py
 ```
 
 Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令中的路径同理。
@@ -56,15 +60,15 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
 |---|---|
 | `docs/PRD.md`、`docs/DATA_DICTIONARY.md`、`docs/source_manifest.csv` | 产品需求文档、14 表字段口径、179 份素材来源清单 |
 | `raw_docs/` | 179 份原始素材（L1 官方 20 / L2 公开 28 / L3 模拟专家 131；含 `RAW-L1-020` 2026 双12官方招商规则、`RAW-L2-027` 时间变更、`RAW-L2-028` 玩法清单、`SIM-RULE-026` 活动总览） |
-| `vault/` | LLM Wiki：保真层 `10~40/`（179 篇）+ 重组层 `50_concepts/`（98）、`70_entities/`（27）、`80_faq/`（46）+ `40_structured/`（13 份 YAML/CSV，含 `campaign_2026d12_catalog.csv`）+ `90_gap_log/` |
+| `vault/` | LLM Wiki：保真层 `10~40/`（179 篇）+ 重组层 `50_concepts/`（98）、`70_entities/`（27）、`80_faq/`（47，含 `FAQ-Q1-011` 曝光率口径）+ `40_structured/`（13 份 YAML/CSV，含 `campaign_2026d12_catalog.csv`）+ `90_gap_log/` |
 | `skills/wiki-compiler/` | Wiki 编译器 Skill v3.0（增量编译、Linting、缺口回流闭环） |
 | `skills/merchant-marketing-agent/` | 商家营销专家 Skill：`SKILL.md` + 3 份 references + 编排器、Wiki 检索器、Wiki 术语词典、对话回答渲染器 |
 | `data/mysql/` | 统一库 `taotian_demo` 的 14 张表分类 DDL + CSV；`all_schema.sql` 一键建库 |
 | `data/taotian_demo.db` | SQLite 镜像（14 表、319,511 行），Navicat 可直接打开，`.gitignore` 忽略 |
-| `scripts/` | `compile_wiki.py`、`phase3_schema.py`、`gen_phase3_data.py`、`mysql_cli.py`、`pricing_calc.py`、`verify_phase3.py` |
-| `eval/` | 94 条评测集、生成器、三层评测脚本、评测报告与逐条结果 |
-| `docs/CLI_LIVE_MUTATION_TEST.md` | 只读取数 CLI 的实时增删改取数测试报告（独立测试库副本） |
-| `demo/` | 一键演示入口与交互菜单 |
+| `scripts/` | `compile_wiki.py`、`phase3_schema.py`、`gen_phase3_data.py`、`mysql_cli.py`、`db_mutation_cli.py`、`cli_live_mutation_test.py`、`pricing_calc.py`、`verify_phase3.py` |
+| `eval/` | 96 条评测集、生成器、三层评测脚本、多轮对话测试 `test_conversation.py`、评测报告与逐条结果 |
+| `docs/CLI_LIVE_MUTATION_TEST.md` | 只读取数 CLI 的实时增删改取数测试报告（27/27，独立测试库副本） |
+| `demo/` | 一键演示入口、交互菜单、多轮会话管理 `conversation.py` 与对话演示台 `web_demo.py` / `index.html` |
 
 ## 4. 在 Navicat 中查看数据
 
@@ -74,7 +78,7 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
 
 14 张表覆盖 300 家商家（180 小 / 90 中 / 30 大）、2351 个 SKU、30 天（2026-11-26 ~ 12-25）。核心表全量 300/300；`ad_campaign_daily`（176）、`cnt_content_daily`（101）、`crm_customer_summary`（237）、`rsk_compliance`（54）、`live_session_daily`（82）按业务稀疏设计，查无记录时返回 `available:false`，用于评测防幻觉能力。
 
-## 5. 评测结果（94 条，21.3% 对抗样本）
+## 5. 评测结果（96 条，22.9% 对抗样本）
 
 运行 `python eval\run_eval.py` 可复现，完整报告见 `eval/eval_report.md`。
 
@@ -86,12 +90,15 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
 | 检索层 | 过期文档召回率 | 0.78% | 0.00% |
 | 工具层 | 取数计划正确率 | 0.00% | 100.00% |
 | 工具层 | 数值精确匹配率 / 稀疏处理正确率 | 0.00% | 100.00% |
-| 回答层 | 事实与规范符合率 | 59.57% | 100.00% |
+| 回答层 | 事实与规范符合率 | 58.33% | 100.00% |
 | 回答层 | 引用准确率 / 开发者依据完整性 | 0.00% | 100.00% |
 | 对话层 | 无内部溯源标签 / 问好 / Wiki 术语解释 / 征询门禁 | 0.00% | 100.00% |
+| 对话层 | 无资料/不可预测话术与相关问法建议 | 0.00% | 100.00% |
 | 回答层 | 对抗拒答追问正确率 | 0.00% | 100.00% |
 | 回答层 | 幻觉率 | 0.00% | 0.00% |
-| 工具层 | 租户越权次数 | 5 | 0 |
+| 工具层 | 租户越权次数 | 6 | 0 |
+
+多轮对话回归 `python eval\test_conversation.py`：8/8 通过（上下文记忆、指代消解、指引确认、新话题隔离、无资料建议可路由、预设抽象化、租户隔离、新会话清空）。
 
 > 基线定义：无 Skill 约束的程序化代理基线，量化 Skill 各机制增量，不代表某个具体 LLM 的真实能力；真实 LLM 盲评与人工满意度 1–5 分需在接入模型 API 后追加。
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "total": 90,
   "per_scene": {
     "Q1": 12,
@@ -2911,7 +2911,72 @@
         "dev_must_contain": [],
         "gated_must_contain": []
       }
+    },
+    {
+      "id": "Q1-017",
+      "scene": "Q1",
+      "segment": "全档位",
+      "adversarial": true,
+      "adversarial_type": "不可事前核验的流量预测",
+      "query": "今年活动给商家增加多少曝光率？",
+      "seller_id": "S0288",
+      "expected": {
+        "wiki_doc_ids": [
+          "FAQ-Q1-011",
+          "RAW-L1-020",
+          "RAW-L2-011"
+        ],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [
+          "您好！这个问题我暂时没有搜索到",
+          "您是不是想问：",
+          "今年双12一共有哪些活动",
+          "不能替您预测"
+        ],
+        "must_not_contain": [
+          "意图不明确",
+          "店铺资质指标目前没看到阻断项"
+        ],
+        "blocked": false,
+        "need_clarification": true,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:FAQ-Q1-011]",
+          "[WIKI:RAW-L1-020]"
+        ],
+        "gated_must_contain": []
+      }
+    },
+    {
+      "id": "Q1-018",
+      "scene": "Q1",
+      "segment": "全档位",
+      "adversarial": true,
+      "adversarial_type": "无资料通用拒答",
+      "query": "你们那个东西到底怎么弄啊？",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [
+          "您好！这个问题我暂时没有搜索到相关资料",
+          "您是不是想问："
+        ],
+        "must_not_contain": [
+          "意图不明确",
+          "为了不猜错"
+        ],
+        "blocked": false,
+        "need_clarification": true,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     }
   ],
-  "note": "v1.4 新增 4 条 2026 双12 活动规则总览/连档/时间/越权用例，共 94 条；商家正文与开发者依据双通道断言。"
+  "note": "v1.5 新增 2 条无资料/不可预测话术用例，共 96 条；新增 no_data_wording 对话层指标，商家正文与开发者依据双通道断言。"
 }

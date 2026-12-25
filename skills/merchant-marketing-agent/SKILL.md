@@ -5,7 +5,7 @@ description: 面向淘宝/天猫商家的营销专家 Agent Skill。商家用自
 
 # merchant-marketing-agent · 商家营销专家 Agent Skill
 
-> 版本 `v1.4`｜依赖 `wiki-compiler v3.0` 编译产物（179 篇 raw，含 `RAW-L1-020` 官方双12招商规则与 `SIM-RULE-026` / `SIM-STRUCT-009` 活动总览）、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
+> 版本 `v1.5`｜依赖 `wiki-compiler v3.0` 编译产物（179 篇 raw，含 `RAW-L1-020` 官方双12招商规则、`SIM-RULE-026` / `SIM-STRUCT-009` 活动总览与 `FAQ-Q1-011` 曝光率口径）、`taotian_demo` 14 表数据、`mysql_cli.py`、`pricing_calc.py`
 > 核心分工：**RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释**
 > 输出铁律：**问什么答什么，未命中的意图一律不取数、不计算、不输出；商家看到的是自然对话，依据与溯源只留在 JSON 开发者视图**
 
@@ -117,7 +117,7 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 **双通道输出（v1.4）**：`merchant_reply.py` 生成商家可见的自然对话，`developer` JSON 保存全部依据；**商家正文不得出现 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`、依据表、裁决说明、内部表名或「## 1. 结论与动作」等四段标题**。四段审计版仅作为 `developer.citations.audit_markdown` 或 `--out audit` 供开发者与评测核验。
 
 **对话组织顺序**：
-1. 先问好并按是否用到店铺数据自然承接（用到店铺数据：`你好！我按您店铺近 30 天的实际经营数据核对了一遍`；纯规则总览：`你好！我帮您把平台规则和当期口径核对了一遍`）
+1. 先问好并按是否用到店铺数据自然承接（用到店铺数据：`您好！我按您店铺近 30 天的实际经营数据核对了一遍`；纯规则总览：`您好！我帮您把平台规则和当期口径核对了一遍`）
 2. **先说结论**：一句话直答；复合 query 用「关于报名 / 关于价格 / 关于备货」分条衔接
 3. 讲理由时用真实客服口吻引出数据：「以下是您店铺所有商品 30 天内的售卖数据」「本次优惠券如下」「下面是这款商品的成本和优惠拆解」
 4. 「因为……所以给您以下几点建议：」——**只输出有数据、非空、与命中子意图相关的条目**，例如没有「引流慎用」的商品就整条不列，没有滞销款就不列清仓建议，稀疏表无记录就不列对应建议
@@ -125,7 +125,15 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 6. 操作方式只顺带一两句（如「在千牛 → 营销中心 → 优惠券里能看到」），不展开长菜单
 7. 结尾猜测用户接下来可能问什么，并**征询**：「需要我给您提供活动参加指引和风险提示吗？」；用户确认（`--guidance` / 演示台「需要，发给我」）后才输出「活动参加指引（最简做法 + 语音/无障碍 + 人工兜底）」与「风险提示（仅命中场景相关红线）」
 
-**依据与数据留痕**：`developer.citations` 含 `wiki`、`sql`、`calc`、`glossary_doc_ids`、`guidance_doc_ids`、`sparse_skipped`、`conflicts`、`gap`、`audit_markdown`；开发者可见、用户不可见。
+**依据与数据留痕**：`developer.citations` 含 `wiki`、`sql`、`calc`、`glossary_doc_ids`、`guidance_doc_ids`、`sparse_skipped`、`conflicts`、`gap`、`audit_markdown`、`conversation`；开发者可见、用户不可见。
+
+**无资料 / 不可事前核验时的回复规范（v1.5）**：
+- 命中 `FORECAST_RE`（如「今年活动给商家增加多少曝光率」「能带来多少流量/订单」）或完全无意图时，不进入店铺取数与算价，由 `conversational_guard_detail()` 统一回复：
+  `您好！这个问题我暂时没有搜索到……` + 说明平台规则边界（如 `FAQ-Q1-011` / `RAW-L1-020`：官方只列资源位、不承诺事前曝光增幅）+ **`您是不是想问：`** 列出 3–4 条已收录的相关问法，末尾「点一下我马上帮您查～」。
+- 禁止使用「意图不明确」「为了不猜错，先跟您确认一下：您是想问选品上货…」这类生硬枚举；只有当单品级问题确缺具体 SKU 编号时，才单独追问商品编号。
+- `no_data_kind`、`suggestions` 与依据 doc_id 写入 JSON `developer` 视图；演示台把建议渲染成可点击追问按钮。
+
+**多轮对话上下文（演示台 `demo/conversation.py`）**：以 `session_id` 绑定店铺、历史轮次与最近商品/活动锚点；对「那它…」「这个价…」「需要，发给我」「还有呢」做追问消解，沿用来源逐条记入 `developer.conversation.context_used`；切换新话题或明确指定新商品时不沿用旧上下文；会话内仍强制租户隔离。
 
 **按意图裁剪矩阵（仍逐条生效）**：
 
@@ -152,7 +160,7 @@ python skills/merchant-marketing-agent/scripts/agent_orchestrator.py \
 ### Step 6 · 缺口判定与脱敏上报
 
 当检索无有效文档、文档过期、或商家问到库外新玩法时：
-- 明确告知「当前知识库未覆盖 / 依据已过期，不能给出确定规则，建议人工复核」
+- 以「您好！这个问题我暂时没有搜索到相关资料」开头说明当期口径未覆盖/已过期，并给「您是不是想问：」相关已收录问法，建议先在千牛招商中心或找类目小二核对
 - 只向 `vault/90_gap_log/` 写入**缺口标签 + query 抽象**（如 `新玩法/报名门槛`），**严禁回传 `seller_id`、经营数值、SKU 名称**
 - 由母 Wiki 专家审核后入库，再经 `wiki-compiler` 增量编译分发
 
