@@ -9,7 +9,7 @@ CREATE TABLE `fin_cashflow_daily` (
   `settlement_cycle_days` INT COMMENT '结算账期（天）',
   `ad_spend` DECIMAL(10,2) COMMENT '当日广告总消耗',
   `return_loss_amount` DECIMAL(10,2) COMMENT '当日退货损耗与运费险',
-  `fulfillment_amount` DECIMAL(10,2) COMMENT '当日履约支出'
+  `fulfillment_amount` DECIMAL(10,2) COMMENT '当日履约支出',
   PRIMARY KEY (`seller_id`, `stat_date`),
   KEY `idx_fin_cashflow_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='结算与现金流日表';

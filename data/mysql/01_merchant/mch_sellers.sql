@@ -20,6 +20,6 @@ CREATE TABLE `mch_sellers` (
   `target_net_margin` DECIMAL(6,4) COMMENT '商家目标净利率',
   `cash_balance` DECIMAL(12,2) COMMENT '可用资金余额',
   `enabled_services` VARCHAR(128) COMMENT '开通服务：运费险/退货宝/价保/货品全站推',
-  `accessibility_pref` VARCHAR(32) COMMENT '操作偏好：常规/简化/语音/无障碍'
+  `accessibility_pref` VARCHAR(32) COMMENT '操作偏好：常规/简化/语音/无障碍',
   PRIMARY KEY (`seller_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商家主表';

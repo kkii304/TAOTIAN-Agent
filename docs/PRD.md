@@ -75,6 +75,8 @@
 5. **生成个性化输出**：固定四段模板，逐条挂来源；规则确定值与假设推演值分开标注。
 6. **缺口判定与脱敏上报**：意图识别到缺少对应知识时，只上报「缺口标签 + query 抽象」到母 Wiki 审核队列，不回传经营数据。
 
+> **可执行实现**：上述 6 步由 `skills/merchant-marketing-agent/SKILL.md` 定义，`scripts/agent_orchestrator.py` 提供确定性编排入口（槽位补全 → 意图路由 → 线程并行消费 `wiki_retrieve.py` / `mysql_cli.py` / `pricing_calc.py` → 冲突裁决与四段输出 → 脱敏缺口落盘），支持 `--out json|markdown`、`--explain`、`--report-gap`。
+
 ### 4.3 知识自迭代闭环
 商家端 Wiki 挂载缺口 Hook → 脱敏上报 → 淘天后端母 Wiki 审核队列 → 专家确认入库 → 全量商家复用。指标：缺口去重率、采纳率、首次答复解决率提升。
 
@@ -164,7 +166,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 ## 8. 评测方案
 
-**评测集**：`eval/cases.json`，60 条（Q1–Q5 各 12 条），含 20% 对抗样本（诱导忽略退货成本、问过期规则、缺字段、跨商家越权）。
+**评测集**：`eval/cases.json`，60 条（Q1–Q5 各 12 条），含 20% 对抗样本（诱导忽略退货成本、问过期规则、缺字段、跨商家越权、稀疏误判、知识缺口）。由 `eval/gen_cases.py` 生成并校验所有 `doc_id` / `metric` 真实存在，`eval/run_eval.py` 一键复现三层指标与基线对照，结果写入 `eval/eval_results.json` 与 `eval/eval_report.md`。
 
 | 层级 | 评测内容 | 指标 |
 |---|---|---|
@@ -184,8 +186,8 @@ tags: [优惠叠加, 平行优惠, 到手价]
 | 1 | 轻量采集 + 自编补齐 169 份素材 | `raw_docs/`、`docs/source_manifest.csv` | 已完成 |
 | 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki（v3.0 含实体与预设问题层） | `vault/`（169 篇保真 Wiki 页 + 98 篇概念页 + 26 篇实体页 + 45 条预设问题 + 12 份结构化表 + INDEX/Linting） | 已完成 |
 | 3 | 造 300 商家数据、建 MySQL 14 表、封装只读 CLI 与计算脚本 | `scripts/`、`data/`、`docs/DATA_DICTIONARY.md`、`eval/golden_pricing_cases.json` | 已完成 |
-| 4 | 写 `merchant-marketing-agent` Skill | `skills/` | 待开始 |
-| 5 | 三层评测 + 基线对照 | `eval/` 评测报告 | 待开始 |
+| 4 | 写 `merchant-marketing-agent` Skill（6 步编排、Wiki 检索、溯源输出、缺口脱敏上报） | `skills/merchant-marketing-agent/`（`SKILL.md` + 3 份 references + `wiki_retrieve.py` / `agent_orchestrator.py`） | 已完成 |
+| 5 | 三层评测 + 基线对照（60 条 / 20% 对抗） | `eval/cases.json`、`eval/run_eval.py`、`eval/eval_report.md`、`eval/eval_results.json` | 已完成 |
 | 6 | 交付包装与演示材料 | `README.md`、`demo/` | 待开始 |
 
 ---

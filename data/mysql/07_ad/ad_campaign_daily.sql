@@ -24,7 +24,7 @@ CREATE TABLE `ad_campaign_daily` (
   `budget` DECIMAL(10,2) COMMENT '日预算',
   `bid_type` VARCHAR(24) COMMENT '出价方式：CPC/oCPM/控投产/最大化',
   `targeting` VARCHAR(64) COMMENT '定向人群/关键词',
-  `budget_capped` TINYINT COMMENT '是否预算撞线'
+  `budget_capped` TINYINT COMMENT '是否预算撞线',
   PRIMARY KEY (`seller_id`, `sku_id`, `plan_id`, `stat_date`),
   KEY `idx_ad_campaign_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='推广投放日表（稀疏）（稀疏表，仅部分商家有数据）';

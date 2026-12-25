@@ -13,7 +13,7 @@ CREATE TABLE `live_session_daily` (
   `pay_amount` DECIMAL(12,2) COMMENT '直播成交金额',
   `live_ad_spend` DECIMAL(10,2) COMMENT '直播投流/引流消耗',
   `return_rate_live` DECIMAL(6,4) COMMENT '直播口径退货率',
-  `duration_minutes` INT COMMENT '直播时长（分钟）'
+  `duration_minutes` INT COMMENT '直播时长（分钟）',
   PRIMARY KEY (`seller_id`, `sku_id`, `session_id`, `stat_date`),
   KEY `idx_live_session_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='直播场次日表（稀疏）（稀疏表，仅部分商家有数据）';

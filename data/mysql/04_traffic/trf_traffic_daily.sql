@@ -18,7 +18,7 @@ CREATE TABLE `trf_traffic_daily` (
   `add_cart_cost` DECIMAL(10,2) COMMENT '加购成本=流量花费÷加购数',
   `ctr` DECIMAL(6,4) COMMENT '点击率=点击÷曝光',
   `cvr` DECIMAL(6,4) COMMENT '转化率=支付订单÷访客',
-  `uv_value` DECIMAL(10,2) COMMENT 'UV价值=支付金额÷访客=CVR×客单价'
+  `uv_value` DECIMAL(10,2) COMMENT 'UV价值=支付金额÷访客=CVR×客单价',
   PRIMARY KEY (`seller_id`, `sku_id`, `stat_date`),
   KEY `idx_trf_traffic_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='流量与漏斗日表';

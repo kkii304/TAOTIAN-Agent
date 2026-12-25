@@ -35,8 +35,7 @@ CREATE TABLE `sku_master` (
   `price_force_score` DECIMAL(5,2) COMMENT '价格力得分（与竞品价差%）',
   `is_new_sku` TINYINT COMMENT '是否新品（冷启动标记）',
   `is_slow_moving` TINYINT COMMENT '是否滞销/死货',
-  `turnover_days` DECIMAL(6,1) COMMENT '库存周转天数'
+  `turnover_days` DECIMAL(6,1) COMMENT '库存周转天数',
   PRIMARY KEY (`sku_id`),
-  KEY `idx_sku_master_seller` (`seller_id`),
-  KEY `idx_sku_master_seller_id` (`seller_id`)
+  KEY `idx_sku_master_seller` (`seller_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品(SKU)主表';

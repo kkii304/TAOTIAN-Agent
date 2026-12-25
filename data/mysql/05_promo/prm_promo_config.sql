@@ -17,8 +17,7 @@ CREATE TABLE `prm_promo_config` (
   `is_locked` TINYINT COMMENT '是否已锁价',
   `registration_status` VARCHAR(16) COMMENT '报名状态（未报/已报/已锁定/已退出）',
   `limit_per_buyer` INT COMMENT '单买家限领张数',
-  `cover_full_campaign` TINYINT COMMENT '是否完整覆盖活动周期'
+  `cover_full_campaign` TINYINT COMMENT '是否完整覆盖活动周期',
   PRIMARY KEY (`promo_id`),
-  KEY `idx_prm_promo_config_seller` (`seller_id`),
-  KEY `idx_prm_promo_config_seller_id` (`seller_id`)
+  KEY `idx_prm_promo_config_seller` (`seller_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='优惠与活动配置';

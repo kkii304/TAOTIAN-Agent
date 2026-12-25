@@ -21,7 +21,7 @@ CREATE TABLE `txn_orders_daily` (
   `repeat_buyer_orders` INT COMMENT '老客复购订单数',
   `influencer_commission` DECIMAL(10,2) COMMENT '达人/分销佣金',
   `cart_count` INT COMMENT '加购次数',
-  `favorite_count` INT COMMENT '收藏次数'
+  `favorite_count` INT COMMENT '收藏次数',
   PRIMARY KEY (`seller_id`, `sku_id`, `stat_date`),
   KEY `idx_txn_orders_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单日汇总';

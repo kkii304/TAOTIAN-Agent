@@ -15,7 +15,7 @@ CREATE TABLE `cnt_content_daily` (
   `pay_orders` INT COMMENT '有效订单数',
   `pay_amount` DECIMAL(12,2) COMMENT '成交金额（含延迟/搜索回流）',
   `content_cost` DECIMAL(10,2) COMMENT '内容制作/加热成本',
-  `cpa_effective` DECIMAL(10,2) COMMENT '有效获客成本=内容成本÷有效订单'
+  `cpa_effective` DECIMAL(10,2) COMMENT '有效获客成本=内容成本÷有效订单',
   PRIMARY KEY (`seller_id`, `sku_id`, `material_id`, `stat_date`),
   KEY `idx_cnt_content_daily_seller_date` (`seller_id`, `stat_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='内容素材日表（稀疏）（稀疏表，仅部分商家有数据）';

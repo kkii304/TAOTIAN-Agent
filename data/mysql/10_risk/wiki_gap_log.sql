@@ -9,8 +9,7 @@ CREATE TABLE `wiki_gap_log` (
   `created_at` DATE COMMENT '上报日期',
   `review_status` VARCHAR(16) COMMENT '审核状态：待审/已采纳/已驳回',
   `reviewer` VARCHAR(32) COMMENT '审核人',
-  `reviewed_at` DATE COMMENT '审核日期'
+  `reviewed_at` DATE COMMENT '审核日期',
   PRIMARY KEY (`gap_id`),
-  KEY `idx_wiki_gap_log_seller` (`seller_id`),
-  KEY `idx_wiki_gap_log_seller_id` (`seller_id`)
+  KEY `idx_wiki_gap_log_seller` (`seller_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='知识缺口脱敏上报日志';

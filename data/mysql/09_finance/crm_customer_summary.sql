@@ -12,6 +12,6 @@ CREATE TABLE `crm_customer_summary` (
   `rfm_recency_days` INT COMMENT 'RFM-最近一次消费距今天数',
   `rfm_frequency_90d` INT COMMENT 'RFM-90天消费频次',
   `rfm_monetary_90d` DECIMAL(10,2) COMMENT 'RFM-90天消费金额',
-  `segment_rfm` VARCHAR(24) COMMENT 'RFM分层标签'
+  `segment_rfm` VARCHAR(24) COMMENT 'RFM分层标签',
   PRIMARY KEY (`seller_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='客户资产与复购汇总（稀疏）（稀疏表，仅部分商家有数据）';

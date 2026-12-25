@@ -10,6 +10,7 @@
 - 所有业务表第一索引为 seller_id；日粒度表主键含 (seller_id, stat_date)
 - sparse=True 表示该表仅部分商家有数据（稀疏表），CLI 缺失时返回 available:false
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -345,14 +346,21 @@ def mysql_ddl(table: str, include_db: bool = True) -> str:
         lines.append(f"USE `{DB_NAME}`;")
     lines.append(f"DROP TABLE IF EXISTS `{table}`;")
     lines.append(f"CREATE TABLE `{table}` (")
-    lines.append(",\n".join(cols))
+    lines.append(",\n".join(cols) + ",")
     lines.append(f"  PRIMARY KEY ({', '.join('`' + c + '`' for c in pk)}),")
     # 全表强制 seller_id 索引（多表 JOIN 与租户隔离）
     idx_cols = ["seller_id"] + (["stat_date"] if "stat_date" in {f[0] for f in s["fields"]} else [])
     if idx_cols[0] != pk[0] or len(idx_cols) > 1:
         idx_name = f"idx_{table}_seller" if len(idx_cols) == 1 else f"idx_{table}_seller_date"
         lines.append(f"  KEY `{idx_name}` ({', '.join('`' + c + '`' for c in idx_cols)}),")
+    auto_cols = set()
+    for line in lines[1:]:
+        m = re.search(r"KEY `[^`]+` \(([^)]+)\)", line)
+        if m:
+            auto_cols.add(m.group(1))
     for extra in s.get("index", []):
+        if f"`{extra}`" in auto_cols:
+            continue
         lines.append(f"  KEY `idx_{table}_{extra}` (`{extra}`),")
     lines[-1] = lines[-1].rstrip(",")
     lines.append(f") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='{s['cn']}"
@@ -379,10 +387,20 @@ def emit_schema_files() -> None:
         f"USE `{DB_NAME}`;\n"
         f"-- 所有表通过 seller_id 索引与多表 JOIN；稀疏表仅部分商家有数据。\n",
         encoding="utf-8")
+    all_ddl = [
+        "-- 商家营销Agent DEMO 数据库：一键建库建表（14 张表）",
+        "-- 在 Navicat 中打开本文件，点击「运行」即可；随后按 CSV 导入数据",
+        "",
+        (root / "00_schema.sql").read_text(encoding="utf-8").rstrip(),
+        "",
+    ]
     for table, s in SCHEMA.items():
         d = root / s["dir"]
         d.mkdir(parents=True, exist_ok=True)
-        (d / f"{table}.sql").write_text(mysql_ddl(table), encoding="utf-8")
+        ddl = mysql_ddl(table)
+        (d / f"{table}.sql").write_text(ddl, encoding="utf-8")
+        all_ddl += ["-- " + s["dir"] + "/" + table + " — " + s["cn"], ddl.rstrip(), ""]
+    (root / "all_schema.sql").write_text("\n".join(all_ddl), encoding="utf-8")
 
     lines = [
         "# 商家 DEMO 数据字典（阶段 3）", "",
