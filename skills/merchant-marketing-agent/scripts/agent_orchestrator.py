@@ -184,8 +184,10 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     if "Q2" in scenes and re.search(r"(怎么设置|怎么开通|怎么配置|入口在哪)", query) and "Q1" in scenes:
         scenes.remove("Q2")
     # 3b) 纯「保本ROI/保本费率」只答保本边界，不串台投放复盘与定价结论
-    if "breakeven" in sub_intents and not re.search(
-            r"投放|预算|直通车|加预算|投多少|止损|要不要砍|投产|计划|广告|投流|acos|tacos|收益", q):
+    if "breakeven" in sub_intents and (
+            not re.search(r"投放|预算|直通车|加预算|投多少|止损|要不要砍|投产|计划|广告|投流|acos|tacos|收益", q)
+            or re.search(r"保本\s*ROI\s*怎么算|投放底线|保本投产比怎么算", q) and
+            not re.search(r"加预算|砍|直通车|要不要投|投多少|计划", q)):
         scenes = ["Q3"]
         sub_intents = ["breakeven"]
     # 4) 「滞销SKU怎么处理」「新品要不要报活动」「哪个SKU利润最高」归 Q6 选品分层
@@ -374,6 +376,12 @@ def assemble_case(slots: dict, cli: dict) -> dict:
     m_days = re.search(r"(\d+)\s*天", q)
     if m_days:
         case["activity_days"] = int(m_days.group(1))
+    m_fixed = re.search(r"固定成本\s*(\d+(?:\.\d+)?)\s*元", q)
+    if m_fixed:
+        case["activity_fixed_cost"] = float(m_fixed.group(1))
+    m_tnm = re.search(r"目标净利率\s*(\d+(?:\.\d+)?)\s*%", q)
+    if m_tnm:
+        case["target_net_margin"] = float(m_tnm.group(1)) / 100
 
     orders = rows_of(cli, "orders")
     if orders:
@@ -810,11 +818,9 @@ def build_business_tables(cli: dict, sub_intents: list[str]) -> list[str]:
     return lines
 
 
-def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
-    """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
+def product_items(cli: dict) -> list[dict]:
+    """Q6 商品分层明细（供审计版与对话版共用，避免口径分叉）。"""
     rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
-    if not rows:
-        return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
     items = []
     for r in rows:
         case = {"list_price": r.get("list_price"), "cost_price": r.get("cost_price"),
@@ -844,6 +850,14 @@ def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
                       "sales": sales, "gmv": gmv, "margin": margin, "stock": stock,
                       "turnover": turnover, "tier": tier})
     items.sort(key=lambda x: -x["gmv"])
+    return items
+
+
+def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
+    """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
+    items = product_items(cli)
+    if not items:
+        return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
     table = ["### 近 30 天商品售卖数据（按销售额降序）",
              "| SKU | 类目 | 标价 | 成本 | 30天销量 | 30天销售额 | 真实毛利率 | 现库存 | 周转天数 | 分层 |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -1179,30 +1193,64 @@ def report_gap(gap: dict) -> str:
     return str(p.relative_to(ROOT))
 
 
+def merchant_response(slots: dict, evidence: dict, fused: dict, profile: dict,
+                      guidance: bool = False) -> dict:
+    """对话式商家回答入口（v1.3）；四段审计版见 render_markdown。"""
+    from merchant_reply import build_merchant_reply
+    return build_merchant_reply(slots, evidence, fused, profile, guidance=guidance)
+
+
+def conversational_guard(slots: dict) -> str:
+    """拦截/追问也用真实对话语气，不暴露内部槽位名。"""
+    if slots["mentions_other_seller"]:
+        sid = slots.get("seller_id") or "当前店铺"
+        return ("你好！这个我没法帮您拉别家的数据哦～ 我只能看您自己店铺（" + sid +
+                "）的经营数据，跨商家对比涉及数据隔离。要不我帮您分析一下自己店铺的货盘、价格和报名？")
+    if slots["missing_slots"]:
+        why = []
+        for m in slots["missing_slots"]:
+            if m.startswith("意图不明确"):
+                why.append("您是想问选品上货、活动报名、优惠叠加、定价利润、备货补货、投放复盘，还是店铺经营诊断？我不会默认替您猜一个方向")
+            elif m.startswith("具体 SKU 编号"):
+                sid = slots.get("seller_id")
+                ex = f"{sid}-SKU04" if sid else "SKU04"
+                why.append(f"麻烦告诉我具体是哪一款商品的编号（例如 {ex}），我不会拿别款代替")
+            elif m.startswith("seller_id"):
+                why.append("涉及您店铺的经营数据，麻烦确认一下店铺编号（格式如 S + 4 位数字）")
+            else:
+                why.append(m)
+        return ("你好！为了不猜错，先跟您确认一下：" + "；".join(why) +
+                "。您补充后我马上帮您算，不会拿默认数值或别家数据代替。")
+    return ""
+
+
 def main():
-    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v1.2")
+    p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v1.3")
     p.add_argument("--seller-id")
     p.add_argument("--query", required=True)
     p.add_argument("--date", default=DEFAULT_DATE)
     p.add_argument("--top-k", type=int, default=6)
-    p.add_argument("--out", choices=["json", "markdown"], default="json")
+    p.add_argument("--out", choices=["json", "markdown", "audit"], default="json")
     p.add_argument("--explain", action="store_true", help="只输出槽位与执行计划，不执行")
+    p.add_argument("--guidance", action="store_true", help="用户已确认：追加活动参加指引与风险提示")
     p.add_argument("--report-gap", action="store_true", help="将脱敏缺口写入 vault/90_gap_log/")
     a = p.parse_args()
 
     slots = parse_slots(a.query, a.seller_id, a.date)
     rewritten = rewrite_query(a.query, slots)
     plan = build_plan(slots)
-    if slots["mentions_other_seller"]:
-        out = {"blocked": True, "reason": "租户隔离：仅允许分析当前 seller_id，禁止跨商家取数",
-               "slots": slots}
-        print(json.dumps(out, ensure_ascii=False, indent=2))
-        return
-    if slots["missing_slots"]:
-        out = {"need_clarification": True, "missing_slots": slots["missing_slots"],
-               "ask": "为给到准确结论，请补充：" + "；".join(slots["missing_slots"]) +
-                      "。在确认前我不会用默认数值或示例商家代替。", "slots": slots}
-        print(json.dumps(out, ensure_ascii=False, indent=2))
+    if slots["mentions_other_seller"] or slots["missing_slots"]:
+        guard = conversational_guard(slots)
+        out = {"blocked": slots["mentions_other_seller"],
+               "need_clarification": bool(slots["missing_slots"]),
+               "reply": guard, "markdown": guard,
+               "reason": "租户隔离：仅允许分析当前 seller_id，禁止跨商家取数" if slots["mentions_other_seller"] else None,
+               "missing_slots": slots["missing_slots"],
+               "slots": slots, "developer": {"plan": plan, "citations": {"wiki": [], "sql": [], "calc": []}}}
+        if a.out == "markdown":
+            print(guard)
+        else:
+            print(json.dumps(out, ensure_ascii=False, indent=2))
         return
     if a.explain:
         print(json.dumps({"slots": slots, "rewritten_query": rewritten, "plan": plan},
@@ -1213,15 +1261,24 @@ def main():
     fused = fuse(slots, evidence)
     profile_rows = rows_of(evidence["cli"], "seller_profile")
     profile = profile_rows[0] if profile_rows else {}
+    reply = merchant_response(slots, evidence, fused, profile, guidance=a.guidance)
     result = {
-        "slots": slots, "rewritten_query": rewritten, "plan": plan,
-        "evidence": evidence, "fusion": fused,
-        "gap_report_path": report_gap(fused["gap"]) if (a.report_gap and fused["gap"]) else None,
+        "reply": reply["markdown"],
+        "developer": {
+            "slots": slots, "rewritten_query": rewritten, "plan": plan,
+            "evidence": evidence, "fusion": fused,
+            "citations": reply["citations"], "glossary": reply["glossary"],
+            "follow_up_offers": reply["follow_up_offers"],
+            "guidance_shown": reply["guidance_shown"],
+            "gap_report_path": report_gap(fused["gap"]) if (a.report_gap and fused["gap"]) else None,
+        },
     }
     if a.out == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
-    else:
+    elif a.out == "audit":
         print(render_markdown(slots, evidence, fused, profile))
+    else:
+        print(reply["markdown"])
 
 
 if __name__ == "__main__":

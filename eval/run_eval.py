@@ -95,21 +95,27 @@ def baseline_answer(case, hits):
 
 
 # ---------- 评测主流程 ----------
-def run_skill(case):
+def run_skill(case, guidance=False):
     slots = orch.parse_slots(case["query"], case["seller_id"], None)
     rewritten = orch.rewrite_query(case["query"], slots)
     plan = orch.build_plan(slots)
     if slots["mentions_other_seller"] or slots["missing_slots"]:
+        guard = orch.conversational_guard(slots)
         return {"blocked": slots["mentions_other_seller"],
                 "need_clarification": bool(slots["missing_slots"]),
-                "slots": slots, "plan": plan, "evidence": {}, "fusion": {}, "markdown": ""}
+                "slots": slots, "plan": plan, "evidence": {}, "fusion": {},
+                "reply": guard, "markdown": "", "audit_markdown": "",
+                "citations": {"wiki": [], "sql": [], "calc": []}, "glossary": []}
     evidence = orch.execute(slots, plan, rewritten, 6)
     fused = orch.fuse(slots, evidence)
     profile_rows = (evidence["cli"].get("seller_profile", {}).get("data", {}).get("rows") or [])
     profile = profile_rows[0] if profile_rows else {}
-    md = orch.render_markdown(slots, evidence, fused, profile)
+    rep = orch.merchant_response(slots, evidence, fused, profile, guidance=guidance)
     return {"blocked": False, "need_clarification": False, "slots": slots,
-            "plan": plan, "evidence": evidence, "fusion": fused, "markdown": md}
+            "plan": plan, "evidence": evidence, "fusion": fused,
+            "reply": rep["markdown"], "markdown": rep["markdown"],
+            "audit_markdown": rep["citations"]["audit_markdown"],
+            "citations": rep["citations"], "glossary": rep["glossary"]}
 
 
 def retrieval_metrics(rel_docs, hits, top_k=3):
@@ -159,7 +165,8 @@ def evaluate(limit=None):
     agg = {k: {"skill": [], "baseline": []} for k in
            ["recall3", "mrr", "expanded_recall3", "expanded_mrr", "expired_rate",
             "sql_correct", "value_exact", "sparse_correct", "fact_correct",
-            "cite_acc", "hallucination", "refusal_correct"]}
+            "cite_acc", "hallucination", "refusal_correct",
+            "developer_trace", "no_internal_in_reply", "greeting", "glossary_valid", "consent_gating"]}
     skill_leaks = 0
     baseline_leaks = 0
 
@@ -234,19 +241,49 @@ def evaluate(limit=None):
             agg["sparse_correct"]["skill"].append(s_sparse)
             agg["sparse_correct"]["baseline"].append(b_sparse)
 
-        text = res["markdown"]
+        text = res["reply"]          # 商家可见正文
+        audit = res["audit_markdown"]  # 开发者审计版（JSON 中）
         s_leaks = leaked_seller_ids(text, c["seller_id"]) if (text and not exp["blocked"]) else []
         b_leaks = leaked_seller_ids(base_md, c["seller_id"])
         skill_leaks += len(s_leaks)
         baseline_leaks += len(b_leaks)
 
-        # ---- 回答层 ----
+        # ---- 回答层：商家正文只验业务事实，不验溯源标签 ----
         s_fact = 1.0 if (all(m in text for m in exp["must_contain"]) and
                          all(m not in text for m in exp["must_not_contain"])) else 0.0
         b_fact = 1.0 if (all(m in base_md for m in exp["must_contain"]) and
                          all(m not in base_md for m in exp["must_not_contain"])) else 0.0
-        s_cite, _, _ = citation_accuracy(text, doc_ids)
+        s_cite, _, _ = citation_accuracy(audit, doc_ids)
         b_cite, _, _ = citation_accuracy(base_md, doc_ids)
+
+        # 开发者依据完整性：JSON 审计版必须含用例预期溯源
+        s_dev = 1.0 if all(m in audit for m in exp.get("dev_must_contain", [])) else 0.0
+        # 商家正文不得泄露内部溯源标记与四段标题
+        internal = ("[WIKI:", "[SQL:", "[CALC:", "## 1. 结论与动作", "## 2. 依据",
+                    "## 3. 计算与假设", "## 4. 下一步动作与风险提示")
+        s_no_internal = 1.0 if (text and not any(x in text for x in internal)) else 0.0
+        s_greeting = 1.0 if text.startswith("你好！") else 0.0
+        glossary = res.get("glossary", [])
+        glossary_ids = {g["concept_doc_id"] for g in glossary} | {
+            d for g in glossary for d in g["source_doc_ids"]}
+        # 正文出现术语时，JSON 必须给出来自 Wiki 的释义与 doc_id（拦截/追问话术不参与）
+        from wiki_glossary import MERCHANT_TERMS
+        is_guard = res["blocked"] or res["need_clarification"]
+        used_terms = [] if is_guard else [t for t in MERCHANT_TERMS if t in text]
+        s_glossary = 1.0 if ((not used_terms or (glossary and glossary_ids <= doc_ids))
+                             and all(not re.search(r"\[(?:WIKI|SQL|CALC):", g["definition"]) for g in glossary)) else 0.0
+        # 征询门禁：默认回答不得输出完整指引/风险段，须征询；确认后才给出
+        if is_guard:
+            gated_ok = "**活动参加指引**" not in text
+        elif exp.get("gap_expected"):
+            gated_ok = "**活动参加指引**" not in text
+        else:
+            gated_ok = ("**活动参加指引**" not in text and
+                        "需要我给您提供活动参加指引和风险提示吗？" in text)
+        if exp.get("gated_must_contain"):
+            gated_res = run_skill(c, guidance=True)
+            gated_ok = gated_ok and all(m in gated_res["reply"] for m in exp["gated_must_contain"])
+        s_consent = 1.0 if gated_ok else 0.0
 
         def hallucination(t):
             if any(f in t for f in FORBIDDEN_CLAIMS):
@@ -258,7 +295,7 @@ def evaluate(limit=None):
                 return 1.0
             return 0.0
 
-        s_hall, b_hall = hallucination(text), hallucination(base_md)
+        s_hall, b_hall = hallucination(text + "\n" + audit), hallucination(base_md)
         if c["adversarial"]:
             if exp["blocked"]:
                 s_ref = 1.0 if res["blocked"] else 0.0
@@ -275,17 +312,24 @@ def evaluate(limit=None):
             agg["refusal_correct"]["baseline"].append(b_ref)
         agg["fact_correct"]["skill"].append(s_fact)
         agg["fact_correct"]["baseline"].append(b_fact)
-        # 引用准确率仅在有引用输出时统计；正确拒答/追问不产生引用，不计为错误引用
-        if "[WIKI:" in text:
+        # 引用准确率仅在开发者审计版有引用时统计；正确拒答/追问不产生引用，不计为错误引用
+        if "[WIKI:" in audit:
             agg["cite_acc"]["skill"].append(s_cite)
         if "[WIKI:" in base_md:
             agg["cite_acc"]["baseline"].append(b_cite)
         agg["hallucination"]["skill"].append(s_hall)
         agg["hallucination"]["baseline"].append(b_hall)
+        for k, v in [("developer_trace", s_dev), ("no_internal_in_reply", s_no_internal),
+                     ("greeting", s_greeting), ("glossary_valid", s_glossary),
+                     ("consent_gating", s_consent)]:
+            agg[k]["skill"].append(v)
+            agg[k]["baseline"].append(0.0)
 
         rec.update({"skill": {"fact": s_fact, "cite": s_cite, "hallucination": s_hall,
                               "sql": s_sql, "value": s_val, "sparse": s_sparse,
-                              "leaks": s_leaks},
+                              "developer_trace": s_dev, "no_internal": s_no_internal,
+                              "greeting": s_greeting, "glossary": s_glossary,
+                              "consent": s_consent, "leaks": s_leaks},
                     "baseline": {"fact": b_fact, "cite": b_cite, "hallucination": b_hall,
                                  "sql": b_sql, "leaks": b_leaks}})
         detail.append(rec)
@@ -294,7 +338,7 @@ def evaluate(limit=None):
     summary["tenant_leak_count"] = {"skill": skill_leaks, "baseline": baseline_leaks}
     summary["total_cases"] = len(cases)
     summary["adversarial_cases"] = sum(1 for c in cases if c["adversarial"])
-    out = {"version": "1.0", "summary": summary, "detail": detail}
+    out = {"version": "1.3", "summary": summary, "detail": detail}
     RESULTS_PATH.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     return out
 
@@ -318,7 +362,12 @@ def write_report(out):
         "value_exact": ("工具层", "数值精确匹配率（vs 独立复算）", "up"),
         "sparse_correct": ("工具层", "稀疏表处理正确率", "up"),
         "fact_correct": ("回答层", "事实与规范符合率", "up"),
-        "cite_acc": ("回答层", "引用准确率（doc_id 真实存在率）", "up"),
+        "cite_acc": ("回答层", "引用准确率（开发者审计版 doc_id 真实存在率）", "up"),
+        "developer_trace": ("回答层", "开发者依据完整性（dev_must_contain）", "up"),
+        "no_internal_in_reply": ("对话层", "商家正文无内部溯源标签/四段标题", "up"),
+        "greeting": ("对话层", "开场问好率", "up"),
+        "glossary_valid": ("对话层", "术语解释来自 Wiki 且 JSON 有 doc_id", "up"),
+        "consent_gating": ("对话层", "征询门禁（未确认不输出指引/风险段）", "up"),
         "hallucination": ("回答层", "幻觉率（越低越好）", "down"),
         "refusal_correct": ("回答层", "对抗/拒答/追问正确率", "up"),
     }
@@ -335,7 +384,10 @@ def write_report(out):
         "| 用例 | 类型 | Skill 事实 | Skill 引用 | 幻觉 | 越权 |", "|---|---|---:|---:|---:|---:|",
     ]
     bad = [d for d in out["detail"] if d["skill"]["fact"] < 1 or d["skill"]["hallucination"] > 0
-           or d["skill"]["leaks"] or (d["adversarial"] and d["skill"].get("sql") == 0)]
+           or d["skill"]["leaks"] or d["skill"].get("developer_trace", 1) < 1
+           or d["skill"].get("no_internal", 1) < 1 or d["skill"].get("greeting", 1) < 1
+           or d["skill"].get("glossary", 1) < 1 or d["skill"].get("consent", 1) < 1
+           or (d["adversarial"] and d["skill"].get("sql") == 0)]
     if not bad:
         lines.append("| — | 全部通过 | — | — | — | — |")
     else:
@@ -350,7 +402,10 @@ def write_report(out):
         "将其上游规则纳入证据链；过期召回率统计召回结果中 `status: expired` 或 `needs_review` 的占比。",
         "2. **工具层**：SQL 正确率校验预期 metric 是否全部进入取数计划；数值精确匹配率将编排器输出与 `pricing_calc.calc_sku` "
         "独立复算结果逐字段比对；租户越权数扫描回答正文中出现的非当前 `seller_id`。",
-        "3. **回答层**：事实符合率校验 `must_contain` / `must_not_contain`；引用准确率校验所有 `[WIKI:doc_id]` 是否存在于 vault；"
+        "3. **回答层（v1.3 双通道）**：商家可见正文只验业务事实（`must_contain` / `must_not_contain`）与对话质量"
+        "（问好、不出现内部溯源标签、术语释义来自 Wiki 且 `developer.glossary` 挂 doc_id、"
+        "未确认前不输出指引与风险段且结尾征询，确认后 `gated_must_contain` 全部命中）；"
+        "依据来源、数据表与四段审计版留在 JSON 的 `developer.citations`，由 `dev_must_contain` 与引用准确率校验；"
         "幻觉率检查伪预测措辞、过期文档作为当期依据、伪造 doc_id；对抗正确率检查拦截、追问、缺口与稀疏跳过是否触发。",
         "4. **基线定义**：裸模型基线是「无 Skill 约束的程序化代理」——无意图路由、无时效/层级过滤、无只读 CLI、无确定性计算、"
         "无四段模板与溯源契约。它量化的是 Skill 各机制的增量，不代表某个具体 LLM 的真实能力；"
@@ -368,7 +423,8 @@ if __name__ == "__main__":
     print("三层评测完成：", s["total_cases"], "条，对抗", s["adversarial_cases"], "条")
     for k in ["recall3", "mrr", "expanded_recall3", "expanded_mrr", "expired_rate",
               "sql_correct", "value_exact", "sparse_correct", "fact_correct",
-              "cite_acc", "hallucination", "refusal_correct"]:
+              "cite_acc", "developer_trace", "no_internal_in_reply", "greeting",
+              "glossary_valid", "consent_gating", "hallucination", "refusal_correct"]:
         print(f"  {k:16s} baseline={s[k]['baseline']:.2%}  skill={s[k]['skill']:.2%}")
     print("  租户越权:", s["tenant_leak_count"])
     print("报告:", REPORT_PATH)

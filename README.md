@@ -10,9 +10,9 @@
 D:\淘天面试项目\demo\一键运行演示.bat
 ```
 
-按数字键选择 Q1–Q7（含「我上什么货」商品售卖数据表 + 选品建议、券清单 + 组合叠加到手价、经营诊断与风控）、复合 query、稀疏表跳过、跨商家越权拦截、知识缺口、过期规则等 14 个真实演示场景；输入 `E` 可一键重跑 90 条三层评测。
+按数字键选择 13 个商家真实口吻的演示问题（如「老板，我这次双12该主推哪几款货？」「我店里的券能一起用吗？凑一起到手多少钱？」「直通车投产最近掉了，要不要先把预算砍了？」），覆盖 Q1–Q7、复合提问、稀疏表跳过、跨商家越权拦截、知识缺口与过期规则；输入 `E` 可一键重跑 90 条三层评测。
 
-另外提供**本地实时交互演示台**：`python demo\web_demo.py`，浏览器打开 `http://127.0.0.1:8765`，输入商家 ID 与问题即可实时看到四段输出、执行计划与证据链。
+另外提供**本地实时交互演示台**：`python demo\web_demo.py`，浏览器打开 `http://127.0.0.1:8765`，输入商家 ID 与问题即可实时看到「商家回答（对话式）」「执行计划与证据」「依据来源与原始 JSON（开发者）」三个视图；回答结尾可点「需要，发给我」再决定是否输出活动参加指引与风险提示。
 
 > 如果双击后闪退，说明本机未安装 Python 3.10+，或需先安装 Python 并勾选 "Add Python to PATH"。
 
@@ -28,7 +28,9 @@ D:\淘天面试项目\demo\一键运行演示.bat
 
 ```bash
 python demo\demo_menu.py
-python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "299标价叠加12%官方立减和30元店铺券会亏吗" --out markdown
+python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "老板，我这次双12该主推哪几款货？" --out markdown
+python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "老板，我这次双12该主推哪几款货？" --guidance --out markdown
+python skills\merchant-marketing-agent\scripts\agent_orchestrator.py --seller-id S0001 --query "老板，我这次双12该主推哪几款货？" --out audit
 python eval\run_eval.py
 ```
 
@@ -41,11 +43,12 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
   → 槽位补全 / 子意图路由（Q1 参与入口 · Q2 优惠叠加与券清单 · Q3 定价利润 · Q4 备货补货 · Q5 投放复盘 · Q6 选品上货 · Q7 经营诊断与风控）
   → 只取命中意图所需的 Wiki + CLI metric + 确定性计算
   → 证据融合（L1 > L2 > L3、过期降权、稀疏表跳过、租户隔离）
-  → 按意图裁剪的四段输出（结论与动作 / 依据 / 计算与假设 / 下一步与风险）+ 无障碍替代段
+  → 对话式商家回答：问好 → 结论先行 → 衔接语带出明细数据与理由 → 只列有数据的建议 → Wiki 术语释义 → 操作顺带一提 → 征询是否需要指引与风险提示
+  → 依据来源、数据表、术语 doc_id 与四段审计版留在 JSON 的 developer 视图（用户不可见）
   → 知识缺口脱敏上报
 ```
 
-**分工原则**：RAG 出规则，脚本出数值，LLM 只做理解、编排与解释。**问什么答什么**：未命中的意图不取数、不计算、不输出（例如问「我上什么货」先展示该商家近 30 天商品售卖数据表再给分层上货建议，绝不附带定价结论或投放门槛）。禁止 LLM 心算、预测大盘流量/CTR/CVR、补 0 或编造平台条款。
+**分工原则**：RAG 出规则，脚本出数值，LLM 只做理解、编排与解释。**问什么答什么**：未命中的意图不取数、不计算、不输出；没有的品/数据不列对应建议（例如没有「引流慎用」商品就不列该条，没有滞销款就不列清仓）。禁止 LLM 心算、预测大盘流量/CTR/CVR、补 0 或编造平台条款。
 
 ## 3. 目录导览
 
@@ -55,7 +58,7 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
 | `raw_docs/` | 169 份原始素材（L1 官方 19 / L2 公开 26 / L3 模拟专家 124） |
 | `vault/` | LLM Wiki：保真层 `10~40/`（169 篇）+ 重组层 `50_concepts/`（98）、`70_entities/`（26）、`80_faq/`（45）+ `40_structured/`（12 份 YAML/CSV）+ `90_gap_log/` |
 | `skills/wiki-compiler/` | Wiki 编译器 Skill v3.0（增量编译、Linting、缺口回流闭环） |
-| `skills/merchant-marketing-agent/` | 商家营销专家 Skill：`SKILL.md` + 3 份 references + 可执行编排器与检索器 |
+| `skills/merchant-marketing-agent/` | 商家营销专家 Skill：`SKILL.md` + 3 份 references + 编排器、Wiki 检索器、Wiki 术语词典、对话回答渲染器 |
 | `data/mysql/` | 统一库 `taotian_demo` 的 14 张表分类 DDL + CSV；`all_schema.sql` 一键建库 |
 | `data/taotian_demo.db` | SQLite 镜像（14 表、319,511 行），Navicat 可直接打开，`.gitignore` 忽略 |
 | `scripts/` | `compile_wiki.py`、`phase3_schema.py`、`gen_phase3_data.py`、`mysql_cli.py`、`pricing_calc.py`、`verify_phase3.py` |
@@ -82,8 +85,10 @@ Git Bash 用户把反斜杠换成正斜杠：`cd /d/淘天面试项目`，命令
 | 检索层 | 过期文档召回率 | 0.81% | 0.00% |
 | 工具层 | 取数计划正确率 | 0.00% | 100.00% |
 | 工具层 | 数值精确匹配率 / 稀疏处理正确率 | 0.00% | 100.00% |
-| 回答层 | 事实与规范符合率 | 15.56% | 100.00% |
-| 回答层 | 引用准确率 / 对抗拒答追问正确率 | 0.00% | 100.00% |
+| 回答层 | 事实与规范符合率 | 62.22% | 100.00% |
+| 回答层 | 引用准确率 / 开发者依据完整性 | 0.00% | 100.00% |
+| 对话层 | 无内部溯源标签 / 问好 / Wiki 术语解释 / 征询门禁 | 0.00% | 100.00% |
+| 回答层 | 对抗拒答追问正确率 | 0.00% | 100.00% |
 | 回答层 | 幻觉率 | 0.00% | 0.00% |
 | 工具层 | 租户越权次数 | 5 | 0 |
 

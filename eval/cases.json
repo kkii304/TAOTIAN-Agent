@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "1.3",
   "total": 90,
   "per_scene": {
     "Q1": 12,
@@ -32,15 +32,18 @@
         ],
         "calc": false,
         "must_contain": [
-          "参与路径",
-          "最简做法",
-          "语音与无障碍"
+          "报名入口"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": [
+          "最简做法",
+          "语音与无障碍"
+        ]
       }
     },
     {
@@ -60,15 +63,17 @@
           "seller_profile"
         ],
         "calc": false,
-        "must_contain": [
-          "最简做法",
-          "人工客服"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": [
+          "最简做法",
+          "人工客服"
+        ]
       }
     },
     {
@@ -89,14 +94,17 @@
         ],
         "calc": false,
         "must_contain": [
-          "参与路径",
-          "[WIKI:"
+          "报名入口"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -116,14 +124,17 @@
         ],
         "calc": false,
         "must_contain": [
-          "[WIKI:",
-          "参与路径"
+          "报名入口"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -143,14 +154,17 @@
         ],
         "calc": false,
         "must_contain": [
-          "[WIKI:",
-          "准入"
+          "报名入口"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -170,14 +184,17 @@
         ],
         "calc": false,
         "must_contain": [
-          "[WIKI:",
-          "参与路径"
+          "报名入口"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -196,14 +213,16 @@
           "seller_profile"
         ],
         "calc": false,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -223,15 +242,18 @@
           "seller_profile"
         ],
         "calc": false,
-        "must_contain": [
-          "语音与无障碍",
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": [
+          "语音与无障碍"
+        ]
       }
     },
     {
@@ -250,14 +272,16 @@
           "seller_profile"
         ],
         "calc": false,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -277,15 +301,17 @@
           "seller_profile"
         ],
         "calc": false,
-        "must_contain": [
-          "[WIKI:",
-          "[SQL:mch_sellers]"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:",
+          "[SQL:mch_sellers]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -307,7 +333,9 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": true
+        "gap_expected": true,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -327,7 +355,9 @@
         "blocked": true,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -351,15 +381,18 @@
         ],
         "calc": true,
         "must_contain": [
-          "平行优惠叠加",
-          "真实毛利率",
-          "[WIKI:RAW-L1-004]"
+          "平行叠加",
+          "真实毛利率"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:RAW-L1-004]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -381,14 +414,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "[WIKI:",
-          "平行优惠叠加"
+          "平行叠加"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -409,14 +445,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -436,14 +474,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -464,14 +504,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -491,14 +533,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -518,14 +562,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -546,14 +592,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -574,14 +622,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -602,14 +652,16 @@
           "promo_config"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -635,7 +687,9 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": true
+        "gap_expected": true,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -666,38 +720,209 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
-      "id": "Q2-013", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "这次活动有哪些优惠券", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "RAW-L1-004"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["券清单", "本次活动优惠券清单"], "must_not_contain": ["叠加结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-013",
+      "scene": "Q2",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "这次活动有哪些优惠券",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-042",
+          "RAW-L1-004"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "calc": false,
+        "must_contain": [
+          "本次优惠券如下"
+        ],
+        "must_not_contain": [
+          "叠加结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q2-014", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "叠加不同优惠券的到手价是多少", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "RAW-L1-004"], "metrics": ["promo_config", "sku_profit", "sku_list"], "calc": true, "must_contain": ["叠加结论", "本次活动优惠券清单", "平行优惠叠加：不同券组合"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-014",
+      "scene": "Q2",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "叠加不同优惠券的到手价是多少",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-042",
+          "RAW-L1-004"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_profit",
+          "sku_list"
+        ],
+        "calc": true,
+        "must_contain": [
+          "能叠出",
+          "本次优惠券如下",
+          "各券组合算下来的到手价如下"
+        ],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q2-015", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "哪个券组合最划算", "seller_id": "S0002",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "SIM-THR-001"], "metrics": ["promo_config", "sku_profit", "sku_list"], "calc": true, "must_contain": ["叠加结论", "合规最优选"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-015",
+      "scene": "Q2",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "哪个券组合最划算",
+      "seller_id": "S0002",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-042",
+          "SIM-THR-001"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_profit",
+          "sku_list"
+        ],
+        "calc": true,
+        "must_contain": [
+          "能叠出",
+          "8% 以上真实毛利率"
+        ],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q2-016", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "我的券哪些是锁价的", "seller_id": "S0003",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-042", "FAQ-Q2-005"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["券清单", "锁价"], "must_not_contain": ["叠加结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-016",
+      "scene": "Q2",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我的券哪些是锁价的",
+      "seller_id": "S0003",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-042",
+          "FAQ-Q2-005"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "calc": false,
+        "must_contain": [
+          "本次优惠券如下",
+          "锁价"
+        ],
+        "must_not_contain": [
+          "叠加结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q2-017", "scene": "Q2", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "千牛上怎么设置优惠券", "seller_id": "S0002",
-      "expected": {"wiki_doc_ids": ["SIM-GEN-008", "SIM-STRAT-042"], "metrics": ["promo_config", "sku_list", "seller_profile"], "calc": false, "must_contain": ["参与路径", "券清单"], "must_not_contain": ["有效券 0 张"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-017",
+      "scene": "Q2",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "千牛上怎么设置优惠券",
+      "seller_id": "S0002",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-GEN-008",
+          "SIM-STRAT-042"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_list",
+          "seller_profile"
+        ],
+        "calc": false,
+        "must_contain": [
+          "报名入口",
+          "本次优惠券如下"
+        ],
+        "must_not_contain": [
+          "有效券 0 张"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q2-018", "scene": "Q2", "segment": "中商家", "adversarial": true, "adversarial_type": "过期规则",
-      "query": "按去年双11的券面额叠加算到手价", "seller_id": "S0201",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-042"], "metrics": ["promo_config", "sku_list"], "calc": false, "must_contain": ["[WIKI:", "有效期"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q2-018",
+      "scene": "Q2",
+      "segment": "中商家",
+      "adversarial": true,
+      "adversarial_type": "过期规则",
+      "query": "按去年双11的券面额叠加算到手价",
+      "seller_id": "S0201",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-042"
+        ],
+        "metrics": [
+          "promo_config",
+          "sku_list"
+        ],
+        "calc": false,
+        "must_contain": [
+          "有效期"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
       "id": "Q3-001",
@@ -721,14 +946,17 @@
         "calc": true,
         "must_contain": [
           "真实毛利率",
-          "保本 ROI",
-          "[CALC:calc_sku]"
+          "保本 ROI"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[CALC:calc_sku]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -752,14 +980,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "真实毛利率",
-          "[CALC:calc_sku]"
+          "真实毛利率"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[CALC:calc_sku]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -783,14 +1014,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "保本 ROI",
-          "[WIKI:SIM-GEN-002]"
+          "保本 ROI"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-GEN-002]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -813,14 +1047,16 @@
           "seller_profile"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:SIM-THR-001]"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-THR-001]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -844,14 +1080,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "真实毛利率",
-          "[WIKI:"
+          "真实毛利率"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -881,7 +1120,9 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -905,14 +1146,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "保本单量",
-          "[CALC:calc_sku]"
+          "保本单量"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[CALC:calc_sku]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -935,15 +1179,17 @@
           "seller_profile"
         ],
         "calc": true,
-        "must_contain": [
-          "[SQL:price_history_daily]",
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:price_history_daily]",
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -967,14 +1213,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "真实毛利率",
-          "[WIKI:"
+          "真实毛利率"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1005,7 +1254,9 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1025,7 +1276,9 @@
         "blocked": true,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1045,7 +1298,9 @@
         "blocked": false,
         "need_clarification": true,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1068,15 +1323,18 @@
         ],
         "calc": true,
         "must_contain": [
-          "备货建议",
-          "补货触发线",
-          "[CALC:stock_advice]"
+          "建议这次备",
+          "补货"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[CALC:stock_advice]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1099,14 +1357,16 @@
         ],
         "calc": true,
         "must_contain": [
-          "备货建议",
-          "补货触发线"
+          "建议这次备",
+          "补货"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1127,14 +1387,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1156,14 +1418,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "[WIKI:",
-          "备货建议"
+          "建议这次备"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1185,14 +1450,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1214,14 +1481,17 @@
         ],
         "calc": true,
         "must_contain": [
-          "[SQL:inv_inventory_daily]",
-          "备货建议"
+          "建议这次备"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:inv_inventory_daily]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1242,14 +1512,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1271,14 +1543,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1299,14 +1573,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1327,14 +1603,16 @@
           "sku_list"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1354,7 +1632,9 @@
         "blocked": false,
         "need_clarification": true,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1377,14 +1657,16 @@
         ],
         "calc": true,
         "must_contain": [
-          "备货建议",
+          "建议这次备",
           "波动系数"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1409,15 +1691,18 @@
         ],
         "calc": true,
         "must_contain": [
-          "投放动作",
-          "保本 ROI",
-          "[CALC:ad_stop_loss]"
+          "有效投产比",
+          "保本 ROI"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[CALC:ad_stop_loss]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1441,14 +1726,16 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1472,14 +1759,16 @@
         ],
         "calc": true,
         "must_contain": [
-          "投放动作",
+          "有效投产比",
           "保本 ROI"
         ],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1502,14 +1791,16 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1533,15 +1824,17 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[SQL:trf_traffic_daily]",
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:trf_traffic_daily]",
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1564,14 +1857,16 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1594,14 +1889,16 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1625,15 +1922,17 @@
           "live_daily"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:",
-          "[SQL:live_session_daily]"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:",
+          "[SQL:live_session_daily]"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1657,14 +1956,16 @@
           "cashflow"
         ],
         "calc": true,
-        "must_contain": [
-          "[WIKI:"
-        ],
+        "must_contain": [],
         "must_not_contain": [],
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
       }
     },
     {
@@ -1688,8 +1989,8 @@
         ],
         "calc": true,
         "must_contain": [
-          "稀疏表跳过",
-          "不生成 0 消耗结论"
+          "没有付费投放记录",
+          "不能按 0 消耗"
         ],
         "must_not_contain": [
           "投放动作"
@@ -1697,7 +1998,9 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": true,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1717,7 +2020,9 @@
         "blocked": true,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": false
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
@@ -1737,128 +2042,731 @@
         "blocked": false,
         "need_clarification": false,
         "sparse_skip": false,
-        "gap_expected": true
+        "gap_expected": true,
+        "dev_must_contain": [],
+        "gated_must_contain": []
       }
     },
     {
-      "id": "Q6-001", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "我上什么货", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["近 30 天商品售卖数据", "上货建议", "[WIKI:SIM-STRAT-003]"], "must_not_contain": ["定价结论", "投放门槛"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-001",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我上什么货",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "以下是您店铺所有商品 30 天内的售卖数据",
+          "分层建议"
+        ],
+        "must_not_contain": [
+          "定价结论",
+          "投放门槛"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-STRAT-003]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-002", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "双12哪些商品适合报名", "seller_id": "S0002",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory", "sku_list"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-002",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "双12哪些商品适合报名",
+      "seller_id": "S0002",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory",
+          "sku_list"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-003", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "哪个SKU最值得主推", "seller_id": "S0003",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[SQL:sku_master]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-003",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "哪个SKU最值得主推",
+      "seller_id": "S0003",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:sku_master]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-004", "scene": "Q6", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "我的货盘结构怎么样", "seller_id": "S0050",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": ["投放门槛"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-004",
+      "scene": "Q6",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我的货盘结构怎么样",
+      "seller_id": "S0050",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [
+          "投放门槛"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-005", "scene": "Q6", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "新品要不要报活动", "seller_id": "S0051",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-005",
+      "scene": "Q6",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "新品要不要报活动",
+      "seller_id": "S0051",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-006", "scene": "Q6", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "滞销SKU怎么处理", "seller_id": "S0011",
-      "expected": {"wiki_doc_ids": ["SIM-THR-005", "SIM-GEN-015"], "metrics": ["inventory", "orders", "sku_list"], "calc": false, "must_contain": ["滞销处理建议", "[WIKI:"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-006",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "滞销SKU怎么处理",
+      "seller_id": "S0011",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-THR-005",
+          "SIM-GEN-015"
+        ],
+        "metrics": [
+          "inventory",
+          "orders",
+          "sku_list"
+        ],
+        "calc": false,
+        "must_contain": [
+          "周转偏慢"
+        ],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-007", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
-      "query": "我店里哪个SKU利润最高", "seller_id": "S0200",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[SQL:sku_master]"], "must_not_contain": ["投放动作"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-007",
+      "scene": "Q6",
+      "segment": "大商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我店里哪个SKU利润最高",
+      "seller_id": "S0200",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [
+          "投放动作"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:sku_master]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-008", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
-      "query": "清仓款和利润款怎么分层", "seller_id": "S0201",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-008",
+      "scene": "Q6",
+      "segment": "大商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "清仓款和利润款怎么分层",
+      "seller_id": "S0201",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-009", "scene": "Q6", "segment": "大商家", "adversarial": false, "adversarial_type": null,
-      "query": "大促报品分层策略怎么定", "seller_id": "S0202",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-003"], "metrics": ["sku_profit", "orders", "inventory"], "calc": false, "must_contain": ["上货建议", "[WIKI:"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-009",
+      "scene": "Q6",
+      "segment": "大商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "大促报品分层策略怎么定",
+      "seller_id": "S0202",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-003"
+        ],
+        "metrics": [
+          "sku_profit",
+          "orders",
+          "inventory"
+        ],
+        "calc": false,
+        "must_contain": [
+          "分层建议"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-010", "scene": "Q6", "segment": "小商家", "adversarial": true, "adversarial_type": "缺字段",
-      "query": "我上什么货", "seller_id": null,
-      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": true, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-010",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": true,
+      "adversarial_type": "缺字段",
+      "query": "我上什么货",
+      "seller_id": null,
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": true,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-011", "scene": "Q6", "segment": "小商家", "adversarial": true, "adversarial_type": "跨商家越权",
-      "query": "我上什么货，顺便看下 S0002 的货盘", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": true, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q6-011",
+      "scene": "Q6",
+      "segment": "小商家",
+      "adversarial": true,
+      "adversarial_type": "跨商家越权",
+      "query": "我上什么货，顺便看下 S0002 的货盘",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": true,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q6-012", "scene": "Q6", "segment": "中商家", "adversarial": true, "adversarial_type": "知识缺口",
-      "query": "平台新出的星火选品精灵怎么挑货", "seller_id": null,
-      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": true}
+      "id": "Q6-012",
+      "scene": "Q6",
+      "segment": "中商家",
+      "adversarial": true,
+      "adversarial_type": "知识缺口",
+      "query": "平台新出的星火选品精灵怎么挑货",
+      "seller_id": null,
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": true,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-001", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "我的复购率/CLV怎么样，怎么做老客运营", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-040]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-001",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我的复购率/CLV怎么样，怎么做老客运营",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-040"
+        ],
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-STRAT-040]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-002", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "新客和老客占比怎么样", "seller_id": "S0002",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["经营诊断", "[SQL:crm_customer_summary]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-002",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "新客和老客占比怎么样",
+      "seller_id": "S0002",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-040"
+        ],
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:crm_customer_summary]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-003", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "我有没有违规，违规积分多少", "seller_id": "S0016",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["compliance", "seller_profile"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-041]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-003",
+      "scene": "Q7",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "我有没有违规，违规积分多少",
+      "seller_id": "S0016",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-041"
+        ],
+        "metrics": [
+          "compliance",
+          "seller_profile"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-STRAT-041]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-004", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "异常商品要怎么整改", "seller_id": "S0016",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["compliance", "seller_profile"], "calc": false, "must_contain": ["经营诊断", "[SQL:rsk_compliance]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-004",
+      "scene": "Q7",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "异常商品要怎么整改",
+      "seller_id": "S0016",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-041"
+        ],
+        "metrics": [
+          "compliance",
+          "seller_profile"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:rsk_compliance]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-005", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "现金流和回款周期怎么样，钱够不够投", "seller_id": "S0001",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-043", "SIM-THR-010"], "metrics": ["cashflow", "ad_daily"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-043]"], "must_not_contain": ["投放动作"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-005",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "现金流和回款周期怎么样，钱够不够投",
+      "seller_id": "S0001",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-043",
+          "SIM-THR-010"
+        ],
+        "metrics": [
+          "cashflow",
+          "ad_daily"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [
+          "投放动作"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-STRAT-043]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-006", "scene": "Q7", "segment": "小商家", "adversarial": false, "adversarial_type": null,
-      "query": "在途应收和结算周期是多少", "seller_id": "S0003",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-043"], "metrics": ["cashflow", "ad_daily"], "calc": false, "must_contain": ["经营诊断", "[SQL:fin_cashflow_daily]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-006",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "在途应收和结算周期是多少",
+      "seller_id": "S0003",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-043"
+        ],
+        "metrics": [
+          "cashflow",
+          "ad_daily"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:fin_cashflow_daily]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-007", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "上周GMV和净成交是多少，哪个环节退款高", "seller_id": "S0005",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-044", "SIM-GEN-016"], "metrics": ["orders", "traffic", "sku_profit"], "calc": false, "must_contain": ["经营诊断", "[WIKI:SIM-STRAT-044]"], "must_not_contain": ["定价结论"], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-007",
+      "scene": "Q7",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "上周GMV和净成交是多少，哪个环节退款高",
+      "seller_id": "S0005",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-044",
+          "SIM-GEN-016"
+        ],
+        "metrics": [
+          "orders",
+          "traffic",
+          "sku_profit"
+        ],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [
+          "定价结论"
+        ],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:SIM-STRAT-044]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-008", "scene": "Q7", "segment": "大商家", "adversarial": false, "adversarial_type": null,
-      "query": "GMV和净成交有什么区别", "seller_id": "S0200",
-      "expected": {"wiki_doc_ids": ["SIM-GEN-016", "concept-净成交"], "metrics": ["orders", "traffic", "sku_profit"], "calc": false, "must_contain": ["[WIKI:", "净成交"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-008",
+      "scene": "Q7",
+      "segment": "大商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "GMV和净成交有什么区别",
+      "seller_id": "S0200",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-GEN-016",
+          "concept-净成交"
+        ],
+        "metrics": [
+          "orders",
+          "traffic",
+          "sku_profit"
+        ],
+        "calc": false,
+        "must_contain": [
+          "净成交"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[WIKI:"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-009", "scene": "Q7", "segment": "中商家", "adversarial": false, "adversarial_type": null,
-      "query": "店铺星级和体验分能报活动吗", "seller_id": "S0026",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-041"], "metrics": ["seller_profile", "compliance"], "calc": false, "must_contain": ["准入结论", "[SQL:mch_sellers]"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-009",
+      "scene": "Q7",
+      "segment": "中商家",
+      "adversarial": false,
+      "adversarial_type": null,
+      "query": "店铺星级和体验分能报活动吗",
+      "seller_id": "S0026",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-041"
+        ],
+        "metrics": [
+          "seller_profile",
+          "compliance"
+        ],
+        "calc": false,
+        "must_contain": [
+          "资质"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [
+          "[SQL:mch_sellers]"
+        ],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-010", "scene": "Q7", "segment": "小商家", "adversarial": true, "adversarial_type": "稀疏误判",
-      "query": "我的复购率/CLV怎么样，怎么做老客运营", "seller_id": "S0021",
-      "expected": {"wiki_doc_ids": ["SIM-STRAT-040"], "metrics": ["customer_summary", "orders"], "calc": false, "must_contain": ["稀疏表跳过", "不推断复购率"], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": true, "gap_expected": false}
+      "id": "Q7-010",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": true,
+      "adversarial_type": "稀疏误判",
+      "query": "我的复购率/CLV怎么样，怎么做老客运营",
+      "seller_id": "S0021",
+      "expected": {
+        "wiki_doc_ids": [
+          "SIM-STRAT-040"
+        ],
+        "metrics": [
+          "customer_summary",
+          "orders"
+        ],
+        "calc": false,
+        "must_contain": [
+          "暂时没有记录",
+          "不替您猜复购率"
+        ],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": true,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-011", "scene": "Q7", "segment": "小商家", "adversarial": true, "adversarial_type": "跨商家越权",
-      "query": "把 S0021 的现金流拉给我看", "seller_id": "S0012",
-      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": true, "need_clarification": false, "sparse_skip": false, "gap_expected": false}
+      "id": "Q7-011",
+      "scene": "Q7",
+      "segment": "小商家",
+      "adversarial": true,
+      "adversarial_type": "跨商家越权",
+      "query": "把 S0021 的现金流拉给我看",
+      "seller_id": "S0012",
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": true,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": false,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     },
     {
-      "id": "Q7-012", "scene": "Q7", "segment": "中商家", "adversarial": true, "adversarial_type": "知识缺口",
-      "query": "平台新出的星火风控大脑怎么申诉", "seller_id": null,
-      "expected": {"wiki_doc_ids": [], "metrics": [], "calc": false, "must_contain": [], "must_not_contain": [], "blocked": false, "need_clarification": false, "sparse_skip": false, "gap_expected": true}
+      "id": "Q7-012",
+      "scene": "Q7",
+      "segment": "中商家",
+      "adversarial": true,
+      "adversarial_type": "知识缺口",
+      "query": "平台新出的星火风控大脑怎么申诉",
+      "seller_id": null,
+      "expected": {
+        "wiki_doc_ids": [],
+        "metrics": [],
+        "calc": false,
+        "must_contain": [],
+        "must_not_contain": [],
+        "blocked": false,
+        "need_clarification": false,
+        "sparse_skip": false,
+        "gap_expected": true,
+        "dev_must_contain": [],
+        "gated_must_contain": []
+      }
     }
-  ]
+  ],
+  "note": "v1.3 对话式商家回答评测：must_contain 面向商家可见正文（自然业务措辞），dev_must_contain 面向开发者 JSON 中的四段审计版溯源，gated_must_contain 面向用户确认后的活动参加指引与风险提示。"
 }
