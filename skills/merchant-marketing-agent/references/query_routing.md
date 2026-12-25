@@ -1,6 +1,6 @@
 # Query 改写与意图路由表
 
-> 与 `vault/80_faq/00_预设问题索引.md`、`vault/01_导航_按场景.md` 对齐；45 条 FAQ 页的 `hit_doc_ids` / `needs_sql` / `needs_calc` 是路由的静态锚点。
+> 与 `vault/80_faq/00_预设问题索引.md`、`vault/01_导航_按场景.md` 对齐；47 条 FAQ 页的 `hit_doc_ids` / `needs_sql` / `needs_calc` 是路由的静态锚点。
 
 ## 1. 槽位定义与追问规则
 
