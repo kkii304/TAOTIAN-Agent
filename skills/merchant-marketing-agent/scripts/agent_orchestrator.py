@@ -65,11 +65,16 @@ ROUTES = {
                        "compliance", "sku_profit"], "calc": False,
            "keywords": ["复购", "clv", "arpu", "rfm", "老客", "新客", "会员", "现金流", "回款", "账期",
                         "结算", "资金", "违规", "积分", "处罚", "异常商品", "整改", "风控", "gmv",
-                        "净成交", "退款", "销售额", "星级", "体验分", "资质", "响应率"]},
+                        "净成交", "退款", "销售额", "星级", "体验分", "资质", "响应率",
+                        "dau", "日活", "pv", "uv", "visit", "访问次数", "访问深度", "跳失率", "加购成本"]},
 }
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q1", "coupon_policy",
+     r"(是不是一定要给券|必须.*(发|给|设置).*券|强制.*券|最少.*券|最低.*券.*面额|券面额.*最少|一定要发券|非强制.*券|不强制.*券)"),
+    ("Q1", "coupon_unpaid",
+     r"(已下单未支付|下单未支付|还没支付.*券|未支付.*券|领[了取].{0,4}(没用|没使用|没有使用|未使用|不用)|券.{0,8}(没用|没使用|未使用).{0,8}成本|券.*算.*给出去|券.*算不算成本|未支付.*核销)"),
     ("Q1", "rules_overview",
      r"(介绍.*(活动|双12|双十二|大促).*规则|活动规则|双十二.*规则|双\s*12.*规则|招商规则|"
      r"有哪些活动|哪些活动|一共有哪些|活动清单|活动总览|玩法清单|活动玩法|活动时间|什么时候开始|什么时候结束|"
@@ -87,6 +92,8 @@ SUB_INTENT_RULES = [
     ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
+    ("Q7", "traffic_term",
+     r"(DAU|日活|(?<![a-z])pv(?![a-z])|(?<![a-z])uv(?![a-z])|(?<![a-z])visit(?![a-z])|访问次数|访问深度|跳失率|加购成本|流量指标|pv和uv)"),
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|预算|投多少|止损|acos|tacos|投流|计划)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款)"),
@@ -116,6 +123,7 @@ SUB_INTENT_METRICS = {
     "live": ["live_daily", "sku_profit"],
     "material": ["content_daily", "traffic"],
     "traffic_diag": ["traffic", "ad_daily"],
+    "traffic_term": ["traffic"],
     "ad_plan": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"],
     "product_table": ["sku_profit", "orders", "inventory"],
     "customer": ["customer_summary", "orders"],
@@ -208,6 +216,15 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     scenes = sorted(set(scenes), key=lambda s: int(s[1:]))
 
     # ---- 消歧规则：避免关键词重叠导致答非所问 ----
+    # 0c) 券发放/核销口径是纯规则咨询，不串店铺取数与身份追问
+    if "coupon_policy" in sub_intents or "coupon_unpaid" in sub_intents:
+        scenes = ["Q1"]
+        sub_intents = ["coupon_policy"] if "coupon_policy" in sub_intents else ["coupon_unpaid"]
+    # 0d) PV/UV/VISIT/DAU 纯术语口径题不取数、不追问身份
+    elif "traffic_term" in sub_intents and not re.search(
+            r"(我店|我的|本店|我这|近\s*30\s*天|最近|上周|实际|是多少|怎么样)", query):
+        scenes = ["Q1"]
+        sub_intents = ["traffic_term"]
     # 0a) 「介绍活动规则 / 一共有哪些活动」是纯规则总览，不串店铺算价与明细
     #     但「往年规则还能用吗 / 怎么叠加」属于过期裁决或叠加规则，不走总览
     if "rules_overview" in sub_intents and (
@@ -337,6 +354,13 @@ def build_plan(slots: dict) -> dict:
               "--date", slots["date_range"]] + db_args for x in sorted(metrics)]
     if CALC_SCENES & set(slots["scenes"]):
         calls.append(["python", str(CALC), "--input", "<case.json>"])
+    # 纯流量术语/DAU 题只取 traffic，避免串台经营与风控数据
+    if set(slots["sub_intents"]) == {"traffic_term"}:
+        metrics, focus = {"traffic"}, {"traffic"}
+        tasks = [{"scene": "Q7", "scene_name": SCENE_MAP["Q7"], "wiki": True,
+                  "metrics": ["traffic"], "calc": False}]
+        calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", "traffic",
+                  "--date", slots["date_range"]] + db_args]
     return {"tasks": tasks, "metrics": sorted(metrics), "focus_metrics": sorted(focus),
             "sub_intents": slots["sub_intents"], "calls": calls}
 

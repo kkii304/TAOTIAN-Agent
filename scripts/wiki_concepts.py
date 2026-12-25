@@ -19,7 +19,9 @@ CONCEPTS = [
 
     # 流量与转化
     dict(name="UV", category="流量与转化", definition="Unique Visitor，独立访客数，一定周期内去重后的访问人数，是流量规模与 UV 价值的分母。", aliases=["独立访客"], keywords=["UV", "访客"], pitfall="UV 按去重统计，不等于浏览量，跨平台/跨天口径不可直接相加。"),
-    dict(name="PV", category="流量与转化", definition="Page View，页面浏览量，同一访客多次访问重复计数，用于衡量内容深度与页面粘性。", aliases=["浏览量"], keywords=["PV", "浏览量"], pitfall="PV/UV 比值反映访问深度，不能直接当转化率使用。"),
+    dict(name="PV", category="流量与转化", definition="Page View，页面浏览量，同一访客多次访问重复计数，用于衡量内容深度与页面粘性。", aliases=["浏览量"], keywords=["PV", "浏览量"], pitfall="PV/UV 比值反映访问深度，不能直接当转化率使用；PV 与 UV、VISIT、DAU 口径不同不可直接相加。"),
+    dict(name="DAU", category="流量与转化", definition="Daily Active Users，日活跃用户数，按自然日去重后的活跃用户数，是店铺/App 级的日活指标；演示库对应 trf_traffic_daily.dau（店铺级日活，同店同日各 SKU 行同值）。", aliases=["日活跃用户数", "日活"], keywords=["DAU", "日活", "日活跃用户数"], pitfall="DAU 以单日去重，不等于任意周期的 UV，也不能把各 SKU 的 UV 相加当店铺 DAU；汇总多日应按日取 MAX 后再求日均，禁止同日多行 SUM 放大。"),
+    dict(name="VISIT", category="流量与转化", definition="访问次数（Visit），按 30 分钟会话窗口切分的一次访问，对应 trf_traffic_daily.visit_count；访问深度 = PV ÷ VISIT。", aliases=["访问次数", "会话数"], keywords=["VISIT", "访问次数", "会话", "visit_count"], pitfall="同一访客一天可产生多次 VISIT，VISIT ≠ UV 也 ≠ PV，三者不可直接相加。"),
     dict(name="CTR", category="流量与转化", definition="Click-Through Rate，点击率 = 点击量 ÷ 曝光量，衡量素材/标题/价格吸引力与投放定向精度。", aliases=["点击率"], keywords=["CTR", "点击率"], pitfall="大促曝光放量期 CTR 会被拉低，需与 CVR 联合判断卡点。"),
     dict(name="CVR", category="流量与转化", definition="Conversion Rate，转化率 = 支付订单数 ÷ 访客数（或点击数，需标口径），是反推保本转化门槛的核心变量。", aliases=["转化率", "支付转化率"], keywords=["CVR", "转化率"], pitfall="必须区分「点击→进店」「进店→加购」「加购→支付」三段口径，不可混用。"),
     dict(name="UV价值", category="流量与转化", definition="UV 价值 = 净成交金额 ÷ UV，表示每个访客平均贡献的净销售额，用于评估流量质量与投放承接效率。", aliases=["uv价值"], keywords=["UV价值", "访客价值"], pitfall="用支付金额算 UV 价值会掩盖退款损耗，建议统一用净成交。"),
@@ -65,7 +67,7 @@ CONCEPTS = [
     dict(name="锁价", category="优惠与规则", definition="报名成功后活动价格被锁定、活动期内不可随意上调的机制；设错价通常无法直接补救，只能按规则退出或承担资损。", aliases=["价格锁定"], keywords=["锁价", "退出"], pitfall="提交报名前必须用最坏叠加场景试算，锁定后再改代价极高。"),
     dict(name="双报冲突", category="优惠与规则", definition="同一 SKU 同时报名两类互斥活动（如超级立减与双11预售/现货、聚划算/百亿补贴）导致报名失败或优惠异常的关系，以当期招商规则为准。", aliases=["活动互斥", "双报"], keywords=["双报冲突", "互斥"], pitfall="部分主题营销可与超级立减双报，不可一概而论，须查结构化双报冲突矩阵。"),
     dict(name="叠加互斥", category="优惠与规则", definition="不同优惠工具之间不可同时生效的关系，如店铺券与店铺宝、店铺券与商品券圈品重叠、单品宝与活动价等。", aliases=["互斥规则"], keywords=["叠加互斥", "互斥"], pitfall="以 L1 官方叠加互斥规则为准，结构化矩阵优先于文本解释。"),
-    dict(name="核销", category="优惠与规则", definition="消费者下单时优惠券实际抵扣并生效的过程；按子订单（相同 SKU + 相同收货地址）金额与件数判门槛，一件商品至多核销 1 张券。", aliases=["优惠核销"], keywords=["核销", "子订单"], pitfall="多件订单按子订单分别核销，不能按购物车总额判断券门槛。"),
+    dict(name="核销", category="优惠与规则", definition="消费者下单时优惠券实际抵扣并生效的过程；按子订单（相同 SKU + 相同收货地址）金额与件数判门槛，一件商品至多核销 1 张券。演示口径下以下单锁定占用、支付成功为实际核销与商家券成本成立时点（SIM-RULE-028）。", aliases=["优惠核销"], keywords=["核销", "子订单"], pitfall="多件订单按子订单分别核销，不能按购物车总额判断券门槛；已下单未支付不计核销与券成本，关闭后券释放，领券未用亦不计成本（L3 演示口径）。"),
     dict(name="优惠分摊", category="优惠与规则", definition="将跨店满减、品类券等整单级优惠按子订单金额比例分摊到各商品，用于计算单件到手价、退款金额与真实毛利。", aliases=["分摊"], keywords=["优惠分摊", "分摊"], pitfall="退款按分摊后金额退回，不用分摊口径会算错退款后的真实收入。"),
     dict(name="0元单分摊", category="优惠与规则", definition="优惠叠加后部分子订单抵扣至 0 元时的特殊分摊与核销处理规则，以 L1 官方说明为准。", aliases=["0元订单"], keywords=["0元单分摊", "0元"], pitfall="0 元子订单仍影响券门槛与分摊比例，不能直接忽略。"),
     dict(name="资损", category="优惠与规则", definition="因优惠叠加、设价错误、券冲突或价保退差导致的实际收入低于预期甚至低于成本的经济损失。", aliases=["亏损", "价格资损"], keywords=["资损", "风险"], pitfall="资损不可逆，必须事前用最坏叠加场景试算并用营销健康中心交叉核验。"),

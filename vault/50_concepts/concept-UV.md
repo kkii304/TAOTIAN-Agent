@@ -4,7 +4,7 @@ type: "concept"
 category: "流量与转化"
 aliases: ["UV", "独立访客"]
 related_concepts: ["CVR", "加购成本", "客单价", "CTR", "净成交"]
-source_doc_ids: ["RAW-L2-005", "RAW-L2-024", "SIM-GEN-003", "SIM-GEN-006", "SIM-GEN-012", "SIM-GLOSS-002", "SIM-STRAT-014"]
+source_doc_ids: ["RAW-L2-005", "RAW-L2-024", "SIM-GEN-003", "SIM-GEN-006", "SIM-GEN-012", "SIM-GLOSS-002", "SIM-GLOSS-009", "SIM-STRAT-014"]
 updated_at: "2026-12-25"
 ---
 
@@ -22,7 +22,7 @@ UV 按去重统计，不等于浏览量，跨平台/跨天口径不可直接相�
 
 ## 相关概念（双向链接）
 
-- [[concept-CVR|CVR]]（共现 6 篇）
+- [[concept-CVR|CVR]]（共现 7 篇）
 - [[concept-加购成本|加购成本]]（共现 4 篇）
 - [[concept-客单价|客单价]]（共现 4 篇）
 - [[concept-CTR|CTR]]（共现 3 篇）
@@ -36,8 +36,9 @@ UV 按去重统计，不等于浏览量，跨平台/跨天口径不可直接相�
 - [[SIM-GEN-006 保本单量与保本转化率反推]] · `L3` — 保本单量与保本转化率反推
 - [[SIM-GEN-012 加购成本与收藏加购率口径]] · `L3` — 加购成本与收藏加购率口径
 - [[SIM-GLOSS-002 流量与转化指标口径]] · `L3` — 流量与转化指标口径
+- [[SIM-GLOSS-009 DAU 与 VISIT 流量指标口径补充]] · `L3` — DAU 与 VISIT 流量指标口径补充
 - [[SIM-STRAT-014 销售额倒推与预算测算链路]] · `L3` — 销售额倒推与预算测算链路
 
 ## 引用来源
 
-共 **7** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。
+共 **8** 篇文档涉及本概念；按 [[02_来源分级与冲突裁决]] 裁决口径。

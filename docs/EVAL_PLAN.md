@@ -19,10 +19,11 @@
 
 **结论**：下一步不是加更多题目，而是**把金标从被测系统里独立出来并冻结**，再在同一冻结版本上实跑、逐字段对照。
 
-**当前资产盘点（截至 2026-12-25，尚未冻结任何金标）**：
-- `eval/golden_pricing_cases.json`：10 条**人工手算**的黄金算例，只有「输入参数 → 期望数值」，没有自然语言 question、没有标准回答文本，且未接入主评测链路；
-- `eval/cases.json`：96 条**候选问答对**（Q1–Q7，22 条对抗），含 question 与结构化判定点（`wiki_doc_ids` / `metrics` / `must_contain` 等），但**没有写死的标准答案文本**，且部分判定点由 `eval/gen_cases.py` 结合被测脚本常量生成，属于「待审种子题」，不能直接当金标；
-- `eval/golden/`：**尚不存在**。所有题必须先经人工逐条确认，才允许升格为金标。
+**当前资产盘点（截至 2026-12-25）**：
+- `eval/golden/seed_approved.json`：**A 组 10 条已确认种子金标**（用户确认 A 组全通过、官方立减按标价计），每条已补齐自然语言 `question` 与商务对话版标准回答 `answer`，数值全部由 `eval/golden/independent_calc.py`（不 import 被测脚本）独立复算核对 10/10 一致；
+- `eval/golden/independent_calc.py`：独立复算器，作为 G0 数值金标的唯一来源；
+- `eval/cases.json`：96 条**候选问答对**（Q1–Q7，22 条对抗，Q1-016 已修订），含 question 与结构化判定点，但**没有写死的标准答案文本**，仍属「待审种子题」，不能直接当金标；
+- `docs/GOLDEN_SEED_REVIEW.md`：C 组 57 条扩充题（Q2 13 / Q3 10 / Q5 10 / Q6 10 / Q7 14）待人工确认；三处口径缺口已补齐（`SIM-RULE-027/028`、`SIM-GLOSS-009`、2 个概念页、3 条 FAQ、`trf_traffic_daily.dau` 字段），对应题已从「知识缺口题」改为「确定回答题」并接通 Skill 路由。
 
 完整待审清单见 `docs/GOLDEN_SEED_REVIEW.md`。
 

@@ -501,6 +501,90 @@ def block_price_strategy(cli: dict) -> dict:
     }
 
 
+def block_coupon_policy() -> dict:
+    return {
+        "conclusion": "参加双12不强制额外发券，也没有统一的最低券面额；核心玩法是官方立减，按店铺参与类目统一生效。",
+        "data_lead": "", "table": [],
+        "reason": "不过有三条实质性约束，不能把券面额随意设：",
+        "suggestions": [
+            "1. 类目最低让利比例公开口径 1% / 5% / 12%，逐类目以天猫营销规则中心原表与报名页为准，商家可自主加大力度。",
+            "2. 活动标价不得高于校验期内最低标价，活动普惠券后价不得高于最低普惠券后价；综合优惠力度不得低于校验期最佳优惠或常卖优惠力度。",
+            "3. 券面额结合商品真实毛利自定，可用「券面额 ÷ 商品毛利」看券消耗率，大面额券只绑高毛利款，避免被低毛利爆款核销。",
+        ],
+        "operation": "券面额、门槛与圈品范围在千牛 → 营销中心 → 优惠券里自行配置。",
+        "offers": default_offers("Q2"),
+    }
+
+
+def block_coupon_unpaid() -> dict:
+    return {
+        "conclusion": "不算真正给出去了：下单时优惠券只是被占用，支付成功才算实际核销、才产生您的让利成本。",
+        "data_lead": "", "table": [],
+        "reason": "按子订单核销口径分三种状态看：",
+        "suggestions": [
+            "1. 已下单未支付：券被占用/锁定，不计核销与商家成本；订单超时关闭且券仍在有效期内，券会释放回消费者账户。",
+            "2. 支付成功：券完成实际核销，商家让利成本成立；后续退款按售后规则处理已核销优惠。",
+            "3. 已领取未使用：不计核销，也不计商家券成本；复盘时不要用领券数或下单数代替核销数。",
+        ],
+        "operation": "实际核销与结算明细以千牛营销中心券数据和平台结算页为准；会员券等特殊券种以规则页为准。",
+        "offers": default_offers("Q2"),
+    }
+
+
+def block_traffic_term(cli: dict, slots: dict) -> dict:
+    q = slots["raw_query"]
+    rows = orch.rows_of(cli, "traffic")
+    if not rows:
+        return {
+            "conclusion": "PV 是浏览量、UV 是去重访客、VISIT 是会话访问次数、DAU 是按自然日去重的日活，四个口径不同，不能直接相加。",
+            "data_lead": "口径对照如下：",
+            "table": table(["指标", "口径", "常见误区"], [
+                ["PV", "页面浏览量，同一访客多次浏览重复计数", "PV/UV 反映访问深度，不能当转化率"],
+                ["UV", "一定周期内去重后的独立访客数", "跨平台/跨天口径不可直接相加"],
+                ["VISIT", "按 30 分钟会话窗口切分的访问次数", "同一访客一天可多次访问，VISIT ≠ UV"],
+                ["DAU", "按自然日去重的日活跃用户数（店铺级）", "不等于任意周期的 UV，不可用 SKU UV 求和代替"],
+            ]),
+            "reason": "",
+            "suggestions": ["1. 汇总店铺 DAU 时按日取 MAX 再求日均，同店同日多行的值重复，直接 SUM 会按 SKU 数放大。"],
+            "operation": "这些指标在千牛 → 生意参谋和流量日表里都能按日核对。",
+            "offers": default_offers("Q7"),
+        }
+    # 店铺级 DAU：同店同日各 SKU 行同值，先按日取 MAX 再求日均；禁止多行 SUM
+    day_dau = {}
+    for r in rows:
+        ds = str(r.get("stat_date") or "")
+        if ds:
+            day_dau[ds] = max(day_dau.get(ds, 0), int(r.get("dau") or 0))
+    avg_dau = sum(day_dau.values()) / len(day_dau) if day_dau else 0
+    latest_dau = day_dau[max(day_dau)] if day_dau else 0
+    pv_sum = sum(int(r.get("pv") or 0) for r in rows)
+    uv_sum = sum(int(r.get("uv") or 0) for r in rows)
+    visit_sum = sum(int(r.get("visit_count") or 0) for r in rows)
+    days = len(day_dau) or 1
+    measures = []
+    if re.search(r"DAU|日活", q, re.I):
+        measures.append(f"日均 DAU 约 {avg_dau:.0f}、最近一日 DAU {latest_dau}")
+    if re.search(r"PV|UV|VISIT|访问次数|访问深度|跳失率|流量", q, re.I):
+        measures.append(f"PV 合计 {pv_sum:,}、UV（SKU 级合计）{uv_sum:,}、访问次数 {visit_sum:,}")
+    if not measures:
+        measures.append(f"日均 DAU 约 {avg_dau:.0f}、PV 合计 {pv_sum:,}、UV（SKU 级合计）{uv_sum:,}")
+    return {
+        "conclusion": "；".join(measures) + "。DAU 是按自然日去重的店铺日活，和 UV/VISIT/PV 口径不同，不能相加。",
+        "data_lead": "按流量日表口径给您列一下（DAU 同店同日各 SKU 行同值，按日取 MAX 后求日均）：",
+        "table": table(["指标", "口径/数值", "说明"], [
+            ["店铺日均 DAU", f"{avg_dau:.0f}", "按自然日去重，同店同日不随 SKU 叠加"],
+            ["最近一日 DAU", f"{latest_dau}", f"统计日 {max(day_dau) if day_dau else '—'}"],
+            ["PV 合计（按行）", f"{pv_sum:,}", "同一访客多次浏览重复计数"],
+            ["UV 合计（按 SKU 行）", f"{uv_sum:,}", "跨 SKU 不可直接当店铺去重 UV"],
+            ["访问次数 VISIT", f"{visit_sum:,}", "30 分钟会话窗口计数，访问深度 = PV ÷ VISIT"],
+        ]),
+        "reason": "",
+        "suggestions": ["1. 看店铺整体流量规模以 DAU 与店铺级 UV 为准，不要拿 SKU UV 求和冒充 DAU，也不要预测未来 DAU 单点值。"],
+        "operation": "这些指标在千牛 → 生意参谋和流量日表里都能按日核对。",
+        "offers": default_offers("Q7"),
+    }
+
+
 def block_stack_rule() -> dict:
     return {
         "conclusion": "店铺券、商品券不能在同一级叠着用，但可以跟跨店满减和官方立减一起平行叠加。",
@@ -615,7 +699,13 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         b["scene"] = scene
         blocks.append(b)
 
-    if "rules_overview" in si:
+    if "coupon_policy" in si:
+        add("Q1", block_coupon_policy())
+    elif "coupon_unpaid" in si:
+        add("Q1", block_coupon_unpaid())
+    elif "traffic_term" in si and "Q1" in scenes:
+        add("Q1", block_traffic_term(cli, slots))
+    elif "rules_overview" in si:
         add("Q1", block_rules_overview())
     elif "price_term" in si:
         add("Q2", block_price_term(cli))
@@ -644,14 +734,17 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
             add("Q5", block_q5(cli, slots, evidence))
         if "Q1" in scenes:
             add("Q1", block_q1(cli, slots))
-        if "Q7" in scenes:
+        if "traffic_term" in si and "Q7" in scenes:
+            add("Q7", block_traffic_term(cli, slots))
+        elif "Q7" in scenes:
             add("Q7", block_q7(cli, slots))
         if not blocks and "Q2" in scenes:
             add("Q2", block_q2(cli, slots, evidence))
 
     order = {s: i for i, s in enumerate(slots["scenes"])}
     blocks.sort(key=lambda b: order.get(b["scene"], 99))
-    uses_shop_data = any(b["scene"] != "Q1" or "rules_overview" not in si for b in blocks)
+    pure_rule_si = {"rules_overview", "coupon_policy", "coupon_unpaid", "traffic_term"}
+    uses_shop_data = any(b["scene"] != "Q1" or not (si & pure_rule_si) for b in blocks)
     lines = [greeting(slots, uses_shop_data) + "。", ""]
     # 先给结论；复合问题按场景加自然衔接词，不重复同样的标题
     for idx, b in enumerate(blocks):

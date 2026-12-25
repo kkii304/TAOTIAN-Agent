@@ -27,6 +27,7 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 | 选品与上货 | 「我这次双12该主推哪几款货」「该上什么货」 | 上什么货、主推、选品、卖什么、报哪几款 | Q6：先出近 30 天商品售卖数据表，再给分层建议 |
 | 投放与内容复盘 | 「直通车投产掉了要不要砍预算」「投多少钱合适」 | 直通车、投产、ROI、预算、投放、内容、直播、获客成本 | Wiki 口径 + `ad_daily` / `traffic` / `content_daily` + 保本 ROI |
 | 经营诊断与风控 | 「近30天成交和退款怎么样」「老客复购和回款怎么样」 | 成交额、退款、复购、现金流、违规、经营诊断 | Q7：按已取到的表出结论，稀疏表跳过不推断 |
+| 规则口径与流量术语 | 「参加活动是不是一定要给券、最少给多少」「已下单未支付券算给出去了吗」「我店DAU是多少」「PV和UV有什么区别」 | 强制券、最低券面额、未支付核销、领券未用、DAU、PV、UV、VISIT、访问次数、访问深度 | 纯口径题走 Wiki（`SIM-RULE-027/028`、`SIM-GLOSS-009`）不取店铺数据；DAU/PV/UV/VISIT 按 `traffic` 取数，店铺级日活按日取 MAX 不可 SUM |
 | 多轮追问与确认 | 「那它呢」「这个价会不会亏」「需要，发给我」「还有呢」「先不用」 | 代词指代、省略主语、确认指引、放弃追加 | 结合对话历史做指代消解，复用上一轮锚点 |
 
 ### 0.2 不触发 / 主动让出
@@ -193,13 +194,13 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
-| Q1 参与入口与操作 / 活动规则总览 | `10_platform_rules`（`RAW-L1-020`、`SIM-RULE-026`）+ `40_structured/campaign_2026d12_catalog.csv` + `70_entities` + `80_faq/FAQ-Q1-010` | `rules_overview` 纯规则不取店铺数据；报名准入类取 `seller_profile`、`compliance` | 无 |
+| Q1 参与入口与操作 / 活动规则总览 / 口径咨询 | `10_platform_rules`（`RAW-L1-020`、`SIM-RULE-026`、`SIM-RULE-027` 券非强制与最低面额、`SIM-RULE-028` 未支付/未使用券核销）+ `30_general_knowledge`（`SIM-GLOSS-009` DAU/VISIT 口径）+ `40_structured/campaign_2026d12_catalog.csv` + `70_entities` + `80_faq/FAQ-Q1-010`、`FAQ-Q2-010/011`、`FAQ-Q7-001` | `rules_overview` / `coupon_policy` / `coupon_unpaid` / 纯术语 `traffic_term` 不取店铺数据；报名准入类取 `seller_profile`、`compliance` | 无 |
 | Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` + `SIM-STRAT-042` | `sku_list`、`promo_config` | 只问券清单不测算；问「叠加/到手价」时逐组 `calc_sku` |
 | Q3 定价与利润 | `10_platform_rules` + `20_expert_strategy`（毛利分档阈值）+ `40_structured/formulas.yaml` | `sku_profit`、`price_history`、`orders`、`seller_profile` | `calc_sku` + `scenario_analysis` |
 | Q4 备货与补货 | `20_expert_strategy` + `40_structured/stock_params.yaml`、`category_return_baseline.csv` | `inventory`、`orders`、`sku_list` | 备货区间与补货触发阈值 |
 | Q5 投放与复盘 | `20_expert_strategy` + `30_general_knowledge`（ROI/ACOS/TACOS 口径）+ `real_2026_campaign_metrics.csv` | `ad_daily`、`traffic`、`content_daily`、`cashflow` | `calc_sku` 保本 ROI + 止损判定 |
 | Q6 选品与上货 | `20_expert_strategy`（`SIM-STRAT-003`、`SIM-THR-005`）+ `40_structured/category_return_baseline.csv` | `sku_profit`、`orders`、`inventory`、`sku_list`、`promo_config` | 商品表毛利率按 `calc_sku` 统一口径，不展开定价推导 |
-| Q7 经营诊断与风控 | `20_expert_strategy`（`SIM-STRAT-040~044`）+ `30_general_knowledge`（`SIM-GEN-016` 净成交口径） | `customer_summary`、`cashflow`、`compliance`、`orders`、`traffic`、`seller_profile` | 无；稀疏表跳过，不推断复购率/积分/现金余额 |
+| Q7 经营诊断与风控 | `20_expert_strategy`（`SIM-STRAT-040~044`）+ `30_general_knowledge`（`SIM-GEN-016` 净成交口径、`SIM-GLOSS-009` DAU/VISIT 口径） | `customer_summary`、`cashflow`、`compliance`、`orders`、`traffic`、`seller_profile`；纯 `traffic_term` 只取 `traffic`（`dau` 店铺级按日 MAX 不可 SUM） | 无；稀疏表跳过，不推断复购率/积分/现金余额 |
 
 **路由判定原则**：「我的店/我的货/我这个 SKU」→ 必走 CLI；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；「上什么货/选品/卖什么」→ Q6，先出商品历史售卖数据表再给分层建议；「有哪些券/叠加到手价」→ Q2，先从 `prm_promo_config` 列券再枚举组合。
 

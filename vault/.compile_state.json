@@ -1,6 +1,6 @@
 {
   "version": "v3.0",
-  "compiled_at": "2026-12-25T17:56:39",
+  "compiled_at": "2026-12-25T22:38:33",
   "applied_links": {
     "SKU": [
       "CVR",
@@ -1050,6 +1050,11 @@
       "doc_id": "SIM-GLOSS-008",
       "output": "30_general_knowledge/SIM-GLOSS-008 易混概念辨析与中英缩写速查.md"
     },
+    "SIM-GLOSS-009.md": {
+      "sha256": "fa06598a2256cc8b",
+      "doc_id": "SIM-GLOSS-009",
+      "output": "30_general_knowledge/SIM-GLOSS-009 DAU 与 VISIT 流量指标口径补充.md"
+    },
     "SIM-OPS-001.md": {
       "sha256": "d8ba2d0e316aeaaf",
       "doc_id": "SIM-OPS-001",
@@ -1254,6 +1259,16 @@
       "sha256": "83ec4cfbe5b349e7",
       "doc_id": "SIM-RULE-026",
       "output": "10_platform_rules/SIM-RULE-026 2026 双12 活动规则总览：一共有哪些活动.md"
+    },
+    "SIM-RULE-027.md": {
+      "sha256": "3702bffdb2bef4ca",
+      "doc_id": "SIM-RULE-027",
+      "output": "10_platform_rules/SIM-RULE-027 双12优惠券非强制与最低面额口径.md"
+    },
+    "SIM-RULE-028.md": {
+      "sha256": "ee58f21176f69065",
+      "doc_id": "SIM-RULE-028",
+      "output": "10_platform_rules/SIM-RULE-028 优惠券核销时点与未支付未使用券成本口径.md"
     },
     "SIM-STRAT-001.md": {
       "sha256": "5f6f530a21e5b44d",

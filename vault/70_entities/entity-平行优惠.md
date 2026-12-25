@@ -6,7 +6,7 @@ category: "指标口径"
 aliases: ["平行式门槛"]
 source_doc_ids: ["RAW-L1-004", "RAW-L1-001", "SIM-RULE-005", "SIM-STRUCT-001"]
 related_concepts: ["平行优惠", "SKU", "跨店满减", "店铺券", "商品券", "品类券"]
-related_faq_ids: ["FAQ-Q1-007", "FAQ-Q2-001", "FAQ-Q3-001", "FAQ-Q3-005"]
+related_faq_ids: ["FAQ-Q1-007", "FAQ-Q2-001", "FAQ-Q3-001", "FAQ-Q3-005", "FAQ-Q2-011"]
 version: "v3.0"
 updated_at: "2026-12-25"
 status: "active"
@@ -42,6 +42,7 @@ status: "active"
 - [[FAQ-Q2-001 店铺券、商品券、跨店满减、官方立减到底怎么叠加？到手价怎么算？|FAQ-Q2-001]]
 - [[FAQ-Q3-001 这个大促到底要不要报？报了会不会亏？|FAQ-Q3-001]]
 - [[FAQ-Q3-005 我预估让利 30%，为什么系统算出来总让利 40% 以上？|FAQ-Q3-005]]
+- [[FAQ-Q2-011 用户已下单未支付，这张优惠券算给出去了吗？领了没用算不算成本？|FAQ-Q2-011]]
 
 ## 引用与时效
 

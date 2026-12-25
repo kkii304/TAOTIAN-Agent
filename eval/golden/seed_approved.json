@@ -1,0 +1,708 @@
+{
+  "golden_version": "seed_v1_A",
+  "confirmed_at": "2026-12-25",
+  "confirmation": "A 组 10 条全部确认通过；官方立减按标价计（299×15%=44.85，到手 174.15）",
+  "value_source": "eval/golden/independent_calc.py（不 import 被测脚本）",
+  "items": [
+    {
+      "id": "A01",
+      "layer": "G0",
+      "scene": "Q2",
+      "segment": "全档位",
+      "name": "黄金算例-299平行优惠",
+      "question": "标价299、成本130，店铺券30元、官方立减15%、跨店满减50元，平台费率3%、履约4.5元、退货损耗3元/单，目标净利率10%，到手价和真实毛利率是多少，保本ROI多少？",
+      "input": {
+        "list_price": 299,
+        "cost_price": 130,
+        "store_coupon": 30,
+        "official_discount_rate": 0.15,
+        "cross_store_discount": 50,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 4.5,
+        "return_loss_per_order": 3.0,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 44.85,
+          "final_price": 174.15,
+          "total_discount_rate": 0.4176,
+          "platform_fee": 5.22,
+          "unit_gross_profit": 31.43,
+          "true_gross_margin": 0.1805,
+          "affordable_ad_rate": 0.0805,
+          "breakeven_roi": 12.42,
+          "decision": "按保本ROI+安全边际设止损"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价174.15元",
+          "真实毛利率18.05%",
+          "官方立减按标价计算",
+          "保本ROI12.42"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 174.15 元、总让利 41.76%，结论是：按保本ROI加安全边际设止损，不建议直接放量主推。\n具体算账：官方立减按标价计，299.00 × 15.00% = 44.85 元，到手价 = 299.00 − 30.00 − 44.85 − 50.00 = 174.15 元；再扣掉平台服务费 5.22 元、履约 4.50 元、退货损耗 3.00 元与商品成本 130.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 18.05%，单件净利 31.43 元；可承受投放费率 = 18.05% − 10.00% = 8.05%，对应保本ROI = 1 ÷ 8.05% ≈ 12.42。这款保本ROI偏高，投放前务必先按止损线卡住预算。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A02",
+      "layer": "G0",
+      "scene": "Q2",
+      "segment": "全档位",
+      "name": "高毛利健康款",
+      "question": "标价199、成本60，店铺券20元、官方立减12%、跨店满减30元，平台费率3%、履约4元、退货损耗2.5元/单，目标净利率10%，叠加后毛利和保本ROI怎么样？",
+      "input": {
+        "list_price": 199,
+        "cost_price": 60,
+        "store_coupon": 20,
+        "official_discount_rate": 0.12,
+        "cross_store_discount": 30,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 4.0,
+        "return_loss_per_order": 2.5,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 23.88,
+          "final_price": 125.12,
+          "total_discount_rate": 0.3713,
+          "platform_fee": 3.75,
+          "unit_gross_profit": 54.87,
+          "true_gross_margin": 0.4385,
+          "affordable_ad_rate": 0.3385,
+          "breakeven_roi": 2.95,
+          "decision": "重点资源位，阶梯优惠冲排名"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价125.12元",
+          "真实毛利率43.85%",
+          "官方立减按标价计算",
+          "保本ROI2.95"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 125.12 元、总让利 37.13%，结论是：健康款，可以放在重点资源位做阶梯优惠冲排名。\n具体算账：官方立减按标价计，199.00 × 12.00% = 23.88 元，到手价 = 199.00 − 20.00 − 23.88 − 30.00 = 125.12 元；再扣掉平台服务费 3.75 元、履约 4.00 元、退货损耗 2.50 元与商品成本 60.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 43.85%，单件净利 54.87 元；可承受投放费率 = 43.85% − 10.00% = 33.85%，对应保本ROI = 1 ÷ 33.85% ≈ 2.95。还有加券空间，但加券前记得按真实毛利率重新算一遍保本ROI。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A03",
+      "layer": "G0",
+      "scene": "Q3",
+      "segment": "全档位",
+      "name": "薄利危险款",
+      "question": "标价99、成本62，店铺券10元、官方立减12%、跨店满减20元，平台费率3%、履约4.5元、退货损耗3元/单，目标净利率8%，报活动会不会亏？",
+      "input": {
+        "list_price": 99,
+        "cost_price": 62,
+        "store_coupon": 10,
+        "official_discount_rate": 0.12,
+        "cross_store_discount": 20,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 4.5,
+        "return_loss_per_order": 3.0,
+        "target_net_margin": 0.08
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 11.88,
+          "final_price": 57.12,
+          "total_discount_rate": 0.423,
+          "platform_fee": 1.71,
+          "unit_gross_profit": -14.09,
+          "true_gross_margin": -0.2467,
+          "affordable_ad_rate": -0.3267,
+          "breakeven_roi": null,
+          "decision": "立即退出/撤销报名，停投放"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价57.12元",
+          "真实毛利率-24.67%",
+          "官方立减按标价计算",
+          "不投放"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 57.12 元、总让利 42.30%，结论是：叠加后是确定性亏损，建议立即退出或撤销报名、停止投放。\n具体算账：官方立减按标价计，99.00 × 12.00% = 11.88 元，到手价 = 99.00 − 10.00 − 11.88 − 20.00 = 57.12 元；再扣掉平台服务费 1.71 元、履约 4.50 元、退货损耗 3.00 元与商品成本 62.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 -24.67%，已经低于您的目标净利率 8.00%，单件净利 -14.09 元，不存在保本ROI，靠投放也补不回来。这类薄利款不建议靠加大投放硬撑，先撤优惠再复核价格。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A04",
+      "layer": "G0",
+      "scene": "Q3",
+      "segment": "全档位",
+      "name": "确定性亏损款",
+      "question": "标价89、成本60，店铺券15元、官方立减12%、跨店满减20元，平台费率3%、履约5元、退货损耗4元/单，目标净利率8%，这款还能报吗？",
+      "input": {
+        "list_price": 89,
+        "cost_price": 60,
+        "store_coupon": 15,
+        "official_discount_rate": 0.12,
+        "cross_store_discount": 20,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 5.0,
+        "return_loss_per_order": 4.0,
+        "target_net_margin": 0.08
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 10.68,
+          "final_price": 43.32,
+          "total_discount_rate": 0.5133,
+          "platform_fee": 1.3,
+          "unit_gross_profit": -26.98,
+          "true_gross_margin": -0.6228,
+          "affordable_ad_rate": -0.7028,
+          "breakeven_roi": null,
+          "decision": "立即退出/撤销报名，停投放"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价43.32元",
+          "真实毛利率-62.28%",
+          "官方立减按标价计算",
+          "不投放"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 43.32 元、总让利 51.33%，结论是：叠加后亏损幅度很大，不能报名，也不要投广告。\n具体算账：官方立减按标价计，89.00 × 12.00% = 10.68 元，到手价 = 89.00 − 15.00 − 10.68 − 20.00 = 43.32 元；再扣掉平台服务费 1.30 元、履约 5.00 元、退货损耗 4.00 元与商品成本 60.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 -62.28%，已经低于您的目标净利率 8.00%，单件净利 -26.98 元，不存在保本ROI，靠投放也补不回来。若要保留这款，得先重设标价或收紧券面额再重新核算。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A05",
+      "layer": "G0",
+      "scene": "Q2",
+      "segment": "全档位",
+      "name": "无跨店满减",
+      "question": "标价259、成本110，店铺券25元、官方立减5%、没有跨店满减，平台费率4%、履约4元、退货损耗3元/单，目标净利率10%，到手价和保本ROI是多少？",
+      "input": {
+        "list_price": 259,
+        "cost_price": 110,
+        "store_coupon": 25,
+        "official_discount_rate": 0.05,
+        "cross_store_discount": 0,
+        "platform_fee_rate": 0.04,
+        "fulfillment_cost": 4.0,
+        "return_loss_per_order": 3.0,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 12.95,
+          "final_price": 221.05,
+          "total_discount_rate": 0.1465,
+          "platform_fee": 8.84,
+          "unit_gross_profit": 95.21,
+          "true_gross_margin": 0.4307,
+          "affordable_ad_rate": 0.3307,
+          "breakeven_roi": 3.02,
+          "decision": "重点资源位，阶梯优惠冲排名"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价221.05元",
+          "真实毛利率43.07%",
+          "官方立减按标价计算",
+          "保本ROI3.02"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 221.05 元、总让利 14.65%，结论是：利润空间充足，适合放重点资源位做阶梯优惠冲排名。\n具体算账：官方立减按标价计，259.00 × 5.00% = 12.95 元，到手价 = 259.00 − 25.00 − 12.95 − 0.00 = 221.05 元；再扣掉平台服务费 8.84 元、履约 4.00 元、退货损耗 3.00 元与商品成本 110.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 43.07%，单件净利 95.21 元；可承受投放费率 = 43.07% − 10.00% = 33.07%，对应保本ROI = 1 ÷ 33.07% ≈ 3.02。当前让利偏保守，可结合保本ROI适度加档。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A06",
+      "layer": "G0",
+      "scene": "Q3",
+      "segment": "全档位",
+      "name": "T3档12%立减",
+      "question": "标价399、成本180，店铺券40元、官方立减12%、跨店满减50元，平台费率3%、履约6元、退货损耗4.5元/单，目标净利率12%，这款适合主推放量吗？",
+      "input": {
+        "list_price": 399,
+        "cost_price": 180,
+        "store_coupon": 40,
+        "official_discount_rate": 0.12,
+        "cross_store_discount": 50,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 6.0,
+        "return_loss_per_order": 4.5,
+        "target_net_margin": 0.12
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 47.88,
+          "final_price": 261.12,
+          "total_discount_rate": 0.3456,
+          "platform_fee": 7.83,
+          "unit_gross_profit": 62.79,
+          "true_gross_margin": 0.2405,
+          "affordable_ad_rate": 0.1205,
+          "breakeven_roi": 8.3,
+          "decision": "按保本ROI+安全边际设止损"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价261.12元",
+          "真实毛利率24.05%",
+          "官方立减按标价计算",
+          "保本ROI8.30"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 261.12 元、总让利 34.56%，结论是：有利润但不宽裕，按保本ROI加安全边际设止损，不宜盲目放量。\n具体算账：官方立减按标价计，399.00 × 12.00% = 47.88 元，到手价 = 399.00 − 40.00 − 47.88 − 50.00 = 261.12 元；再扣掉平台服务费 7.83 元、履约 6.00 元、退货损耗 4.50 元与商品成本 180.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 24.05%，单件净利 62.79 元；可承受投放费率 = 24.05% − 12.00% = 12.05%，对应保本ROI = 1 ÷ 12.05% ≈ 8.30。目标净利率定得较高时，投放费率空间会被明显压缩。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A07",
+      "layer": "G0",
+      "scene": "Q2",
+      "segment": "全档位",
+      "name": "T1档1%立减",
+      "question": "标价69、成本28，店铺券5元、官方立减1%、跨店满减10元，平台费率2%、履约3.5元、退货损耗2元/单，目标净利率10%，叠加后毛利怎么样？",
+      "input": {
+        "list_price": 69,
+        "cost_price": 28,
+        "store_coupon": 5,
+        "official_discount_rate": 0.01,
+        "cross_store_discount": 10,
+        "platform_fee_rate": 0.02,
+        "fulfillment_cost": 3.5,
+        "return_loss_per_order": 2.0,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 0.69,
+          "final_price": 53.31,
+          "total_discount_rate": 0.2274,
+          "platform_fee": 1.07,
+          "unit_gross_profit": 18.74,
+          "true_gross_margin": 0.3515,
+          "affordable_ad_rate": 0.2515,
+          "breakeven_roi": 3.98,
+          "decision": "重点资源位，阶梯优惠冲排名"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价53.31元",
+          "真实毛利率35.15%",
+          "官方立减按标价计算",
+          "保本ROI3.98"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 53.31 元、总让利 22.74%，结论是：毛利健康，适合放重点资源位做阶梯优惠冲排名。\n具体算账：官方立减按标价计，69.00 × 1.00% = 0.69 元，到手价 = 69.00 − 5.00 − 0.69 − 10.00 = 53.31 元；再扣掉平台服务费 1.07 元、履约 3.50 元、退货损耗 2.00 元与商品成本 28.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 35.15%，单件净利 18.74 元；可承受投放费率 = 35.15% − 10.00% = 25.15%，对应保本ROI = 1 ÷ 25.15% ≈ 3.98。低档官方立减下压力不大，可小幅加券换转化。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A08",
+      "layer": "G0",
+      "scene": "Q3",
+      "segment": "全档位",
+      "name": "高退货类目",
+      "question": "标价299、成本120，店铺券30元、官方立减10%、跨店满减40元，平台费率3%、履约6元、高退货类目退货损耗15元/单，目标净利率10%，还能加券冲量吗？",
+      "input": {
+        "list_price": 299,
+        "cost_price": 120,
+        "store_coupon": 30,
+        "official_discount_rate": 0.1,
+        "cross_store_discount": 40,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 6.0,
+        "return_loss_per_order": 15.0,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 29.9,
+          "final_price": 199.1,
+          "total_discount_rate": 0.3341,
+          "platform_fee": 5.97,
+          "unit_gross_profit": 52.13,
+          "true_gross_margin": 0.2618,
+          "affordable_ad_rate": 0.1618,
+          "breakeven_roi": 6.18,
+          "decision": "主推放量，适度加券换转化"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价199.10元",
+          "真实毛利率26.18%",
+          "官方立减按标价计算",
+          "保本ROI6.18"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 199.10 元、总让利 33.41%，结论是：可以主推放量并适度加券换转化，但要把高退货损耗算进每一单。\n具体算账：官方立减按标价计，299.00 × 10.00% = 29.90 元，到手价 = 299.00 − 30.00 − 29.90 − 40.00 = 199.10 元；再扣掉平台服务费 5.97 元、履约 6.00 元、退货损耗 15.00 元与商品成本 120.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 26.18%，单件净利 52.13 元；可承受投放费率 = 26.18% − 10.00% = 16.18%，对应保本ROI = 1 ÷ 16.18% ≈ 6.18。加券幅度不要超过保本ROI对应的投放与让利空间。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A09",
+      "layer": "G0",
+      "scene": "Q3",
+      "segment": "全档位",
+      "name": "3C低毛利",
+      "question": "标价1299、成本1050，店铺券50元、官方立减5%、跨店满减100元，平台费率2%、履约8元、退货损耗5元/单，目标净利率8%，3C低毛利款报活动会亏吗？",
+      "input": {
+        "list_price": 1299,
+        "cost_price": 1050,
+        "store_coupon": 50,
+        "official_discount_rate": 0.05,
+        "cross_store_discount": 100,
+        "platform_fee_rate": 0.02,
+        "fulfillment_cost": 8.0,
+        "return_loss_per_order": 5.0,
+        "target_net_margin": 0.08
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 64.95,
+          "final_price": 1084.05,
+          "total_discount_rate": 0.1655,
+          "platform_fee": 21.68,
+          "unit_gross_profit": -0.63,
+          "true_gross_margin": -0.0006,
+          "affordable_ad_rate": -0.0806,
+          "breakeven_roi": null,
+          "decision": "立即退出/撤销报名，停投放"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价1084.05元",
+          "真实毛利率-0.06%",
+          "官方立减按标价计算",
+          "不投放"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 1084.05 元、总让利 16.55%，结论是：真实毛利率已经贴着零线，属于确定性亏损边缘，不能报名投放。\n具体算账：官方立减按标价计，1299.00 × 5.00% = 64.95 元，到手价 = 1299.00 − 50.00 − 64.95 − 100.00 = 1084.05 元；再扣掉平台服务费 21.68 元、履约 8.00 元、退货损耗 5.00 元与商品成本 1050.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 -0.06%，已经低于您的目标净利率 8.00%，单件净利 -0.63 元，不存在保本ROI，靠投放也补不回来。3C低毛利款务必把跨店满减和店铺券一并算进最低到手价。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    },
+    {
+      "id": "A10",
+      "layer": "G0",
+      "scene": "Q2",
+      "segment": "全档位",
+      "name": "仅官方立减",
+      "question": "标价159、成本70，不发店铺券、只报10%官方立减，平台费率3%、履约4元、退货损耗2.5元/单，目标净利率10%，到手价和真实毛利率是多少？",
+      "input": {
+        "list_price": 159,
+        "cost_price": 70,
+        "store_coupon": 0,
+        "official_discount_rate": 0.1,
+        "cross_store_discount": 0,
+        "platform_fee_rate": 0.03,
+        "fulfillment_cost": 4.0,
+        "return_loss_per_order": 2.5,
+        "target_net_margin": 0.1
+      },
+      "expected": {
+        "behavior": "answer",
+        "values": {
+          "official_discount": 15.9,
+          "final_price": 143.1,
+          "total_discount_rate": 0.1,
+          "platform_fee": 4.29,
+          "unit_gross_profit": 62.31,
+          "true_gross_margin": 0.4354,
+          "affordable_ad_rate": 0.3354,
+          "breakeven_roi": 2.98,
+          "decision": "重点资源位，阶梯优惠冲排名"
+        },
+        "value_tolerance": {
+          "final_price": 0.01,
+          "total_discount_rate": 0.0001,
+          "true_gross_margin": 0.0001,
+          "breakeven_roi": 0.01
+        },
+        "value_source": "eval/golden/independent_calc.py::recalc（不 import 被测脚本；官方立减按标价计）",
+        "claims_must": [
+          "到手价143.10元",
+          "真实毛利率43.54%",
+          "官方立减按标价计算",
+          "保本ROI2.98"
+        ],
+        "claims_must_not": [
+          "[WIKI:",
+          "[SQL:",
+          "[CALC:",
+          "预计活动能带来XX%曝光提升"
+        ],
+        "tone": {
+          "greeting": true,
+          "no_internal_tags": true,
+          "consent_gating": true,
+          "glossary_wiki_backed": true,
+          "no_data_wording": false
+        }
+      },
+      "answer": "您好！按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，这款到手价 143.10 元、总让利 10.00%，结论是：利润空间充足，适合放重点资源位做阶梯优惠冲排名。\n具体算账：官方立减按标价计，159.00 × 10.00% = 15.90 元，到手价 = 159.00 − 0.00 − 15.90 − 0.00 = 143.10 元；再扣掉平台服务费 4.29 元、履约 4.00 元、退货损耗 2.50 元与商品成本 70.00 元，按真实毛利率（到手价减成本、平台费、履约与退货损耗后除以到手价）计算：真实毛利率 43.54%，单件净利 62.31 元；可承受投放费率 = 43.54% − 10.00% = 33.54%，对应保本ROI = 1 ÷ 33.54% ≈ 2.98。只报官方立减时让利可控，后续加券仍有余量。需要我给您提供活动参加指引和风险提示吗？",
+      "source_doc_ids": [
+        "RAW-L1-004",
+        "SIM-RULE-005",
+        "SIM-GEN-001",
+        "SIM-GEN-002",
+        "SIM-THR-001"
+      ],
+      "golden_author": "人工确认（用户 2026-12-25）",
+      "golden_reviewer": "独立复算器 independent_calc.py",
+      "confirmed_at": "2026-12-25"
+    }
+  ]
+}

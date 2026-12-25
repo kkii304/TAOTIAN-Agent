@@ -222,12 +222,12 @@ def make_row(table, data):
 
 def generate():
     db_path = ROOT / "data" / "taotian_demo.db"
-    if db_path.exists():
-        db_path.unlink()
     con = sqlite3.connect(db_path)
     con.execute("PRAGMA synchronous = OFF")
     con.execute("PRAGMA journal_mode = MEMORY")
+    # 原地重建表（不涉及删除数据库文件），保证新增字段与 CSV 列顺序完全一致
     for t in SCHEMA:
+        con.execute(f"DROP TABLE IF EXISTS {t}")
         con.executescript(sqlite_ddl(t))
     w = Writer(con)
 
@@ -245,6 +245,9 @@ def generate():
         w.add("sku_master", make_row("sku_master", s))
 
     # ---------- 日粒度表：价格 / 订单 / 流量 / 库存 ----------
+    # DAU 为店铺级日活：先累计同店同日各 SKU 的 UV，主循环结束后统一回填
+    day_uv = {}
+    traffic_pending = []
     for s in skus:
         sid = s["seller_id"]
         seg = seller_map[sid]["segment"]
@@ -317,7 +320,8 @@ def generate():
                 cart, fav
             ])
 
-            w.add("trf_traffic_daily", [
+            day_uv[(sid, ds)] = day_uv.get((sid, ds), 0) + uv
+            traffic_pending.append([
                 ds, sid, s["sku_id"], impression, click, uv, pv, visit, bounce, depth,
                 cart, fav, public_uv, private_uv, add_cart_cost, cap, cvr_r, uv_value
             ])
@@ -333,6 +337,12 @@ def generate():
                 s["stock_in_transit"], sold, r4(sold / max(1, stock + sold)),
                 r2(stock / max(1, pay_orders))
             ])
+
+    # 店铺级日活 DAU：同店同日各 SKU 行同值，跨 SKU 去重后低于 UV 之和；汇总须按日取 MAX
+    for row in traffic_pending:
+        sid, ds = row[1], row[0]
+        dau = max(1, int(day_uv[(sid, ds)] * 0.78))
+        w.add("trf_traffic_daily", row + [dau])
 
     # ---------- 优惠与活动配置 ----------
     for s in sellers:

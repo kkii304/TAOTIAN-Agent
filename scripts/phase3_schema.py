@@ -148,6 +148,7 @@ SCHEMA = {
             ("ctr", "DECIMAL(6,4)", "点击率=点击÷曝光", "SIM-GEN-003"),
             ("cvr", "DECIMAL(6,4)", "转化率=支付订单÷访客", "SIM-GEN-003"),
             ("uv_value", "DECIMAL(10,2)", "UV价值=支付金额÷访客=CVR×客单价", "SIM-GEN-003 / 术语体系"),
+            ("dau", "INT", "店铺日活跃用户数 DAU（店铺级日活，同店同日各SKU行同值，汇总取按日MAX不可相加）", "SIM-GLOSS-009"),
         ],
     },
     "prm_promo_config": {

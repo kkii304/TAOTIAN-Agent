@@ -3,7 +3,7 @@ title: "无障碍模式"
 type: "concept"
 category: "无障碍与低门槛操作"
 aliases: ["无障碍模式", "页面讲述人模式", "讲述人模式"]
-related_concepts: ["千牛", "语音播报", "语音自动转文字", "资损", "限购"]
+related_concepts: ["千牛", "语音播报", "VISIT", "语音自动转文字", "资损"]
 source_doc_ids: ["RAW-L2-013", "RAW-L2-015", "SIM-STRAT-040", "SIM-STRAT-041"]
 updated_at: "2026-12-25"
 ---
@@ -24,9 +24,9 @@ updated_at: "2026-12-25"
 
 - [[concept-千牛|千牛]]（共现 4 篇）
 - [[concept-语音播报|语音播报]]（共现 2 篇）
+- [[concept-VISIT|VISIT]]（共现 1 篇）
 - [[concept-语音自动转文字|语音自动转文字]]（共现 1 篇）
 - [[concept-资损|资损]]（共现 1 篇）
-- [[concept-限购|限购]]（共现 1 篇）
 
 ## 反向链接（Backlinks）
 

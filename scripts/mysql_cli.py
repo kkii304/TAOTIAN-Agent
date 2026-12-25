@@ -32,7 +32,7 @@ METRICS = {
     "sku_profit": ("sku_master", "SKU 利润测算输入（含履约与退货损耗）", False),
     "price_history": ("price_history_daily", "逐日标价与普惠券后价（最低价校验）", False),
     "orders": ("txn_orders_daily", "订单、退款、有效订单、GMV 与净成交", False),
-    "traffic": ("trf_traffic_daily", "曝光/点击/UV/PV/Visit/加购/CTR/CVR/公私域", False),
+    "traffic": ("trf_traffic_daily", "曝光/点击/UV/PV/Visit/DAU/加购/CTR/CVR/公私域", False),
     "promo_config": ("prm_promo_config", "券与活动配置、圈品、官方立减、锁价状态", False),
     "inventory": ("inv_inventory_daily", "可用/活动/占用/在途库存与售罄率", False),
     "ad_daily": ("ad_campaign_daily", "推广计划消耗、报表/有效 ROI、ACOS/TACOS", True),
