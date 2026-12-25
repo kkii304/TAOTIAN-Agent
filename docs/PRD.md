@@ -62,8 +62,8 @@
 
 ### 4.1 三路知识源
 1. **LLM Wiki（Obsidian vault）**：平台规则、专家策略、通用知识、商家私有知识四层，Markdown + frontmatter + 结构化 YAML/CSV。
-2. **MySQL 存量数据（只读 CLI）**：`sellers / skus / orders_daily / promo_config / inventory_daily / ad_daily / wiki_gap_log`，按 `seller_id` 严格隔离。
-3. **确定性计算脚本**：平行优惠叠加、真实到手价、单件毛利、保本 ROI、三档情景盈亏。
+2. **MySQL 存量数据（只读 CLI）**：统一库 `taotian_demo` 共 **14 张表**，按业务分类存放于 `data/mysql/<分类目录>/`，全部通过 `seller_id` 索引与多表 JOIN；其中全量表 8 张（商家/商品/价格历史/订单/流量/优惠/库存/现金流）、稀疏表 5 张（广告/内容/客户复购/风控/直播）、系统表 1 张（缺口日志）。稀疏表无数据时 CLI 返回 `available:false` 与处理指引，禁止补 0 或推断。字段口径详见 `docs/DATA_DICTIONARY.md`。
+3. **确定性计算脚本**：`pricing_calc.py` 负责平行优惠叠加、真实到手价、单件毛利、保本 ROI、三档情景推演、备货与止损；区分「规则确定值」与「假设推演值」。
 
 **分工原则**：`RAG 出规则与口径，脚本出数值，LLM 只做理解、编排与解释`。
 
@@ -183,7 +183,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 | 0 | PRD 与范围锁定 | `docs/PRD.md` | 已完成 |
 | 1 | 轻量采集 + 自编补齐 169 份素材 | `raw_docs/`、`docs/source_manifest.csv` | 已完成 |
 | 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki（v3.0 含实体与预设问题层） | `vault/`（169 篇保真 Wiki 页 + 98 篇概念页 + 26 篇实体页 + 45 条预设问题 + 12 份结构化表 + INDEX/Linting） | 已完成 |
-| 3 | 造 300 商家数据、建 MySQL 表、封装只读 CLI | `scripts/`、`data/` | 待开始 |
+| 3 | 造 300 商家数据、建 MySQL 14 表、封装只读 CLI 与计算脚本 | `scripts/`、`data/`、`docs/DATA_DICTIONARY.md`、`eval/golden_pricing_cases.json` | 已完成 |
 | 4 | 写 `merchant-marketing-agent` Skill | `skills/` | 待开始 |
 | 5 | 三层评测 + 基线对照 | `eval/` 评测报告 | 待开始 |
 | 6 | 交付包装与演示材料 | `README.md`、`demo/` | 待开始 |
