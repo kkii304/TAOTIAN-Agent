@@ -19,6 +19,13 @@
 
 **结论**：下一步不是加更多题目，而是**把金标从被测系统里独立出来并冻结**，再在同一冻结版本上实跑、逐字段对照。
 
+**当前资产盘点（截至 2026-12-25，尚未冻结任何金标）**：
+- `eval/golden_pricing_cases.json`：10 条**人工手算**的黄金算例，只有「输入参数 → 期望数值」，没有自然语言 question、没有标准回答文本，且未接入主评测链路；
+- `eval/cases.json`：96 条**候选问答对**（Q1–Q7，22 条对抗），含 question 与结构化判定点（`wiki_doc_ids` / `metrics` / `must_contain` 等），但**没有写死的标准答案文本**，且部分判定点由 `eval/gen_cases.py` 结合被测脚本常量生成，属于「待审种子题」，不能直接当金标；
+- `eval/golden/`：**尚不存在**。所有题必须先经人工逐条确认，才允许升格为金标。
+
+完整待审清单见 `docs/GOLDEN_SEED_REVIEW.md`。
+
 ---
 
 ## 1. 评测原则
@@ -102,15 +109,40 @@ eval/golden/
 
 ---
 
-## 3. 执行流程（5 步）
+## 3. 执行流程（6 步：种子 → 扩充 → 冻结隔离 → 实跑 → 比对 → 正确率）
 
-| 步骤 | 动作 | 产物 |
-|---|---|---|
-| ① 冻结金标 | 双人完成 G0–G4 标注与交叉复核，生成 `golden_v1.json` 与 `golden_v1.sha256`；入库后只读，修改必须升版本 `v2` 并记录原因 | `eval/golden/golden_v1.json` + `.sha256` |
-| ② 同题实跑 | 对每条金标，用**完全相同的输入**分别运行：A) 裸模型基线、B) 加载完整 Skill、C) 消融组（可选）；多轮题按 `context` 序列逐轮执行，逐轮落盘 `reply` 与 `developer` | `runs/<commit>/<variant>.jsonl` |
-| ③ 逐字段比对 | 按第 4 节规则比对数值、取数、引用、命题、行为状态、语气契约，记录每一处偏差与归因标签 | `results/<commit>/per_case.json` |
-| ④ 分层汇总 | 输出各层准确率、加权总分、通过/失败门槛、与基线差值、失败案例清单 | `eval/eval_report_v1.md` |
-| ⑤ 人工盲评 | 从 100 条中分层抽样 20 条（每层 4 条），隐去「基线/Skill」标签由双人独立按 rubric 打分，分歧仲裁 | `human_review/scores_v1.csv` |
+核心顺序**不可颠倒**：先由人确定种子金标题，再据种子扩充；实跑时**物理隔离金标答案**，跑完才取出答案与实际答案逐字段比对，最后才算正确率。
+
+```text
+[Step 1 人工] 确定种子金标题（问题 + 金标答案 + 判定口径，逐条确认 ✅/✏️/❌）
+        ↓  只流转已确认通过的问答对
+[Step 2 AI 提议 / 人工确认] 按种子题扩充同规则表述、参数变体、边界与对抗题
+        ↓  每条挂 seed_id，人工抽检或逐条确认
+[Step 3 冻结 + 拆卷] 生成 golden_v1.json 与 SHA-256；拆成 questions.jsonl 与 golden_answers.json
+        ↓  被测进程只能拿到 questions.jsonl
+[Step 4 隔离实跑] 同题同输入分别跑 裸模型 / 完整 Skill / 消融组，多轮按 context 序列逐轮执行
+        ↓  产出 actual_answers.jsonl（reply + developer 审计字段）
+[Step 5 答案比对] 评测器此时才加载 golden_answers.json，逐字段比对，标偏差与归因
+        ↓
+[Step 6 正确率] 分层正确率、总正确率、硬门禁一票否决、基线差值、失败清单
+```
+
+| 步骤 | 谁做 | 具体动作 | 输入 → 产物 |
+|---|---|---|---|
+| **① 确定种子金标题** | **人工主导** | 从 `docs/GOLDEN_SEED_REVIEW.md` 逐条审阅现有 10 条手算算例 + 96 条候选问答对，对每条标「通过 / 改答案 / 删除」；通过的标准答案由人工对照 `raw_docs` L1/L2 与冻结数据快照写出，不接受从被测脚本反推 | 候选清单 → `eval/golden/seed_approved.json`（仅含已确认问答对） |
+| **② 按种子扩充** | AI 提议、人工确认 | 以每条已确认种子为锚，按 5 种维度扩充：同规则换口语表述、同公式换参数、边界/临界值、对抗变体、多轮追问；扩充题必须挂 `seed_id` 且**不得新增种子之外的判定口径**；人工抽检 ≥20% 或逐条确认后方可入库 | `seed_approved.json` → `golden_v1.json` 候选扩充集 |
+| **③ 冻结金标并拆卷** | 评测器 | 对最终确认的金标库计算 SHA-256 并只读冻结；拆成两份文件：`questions.jsonl`（只有 id / query / seller_id / date_range / context，给被测跑）与 `golden_answers.json`（expected + 判定规则，只给评测器）；记录 `golden_version`、`golden_sha256`、`db_sha256`、`code_commit` | `golden_v1.json` + `.sha256` + `questions.jsonl` + `golden_answers.json` |
+| **④ 隔离实跑** | 评测器 | 被测脚本以 `questions.jsonl` 为唯一输入，**运行期间不挂载、不读取 `golden_answers.json`**；分别跑 B0 裸模型、B1 完整 Skill、B2–B4 消融；多轮题按 `context` 序列逐轮执行，逐轮落盘 `reply` 与 `developer` | `questions.jsonl` → `runs/<commit>/<variant>.jsonl` |
+| **⑤ 比照金标与实际答案** | 评测器 | 实跑全部结束后才加载 `golden_answers.json`；按第 4 节逐字段比对数值、取数、引用、事实命题、行为状态、语气契约，逐条记录 pass/fail、偏差字段与归因标签 | `actual` + `golden_answers` → `results/<commit>/per_case.json` |
+| **⑥ 计算正确率** | 评测器 | 逐条 pass=1 / fail=0；**分层正确率** = 该层通过条数 ÷ 该层题数，**总正确率** = 通过总条数 ÷ 总题数；硬门禁（越权、幻觉、过期引用、数值错误、未追问身份即取数）单独计数并一票否决；输出相对裸模型与消融组的差值 | `per_case.json` → `eval/eval_report_v1.md` |
+
+### 3.1 「隔离金标答案」具体怎么保证
+
+1. **物理拆卷**：`questions.jsonl` 与 `golden_answers.json` 是两个独立文件；被测进程只接收前者，命令行参数与环境变量均不含任何 `expected` 字段。
+2. **时序隔离**：评测器先跑完所有变体并落盘 `actual_answers.jsonl`，再打开 `golden_answers.json` 计分；计分代码与被测代码不共享任何 import。
+3. **独立来源**：`expected.values` 只能来自 `independent_calc.py`（只读 Wiki 公式，不 import `pricing_calc.py`）或人工手算；数据金标来自冻结快照库的独立 SQL；引用金标来自人工标注的 `raw_docs` doc_id。
+4. **哈希防篡改**：运行前校验 `golden_v1.sha256` 与 `db_sha256`，校验失败直接拒绝运行；报告头部打印版本号与三个哈希，保证任何人可复现同一分数。
+5. **扩充题不得自证**：扩充题的参数变了，但期望值必须由独立复算器/独立 SQL 重新生成，且抽检由人工核对，禁止把被测脚本当次输出复制进答案文件。
 
 ---
 
