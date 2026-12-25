@@ -117,6 +117,8 @@ vault/
 ├── 40_structured/               # 结构化规则：券叠加矩阵、让利档位（YAML/CSV）
 ├── 50_concepts/                 # 百科式概念页 concept-*.md（定义、误区、双向链接、backlinks）
 ├── 60_assets/                   # 图片描述页（有图片时生成）
+├── 70_entities/                 # 实体聚合页 entity-*.md + 00_实体索引.md（按活动/工具/指标/权益重组原文）
+├── 80_faq/                      # 预设问题页 FAQ-*.md + 00_预设问题索引.md（5 类 Query × 三档商家画像）
 ├── 90_gap_log/                  # 知识缺口待补队列
 └── .compile_state.json          # 增量编译状态（raw SHA-256 → 输出路径）
 ```
@@ -139,9 +141,10 @@ tags: [优惠叠加, 平行优惠, 到手价]
 ```
 
 关键约束：
+- **双层架构**：`10~40/` 为「保真层」——1 份 raw 对应 1 篇结构化镜像页，保证 `[WIKI:doc_id]` 溯源、增量编译与评测锚点；`50/70/80/` 为「知识重组层」——按概念、实体、商家预设问题重组，回答时优先命中再回溯原文。重组层**只能从已有原文聚合，禁止补写平台规则**，所有引用的 `doc_id` 在编译期强校验。
 - **表格类规则用 YAML/CSV 单独存放，不做纯文本切片**，避免检索到半张表导致计算错误；用 `[[双链]]`、`concept-*.md` 概念页与 backlinks 组织知识网络，由 Skill A（`wiki-compiler`）自动编译并输出冲突清单。
 - **增量编译**：`.compile_state.json` 记录 raw 文件 SHA-256，只编译新增/变化文件，不重写整个 Wiki；支持 `--full` / `--check-only` / `--scope`。
-- **每周 Linting 更新流程**：`--lint` 执行 5 步健康检查（重复/矛盾概念、缺失互链、建议新增概念页、INDEX 一致性、raw 增量编译），输出 `lint_report.md`，人工审核后应用到母 Wiki；知识缺口经 `90_gap_log` 专家审核后走同一增量流程。
+- **每周 Linting 更新流程**：`--lint` 执行 6 步健康检查（重复/矛盾概念、缺失互链、建议新增概念页、INDEX 一致性、raw 增量编译、实体与预设问题层覆盖率/过期引用检查），输出 `lint_report.md`，人工审核后应用到母 Wiki；知识缺口经 `90_gap_log` 专家审核后走同一增量流程。
 
 ---
 
@@ -179,7 +182,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 |---|---|---|---|
 | 0 | PRD 与范围锁定 | `docs/PRD.md` | 已完成 |
 | 1 | 轻量采集 + 自编补齐 169 份素材 | `raw_docs/`、`docs/source_manifest.csv` | 已完成 |
-| 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki | `vault/`（169 篇 Wiki 页 + 98 篇概念页 + 12 份结构化表 + INDEX/Linting） | 已完成 |
+| 2 | 写 `wiki-compiler` Skill，增量编译 Obsidian Wiki（v3.0 含实体与预设问题层） | `vault/`（169 篇保真 Wiki 页 + 98 篇概念页 + 26 篇实体页 + 45 条预设问题 + 12 份结构化表 + INDEX/Linting） | 已完成 |
 | 3 | 造 300 商家数据、建 MySQL 表、封装只读 CLI | `scripts/`、`data/` | 待开始 |
 | 4 | 写 `merchant-marketing-agent` Skill | `skills/` | 待开始 |
 | 5 | 三层评测 + 基线对照 | `eval/` 评测报告 | 待开始 |
