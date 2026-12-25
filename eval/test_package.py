@@ -57,12 +57,20 @@ for name, query, seller in CASES:
           and (a["developer"]["citations"]["wiki"] or blocked),
           a["reply"][:60].replace("\n", " "))
 
-# 账号/绑定身份与多轮上下文（脱离项目 cwd）
+# 默认无身份与多轮上下文（脱离项目 cwd）
+check("包内不预置卖家绑定文件", not (PKG / "assets" / "data" / "seller_binding.json").exists())
+
 r = run(PKG, "我这个店近30天的成交额和退款情况怎么样")
-check("无 --seller-id 时由演示绑定自动识别店铺",
-      r["developer"]["identity"]["source"] == "skill_binding"
-      and r["developer"]["slots"]["seller_id"] == "S0001",
+check("无 --seller-id 且未声明身份时先追问、不取数",
+      r.get("need_clarification") and r["developer"]["identity"]["status"] == "missing"
+      and r["developer"]["citations"]["sql"] == [],
       str(r["developer"]["identity"]["checked"]))
+
+r = run(PKG, "我的商家id是S0002，我这个店近30天的成交额和退款情况怎么样")
+check("query 显式声明商家 ID 时自动按该店取数",
+      r["developer"]["identity"]["seller_id"] == "S0002"
+      and r["developer"]["identity"]["source"] == "user_query"
+      and "15497.29" in r["reply"], r["reply"][:80].replace("\n", " "))
 
 r = run(PKG, "我这款 S0001-SKU02 报活动立减会亏吗", seller_id="S0001")
 ctx = r["developer"]["context_next"]

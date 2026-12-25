@@ -5,8 +5,9 @@
   - 本模块做追问消解（resolve_followup）与身份解析（resolve_seller_id）
   - 把返回的 developer.context_next 存回会话，供下一轮传入
 
-身份判定原则：绝不猜测商家 ID，绝不拿示例 ID 兜底。
-优先级：平台注入 > Skill 绑定/环境变量 > 会话上下文 > 用户本轮显式单个 ID。
+身份判定原则：绝不猜测商家 ID，绝不预设/兜底任何演示 ID（例如 S0001）。
+默认不绑定任何店铺；只有在商家本轮显式声明、会话已确认或平台授权注入时才使用身份，
+否则涉及店铺个人数据的问题必须追问商家提供 ID，绝不提前取数。
 """
 from __future__ import annotations
 
@@ -27,6 +28,15 @@ PRONOUN_RE = re.compile(r"(它|这款|这个|那款|那个|这件|该产品|该�
 SKU_RE = re.compile(r"S\d{4}-SKU\d{2}", re.I)
 TOPIC_SWITCH_RE = re.compile(r"(一共有哪些活动|活动规则|怎么报名|什么时候开卖|曝光率|别的商家|其他商家)")
 
+# 商家在自然语言中显式声明店铺身份的说法（优先级高于会话上下文，支持主动换店）
+DECLARATION_RE = re.compile(
+    r"(我的\s*(商家|店铺|店)\s*(id|ID|编号|号)|商家\s*(id|ID|编号)|店铺\s*(id|ID|编号)|"
+    r"我是\s*(商家|店铺)?|本店\s*(id|ID|编号)\s*是|绑定\s*(商家|店铺)\s*(id|ID|编号))",
+    re.I,
+)
+# 声明词之后紧跟的 4 位裸数字（如「我的商家id是 0002」），自动补 S 前缀
+BARE_ID_RE = re.compile(r"(?:是|为|[:：])\s*0*(\d{4})(?!\d)")
+
 CONTEXT_KEYS = (
     "last_query", "last_slots", "last_response", "last_sku_ids",
     "last_activity", "last_scenes", "last_offers", "last_suggestions",
@@ -38,7 +48,7 @@ CONTEXT_KEYS = (
 # ---------------------------------------------------------------------------
 
 def resolve_followup(query: str, context: dict | None) -> dict:
-    """把当前追问与宿主传入的上下文合并，返回改写后的 query。"""
+    """把当前追问与对话框传入的上下文合并，返回改写后的 query。"""
     q = (query or "").strip()
     out = {"query": q, "guidance": False, "context_used": [], "is_followup": False,
            "special": "", "reuse_last": False}
@@ -92,7 +102,7 @@ def resolve_followup(query: str, context: dict | None) -> dict:
 
 def update_context(context: dict | None, query: str, response: dict,
                    resolved: dict | None = None) -> dict:
-    """从当轮结果抽取可复用的上下文锚点，返回新的上下文 dict 供宿主保存。"""
+    """从当轮结果抽取可复用的上下文锚点，返回新的上下文 dict 供会话保存。"""
     ctx = dict(context or {})
     dev = response.get("developer") or {}
     slots = dev.get("slots") or {}
@@ -130,31 +140,31 @@ def load_context(raw: str | None) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 2. 商家身份解析（确定性规则，禁止 LLM 猜测）
+# 2. 商家身份解析（确定性规则，禁止 LLM 猜测，禁止默认绑定演示店铺）
 # ---------------------------------------------------------------------------
-
-def _read_binding(binding_path: str | Path | None) -> str | None:
-    candidates = []
-    if binding_path:
-        candidates.append(Path(binding_path))
-    else:
-        here = Path(__file__).resolve().parent
-        candidates.append(here.parent / "assets" / "data" / "seller_binding.json")
-    for p in candidates:
-        try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-            sid = data.get("seller_id") if isinstance(data, dict) else None
-            if isinstance(sid, str) and SELLER_RE.fullmatch(sid.strip().upper()):
-                return sid.strip().upper()
-        except (OSError, ValueError):
-            continue
-    return None
-
 
 def _query_seller_ids(query: str) -> list[str]:
     """仅提取独立商家编号，排除 SKU 编号（S0001-SKU04）中的前缀。"""
     cleaned = SKU_RE.sub("", query or "")
     return [m.upper() for m in SELLER_FIND_RE.findall(cleaned)]
+
+
+def _declared_seller_ids(query: str) -> list[str]:
+    """提取商家显式声明的店铺编号（「我的商家ID是 S0002」等）。
+
+    同时兼容独立出现的 S\\d{4} 与声明词后的 4 位裸数字；排除 SKU 前缀。
+    """
+    q = query or ""
+    cleaned = SKU_RE.sub("", q)
+    ids = [m.upper() for m in SELLER_FIND_RE.findall(cleaned)]
+    for m in DECLARATION_RE.finditer(cleaned):
+        tail = cleaned[m.end():m.end() + 24]
+        bare = BARE_ID_RE.search(tail)
+        if bare:
+            sid = f"S{bare.group(1)}"
+            if sid not in ids:
+                ids.append(sid)
+    return ids
 
 
 def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
@@ -163,14 +173,18 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
                       env: dict | None = None) -> dict:
     """按优先级确定性解析 seller_id，并记录每一级检查结果供审计。
 
-    返回：{seller_id, source, status, checked, conflict}
+    默认不绑定任何店铺、不读取 assets/data/seller_binding.json。
+    返回：{seller_id, source, status, checked, conflict, explicit_declaration}
       status: ok / missing / invalid / ambiguous
-      source: platform_injected / skill_binding / context / user_query / none
+      source: platform_injected / user_query / context / skill_binding / none
     """
     env = os.environ if env is None else env
     ctx = context or {}
     checked: list[str] = []
     conflict = None
+    declared = _declared_seller_ids(query)
+    plain = _query_seller_ids(query)
+    explicit_declaration = bool(DECLARATION_RE.search(SKU_RE.sub("", query or "")))
 
     def accept(candidate: str | None, source: str) -> dict | None:
         if not candidate:
@@ -179,36 +193,70 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
         if not SELLER_RE.fullmatch(sid):
             checked.append(f"{source}: 格式非法（{sid}）")
             return {"seller_id": None, "source": source, "status": "invalid",
-                    "checked": checked, "conflict": conflict}
+                    "checked": checked, "conflict": conflict,
+                    "explicit_declaration": explicit_declaration}
         checked.append(f"{source}: {sid}")
         return {"seller_id": sid, "source": source, "status": "ok",
-                "checked": checked, "conflict": conflict}
+                "checked": checked, "conflict": conflict,
+                "explicit_declaration": explicit_declaration}
 
-    for candidate, source in (
-        (host_seller_id, "platform_injected"),
-        (env.get("TAOTIAN_SELLER_ID"), "skill_binding"),
-        (_read_binding(binding_path), "skill_binding"),
-        (ctx.get("seller_id"), "context"),
-    ):
-        if not candidate:
-            continue
-        res = accept(candidate, source)
+    # 1) 平台授权注入的登录态身份最高优先，且不可被 query 覆盖（防越权）
+    if host_seller_id:
+        res = accept(host_seller_id, "platform_injected")
         if res:
-            if source != "platform_injected" and host_seller_id:
-                pass  # platform_injected 已优先命中，不会走到这里
-            q_ids = set(_query_seller_ids(query))
+            q_ids = set(declared or plain)
             if q_ids and q_ids != {res["seller_id"]}:
-                conflict = f"query 中提到的商家编号与{source}身份不一致（{sorted(q_ids)}）"
+                conflict = f"query 中提到的商家编号与平台注入身份不一致（{sorted(q_ids)}）"
                 res["conflict"] = conflict
+            checked.append(f"user_query: {sorted(declared or plain) or '未提供'}")
             return res
 
-    # 最后才看 query 中显式给出的单个商家编号；多个 ID 不允许任选其一
-    q_ids = set(_query_seller_ids(query))
-    checked.append(f"user_query: {sorted(q_ids) or '未提供'}")
-    if len(q_ids) > 1:
+    # 2) 商家本轮显式声明身份优先于会话上下文，支持主动换店
+    checked.append(f"default_binding: 未预设任何商家 ID（不读取 seller_binding.json）")
+    if len(declared) > 1:
         return {"seller_id": None, "source": "none", "status": "ambiguous",
-                "checked": checked, "conflict": "一句中出现多个商家编号，禁止任选其一或跨店对比"}
-    if len(q_ids) == 1:
-        return accept(next(iter(q_ids)), "user_query")
+                "checked": checked, "conflict": "一句中出现多个商家编号，禁止任选其一或跨店对比",
+                "explicit_declaration": explicit_declaration}
+    if declared:
+        res = accept(declared[0], "user_query")
+        if ctx.get("seller_id") and res and ctx["seller_id"] != res["seller_id"]:
+            checked.append(f"context: {ctx['seller_id']}（本轮显式声明切换为新店铺）")
+        return res
+
+    # 3) 当前会话已确认过的身份（由 --context-json 传入）
+    if ctx.get("seller_id"):
+        res = accept(ctx["seller_id"], "context")
+        if res:
+            if plain and plain != [res["seller_id"]]:
+                conflict = f"query 中提到的商家编号与会话身份不一致（{sorted(set(plain))}）"
+                res["conflict"] = conflict
+            checked.append(f"user_query: {sorted(set(plain)) or '未提供'}")
+            return res
+
+    # 4) 本轮出现但未用声明词的独立商家编号（如「帮我看 S0002 的数据」）
+    checked.append(f"user_query: {sorted(set(plain)) or '未提供'}")
+    if len(set(plain)) > 1:
+        return {"seller_id": None, "source": "none", "status": "ambiguous",
+                "checked": checked, "conflict": "一句中出现多个商家编号，禁止任选其一或跨店对比",
+                "explicit_declaration": explicit_declaration}
+    if plain:
+        return accept(plain[0], "user_query")
+
+    # 5) 仅显式配置环境变量/显式指定绑定文件才生效；默认一律不绑定
+    explicit_binding = None
+    if binding_path:
+        try:
+            data = json.loads(Path(binding_path).read_text(encoding="utf-8"))
+            sid = data.get("seller_id") if isinstance(data, dict) else None
+            if isinstance(sid, str) and SELLER_RE.fullmatch(sid.strip().upper()):
+                explicit_binding = sid.strip().upper()
+        except (OSError, ValueError):
+            pass
+    for candidate, source in ((env.get("TAOTIAN_SELLER_ID"), "skill_binding"),
+                              (explicit_binding, "skill_binding")):
+        if candidate:
+            return accept(candidate, source)
+
     return {"seller_id": None, "source": "none", "status": "missing",
-            "checked": checked, "conflict": conflict}
+            "checked": checked, "conflict": conflict,
+            "explicit_declaration": explicit_declaration}

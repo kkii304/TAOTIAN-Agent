@@ -42,11 +42,24 @@ def run(query, *, seller_id=None, context=None, env_extra=None):
 # --- 1. 身份解析优先级与边界 ---
 i = resolve_seller_id("我的店近30天成交额怎么样", host_seller_id="S0001",
                       context={"seller_id": "S0021"}, env={"TAOTIAN_SELLER_ID": "S0012"})
-check("优先级：会话注入 > 绑定 > 上下文", i["seller_id"] == "S0001" and i["source"] == "platform_injected", str(i["checked"]))
+check("优先级：平台注入 > 显式声明 > 上下文", i["seller_id"] == "S0001" and i["source"] == "platform_injected", str(i["checked"]))
 
 i = resolve_seller_id("我的店近30天成交额怎么样", host_seller_id=None,
                       context={"seller_id": "S0021"}, env={"TAOTIAN_SELLER_ID": "S0012"})
-check("优先级：Skill 绑定 > 会话上下文", i["seller_id"] == "S0012" and i["source"] == "skill_binding", str(i["checked"]))
+check("默认无绑定：会话上下文 > 环境变量绑定", i["seller_id"] == "S0021" and i["source"] == "context", str(i["checked"]))
+
+i = resolve_seller_id("我的商家id是S0002，我店近30天成交额怎么样",
+                      context={"seller_id": "S0021"}, env={})
+check("显式声明优先于会话旧身份，支持换店", i["seller_id"] == "S0002"
+      and i["source"] == "user_query" and i["explicit_declaration"], str(i["checked"]))
+
+i = resolve_seller_id("我的商家ID是0003，帮我看看成交额", env={})
+check("声明词后裸 4 位数字自动补 S 前缀", i["seller_id"] == "S0003"
+      and i["source"] == "user_query", str(i["checked"]))
+
+i = resolve_seller_id("我的商家id是S0002，我店成交怎么样", host_seller_id="S0001", env={})
+check("平台注入身份与 query 声明冲突时拦截", i["status"] == "ok" and i["conflict"]
+      and i["seller_id"] == "S0001", str(i["conflict"]))
 
 i = resolve_seller_id("我的店近30天成交额怎么样", host_seller_id=None,
                       context={"seller_id": "S0021"}, env={})
@@ -66,9 +79,16 @@ check("非法身份格式拒绝", i["status"] == "invalid" and i["seller_id"] is
 
 # --- 2. 端到端：无身份时不猜、不拿示例 ID 兜底 ---
 r = run("我这个店近30天的成交额和退款情况怎么样")
-check("无身份时店铺级提问进入追问，不拿示例 ID 兜底",
+import re
+check("无身份时店铺级提问进入追问，不拿示例 ID 兜底且不取数",
       r.get("need_clarification") and r["developer"]["identity"]["status"] == "missing"
-      and "店铺编号" in r["reply"] and "S0001" not in r["reply"], r["developer"]["identity"]["source"])
+      and "商家 ID" in r["reply"] and not re.search(r"S\d{4}", r["reply"])
+      and r["developer"]["citations"]["sql"] == [], r["developer"]["identity"]["source"])
+
+r = run("我的商家id是S0002，我店近30天成交额和退款情况怎么样")
+check("query 显式声明商家 ID 时自动采用该 ID 取数",
+      not r.get("need_clarification") and r["developer"]["identity"]["seller_id"] == "S0002"
+      and "15497.29" in r["reply"], r["reply"][:80].replace("\n", " "))
 
 r = run("今年双十二活动的规则是什么？一共有哪些活动？")
 check("纯规则问题无需卖家身份，直接作答",

@@ -30,7 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 from wiki_retrieve import SCENE_MAP, retrieve, tokenize
 from pricing_calc import calc_sku
-from context_resolver import load_context, resolve_followup, resolve_seller_id, update_context
+from context_resolver import (_query_seller_ids, load_context, resolve_followup,
+                              resolve_seller_id, update_context)
 
 CLI = ROOT / "scripts" / "mysql_cli.py"
 CALC = ROOT / "scripts" / "pricing_calc.py"
@@ -267,7 +268,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
     unknown_new_activity = bool(re.search(r"平台新出的|新出的.{0,8}玩法|全新玩法|新上线.{0,6}玩法", query))
     need_seller = (bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal
-    asks_other = [x for x in re.findall(r"S\d{4}", query.upper()) if x != seller_id]
+    asks_other = [x for x in _query_seller_ids(query) if x != seller_id]
     other_shop_phrase = bool(re.search(
         r"(隔壁|别家|其他商家|另外一家|另一家|同行).{0,8}(数据|店铺|店|货|价格|销量|情况)", query))
     slots = {
@@ -1311,12 +1312,13 @@ def conversational_guard_detail(slots: dict) -> dict:
                 ex = f"{sid}-SKU04" if sid else "SKU04"
                 why.append(f"麻烦告诉我具体是哪一款商品的编号（例如 {ex}），我不会拿别款代替")
             elif m.startswith("seller_id"):
-                why.append("涉及您店铺的经营数据，麻烦确认一下店铺编号（格式如 S + 4 位数字）")
+                why.append("涉及您店铺的经营数据，麻烦先提供一下您的商家 ID（店铺编号，格式如 S + 4 位数字，"
+                           "可以直接回复「我的商家 ID 是 SXXXX」，把 XXXX 换成您的四位编号）")
             else:
                 why.append(m)
         return {
             "reply": ("您好！为了不猜错，先跟您确认一下：" + "；".join(why) +
-                      "。您补充后我马上帮您算，不会拿默认数值或别家数据代替。"),
+                      "。收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
             "suggestions": [], "no_data_kind": "clarify", "wiki_docs": [],
         }
     return {"reply": "", "suggestions": [], "no_data_kind": "", "wiki_docs": []}
@@ -1329,7 +1331,7 @@ def conversational_guard(slots: dict) -> str:
 
 def main():
     p = argparse.ArgumentParser(description="商家营销专家 Agent · 6 步编排器 v2.0")
-    p.add_argument("--seller-id", help="宿主注入的店铺身份；未传时按身份优先级确定性解析")
+    p.add_argument("--seller-id", help="已确认的商家 ID；商家未声明时禁止填示例 ID，留空由脚本追问")
     p.add_argument("--query", required=True)
     p.add_argument("--date", default=DEFAULT_DATE)
     p.add_argument("--top-k", type=int, default=6)

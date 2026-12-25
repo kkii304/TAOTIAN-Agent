@@ -5,7 +5,6 @@
 """
 from __future__ import annotations
 
-import json
 import shutil
 import zipfile
 from pathlib import Path
@@ -73,12 +72,7 @@ def main():
     shutil.copytree(ROOT / "vault", DIST / "assets" / "vault",
                     ignore=shutil.ignore_patterns(".obsidian", ".compile_state.json"))
     shutil.copy2(ROOT / "data" / "taotian_demo.db", DIST / "assets" / "data" / "taotian_demo.db")
-    (DIST / "assets" / "data" / "seller_binding.json").write_text(
-        json.dumps({"seller_id": "S0001",
-                    "_note": "演示绑定，便于无账号授权时直接体验；正式多租户场景请删除本文件并由账号授权注入"},
-                   ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    # 不生成 seller_binding.json：默认不绑定任何商家，身份必须由 query 声明、会话或平台授权提供
 
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(DIST.rglob("*")):
