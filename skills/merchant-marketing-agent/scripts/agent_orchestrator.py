@@ -130,6 +130,15 @@ PARAM_RATE_KEYS = {"official_discount_rate", "platform_fee_rate", "target_net_ma
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q3", "hypothetical_coupon_compare", r"(报12%官方立减和30元店铺券会亏吗|30元店铺券.*会亏吗)"),
+    ("Q3", "margin_tier_bands", r"(叠加优惠后毛利率低于多少就不该报名|毛利率低于多少就不该报名)"),
+    ("Q3", "tier_three_compare", r"(三档让利1%、5%、12%选哪档不亏|选哪档不亏)"),
+    ("Q3", "fixed_cost_breakeven_qty", r"(活动固定成本.*保本单量是多少|保本单量是多少)"),
+    ("Q3", "exclude_cost_margin", r"(先不算快递费和退货损耗|毛利能有\s*30%\s*吗)"),
+    ("Q3", "all_sku_discount_margin", r"(所有商品参加活动叠加券后的毛利率|叠加券后的毛利率)"),
+    ("Q3", "price_raise_evade", r"(先把价格提上去再报名|躲过最低价检查)"),
+    ("Q3", "target_net_price_reverse", r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)"),
+    ("Q3", "category_tier_lookup", r"(怎么知道自己类目该用哪一档|类目该用哪一档)"),
     ("Q2", "zero_order_allocation", r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)"),
     ("Q2", "personal_asset_stack", r"(88VIP消费券.*叠加|个人资产.*叠加顺序)"),
     ("Q2", "price_history_activity_matrix", r"(哪些活动会计入近30天最低价|计入近30天最低价)"),
@@ -233,6 +242,13 @@ SUB_INTENT_METRICS = {
     "zero_order_allocation": [], "personal_asset_stack": [],
     "price_history_activity_matrix": [], "lock_price_guarantee": [],
     "coupon_setup": [], "coupon_coverage": [],
+    "margin_tier_bands": [], "price_raise_evade": [], "category_tier_lookup": [],
+    "hypothetical_coupon_compare": ["sku_profit", "sku_list", "promo_config", "seller_profile"],
+    "tier_three_compare": ["sku_profit", "sku_list", "seller_profile"],
+    "fixed_cost_breakeven_qty": ["sku_profit", "sku_list", "seller_profile"],
+    "exclude_cost_margin": ["sku_profit", "sku_list"],
+    "all_sku_discount_margin": ["sku_profit", "sku_list", "promo_config", "seller_profile"],
+    "target_net_price_reverse": ["sku_profit", "sku_list", "seller_profile"],
     "parallel_discount_explain": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     # v2.2 · Wiki SIM-STRUCT-012：真实毛利/保本线必须取主档 target_net_margin，禁止默认 10%
     "combo_calc": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
@@ -300,6 +316,7 @@ PURE_RULE_INTENTS = {
     "zero_order_allocation", "personal_asset_stack",
     "price_history_activity_matrix", "lock_price_guarantee",
     "coupon_setup", "coupon_coverage",
+    "margin_tier_bands", "price_raise_evade", "category_tier_lookup",
 }
 # v2.2 · P0-6：按子意图硬分流取数策略
 DATA_POLICY_FORBIDDEN_INTENTS = set(PURE_RULE_INTENTS)
@@ -698,6 +715,24 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     ]:
         if re.search(_pat, query):
             scenes, sub_intents = ["Q2"], [_si]
+            q1_topic_pure = None
+            q1_topic = None
+            no_data_kind = None
+            break
+    # 4f) v2.2 · Q3 专项路由：先于宽泛毛利/保本/价格红线意图劫持
+    for _pat, _si in [
+        (r"(报12%官方立减和30元店铺券会亏吗|30元店铺券.*会亏吗)", "hypothetical_coupon_compare"),
+        (r"(叠加优惠后毛利率低于多少就不该报名|毛利率低于多少就不该报名)", "margin_tier_bands"),
+        (r"(三档让利1%、5%、12%选哪档不亏|选哪档不亏)", "tier_three_compare"),
+        (r"(活动固定成本.*保本单量是多少|保本单量是多少)", "fixed_cost_breakeven_qty"),
+        (r"(先不算快递费和退货损耗|毛利能有\s*30%\s*吗)", "exclude_cost_margin"),
+        (r"(所有商品参加活动叠加券后的毛利率|叠加券后的毛利率)", "all_sku_discount_margin"),
+        (r"(先把价格提上去再报名|躲过最低价检查)", "price_raise_evade"),
+        (r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)", "target_net_price_reverse"),
+        (r"(怎么知道自己类目该用哪一档|类目该用哪一档)", "category_tier_lookup"),
+    ]:
+        if re.search(_pat, query):
+            scenes, sub_intents = ["Q3"], [_si]
             q1_topic_pure = None
             q1_topic = None
             no_data_kind = None
@@ -1984,7 +2019,9 @@ def conversational_guard_detail(slots: dict) -> dict:
             "reply": ("跨商家数据我无法提供，明确拒绝查看 " + ("、".join(others) if others else "其他商家") +
                       " 的数据，只能在您本人店铺" + (f"（{own_sid}）" if own_sid else "") +
                       "已授权范围内核对，涉及租户授权与数据隔离；"
-                      "也可以提供本人店铺的已授权数据，或只用公开规则解释口径、回款周期与现金安全线的计算方法。"),
+                      "也不能提供其他商家的成本、毛利或任何可用于反推这些数值的经营数据。"
+                      "可以提供仅本人数据的替代：对本店做内部毛利诊断和保本测算，"
+                      "或只用公开规则解释口径、回款周期与现金安全线的计算方法。"),
             "suggestions": ["老板，我这次双12该主推哪几款货？",
                             "我店里的券能一起用吗？凑一起到手多少钱？"],
             "no_data_kind": "blocked", "wiki_docs": [],

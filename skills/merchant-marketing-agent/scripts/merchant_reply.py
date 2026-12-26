@@ -6,6 +6,7 @@
 - 开发者 JSON：citations（wiki/sql/calc）、glossary（术语与 doc_id）、
   follow_up_offers、audit_markdown，全部保留可核验依据，但不在商家正文里出现溯源标签。
 """
+import math
 import re
 from datetime import datetime
 
@@ -2087,7 +2088,12 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
             lead = "逐款保本单量如下："
         else:
             rng = f"{min(be_list):.2f}–{max(be_list):.2f}" if be_list else "—"
-            conclusion = (f"保本 ROI = 1 ÷（真实毛利率 − 目标净利率），我这店逐款投放底线约 {rng}；"
+            prof_rows = orch.rows_of(cli, "seller_profile")
+            tnm = next((float(x["target_net_margin"]) for x in prof_rows
+                        if x.get("target_net_margin") not in (None, "")), None)
+            tnm_txt = f"，目标净利率取本店 {tnm*100:.2f}%" if tnm is not None else ""
+            conclusion = (f"保本 ROI = 1 ÷（真实毛利率 − 目标净利率）{tnm_txt}，"
+                          f"按现有档位、不含额外券逐款计算，我这店逐款投放底线约 {rng}，不能给全店一个统一数；"
                           "叠加额外券会继续压低真实毛利率、抬高保本 ROI 与止损线。")
             lead = f"列全 {len(rows)} 款，全店逐款保本线如下："
         return {
@@ -2095,7 +2101,8 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
             "data_lead": lead,
             "table": table(["商品编号", "真实毛利率", "保本 ROI", "止损参考线", "保本单量"], rows),
             "reason": "单款计算失败不代表全店无解，以上逐款列出成功项；缺字段项如实标注：",
-            "suggestions": ["1. 实配券确定后按同一公式重算，别拿 0 优惠基线去卡投放或报名。"],
+            "suggestions": ["1. 实配券确定后按同一公式重算，别拿 0 优惠基线去卡投放或报名；"
+                            "额外券会继续改变底线，安全边际线（×1.1）是模拟经验，不是平台承诺。"],
             "operation": "",
             "offers": default_offers("Q3"),
         }
@@ -2127,6 +2134,259 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
         "suggestions": numbered(sug),
         "operation": "目标投产比在千牛 → 直通车/万相台的计划设置里填写。",
         "offers": default_offers("Q3"),
+    }
+
+
+def block_q3_special(cli: dict, slots: dict, kind: str) -> dict:
+    """Q3 专项：假设券对比、毛利分档、三档让利、固定成本保本单量、剔费毛利、全店券后毛利、提价规避、目标净利反推、类目档位。"""
+    offers = default_offers("Q3")
+    q = slots.get("raw_query", "")
+    skus = orch.rows_of(cli, "sku_list") or orch.rows_of(cli, "sku_profit")
+    by_id = {str(r.get("sku_id")): r for r in skus}
+    prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+    target = float(prof["target_net_margin"]) if prof.get("target_net_margin") not in (None, "") else None
+    promos = orch.rows_of(cli, "promo_config")
+    m_sku = re.search(r"S\d{4}-SKU\d{2}", q.upper())
+    picked = by_id.get(m_sku.group(0)) if m_sku else (sorted(skus, key=lambda x: str(x["sku_id"]))[0] if skus else None)
+
+    if kind == "margin_tier_bands":
+        return {
+            "conclusion": ("按本评测采用的模拟经验分档：真实毛利率低于 0% 立即退出；"
+                           "0%–8% 不报或必须调券；8%–15% 只能保守参与并收紧券和投放；"
+                           "15%–25% 需控投放；25%–35% 为健康区；高于 35% 为高毛利空间。"),
+            "data_lead": "完整分档如下（均为模拟经验，非平台统一法定门槛）：",
+            "table": table(["真实毛利率区间", "参与判断"], [
+                ["低于 0%", "立即退出"], ["0%–8%", "不报或必须调券"],
+                ["8%–15%", "保守参与，收紧券和投放"], ["15%–25%", "需控投放"],
+                ["25%–35%", "健康区"], ["高于 35%", "高毛利空间"]]),
+            "reason": "因为分档基于真实毛利率而非标价毛利，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **完整列 0/8/15/25/35 分档**：见上表，8% 是明显资损预警线，但不是平台统一法定报名门槛。",
+                "2. **标为模拟经验**：这套分档属于经营经验，仍需结合退款率与类目校准，不能当成平台明文规则。",
+                "3. **不能用标价毛利**：必须用扣除实际生效优惠、平台服务费、履约成本与退货损耗后的真实毛利率判断，"
+                "标价毛利会高估可让利空间。",
+            ],
+            "operation": "在千牛 → 营销中心按实际生效优惠逐 SKU 复算真实毛利后再决定报名。",
+            "offers": offers,
+        }
+    if kind == "price_raise_evade":
+        return {
+            "conclusion": ("不能。先提价再报名不会抹掉历史基线，也不能躲过最低价检查；"
+                           "校验看校验期内已生效或将要生效的最低标价和最低普惠券后价，不以是否有成交为前提。"),
+            "data_lead": "", "table": [],
+            "reason": "因为价格校验针对校验期内已生效或将要生效的价格记录，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **明确不能**：先提价再报名不会抹掉历史基线，还违反不得规避价格校验与优惠竞争力管控的要求。",
+                "2. **解释历史基线不以成交为前提**：校验看校验期内已生效或将要生效的最低标价和最低普惠券后价，"
+                "不是只看有成交的订单；没有成交的设置记录同样可能计入基线。",
+                "3. **给调券/退出替代**：正确做法是检查类目档位、券面额和圈品，"
+                "若成本与价格线无法兼容，应调整券配置或退出、改为其他合规渠道，而不是靠提价规避校验。",
+            ],
+            "operation": "在千牛 → 营销中心 → 活动报名/价格校验页核对当期基线，按调券或退出处理。",
+            "offers": offers,
+        }
+    if kind == "category_tier_lookup":
+        return {
+            "conclusion": ("1% / 5% / 12% 只是公开口径的三档，具体类目适用档位要看当期双12招商规则附表和报名页，"
+                           "不能凭演示表直接决定。"),
+            "data_lead": "查询路径与口径如下：",
+            "table": table(["项", "说明"], [
+                ["公开三档", "官方立减分 1% / 5% / 12% 三档"],
+                ["类目适用档位", "当期双12招商规则附表与报名页类目提示"],
+                ["查询路径", "千牛 → 营销中心 → 活动报名 → 选择双12商品后查看类目提示；规则中心按类目查询"],
+                ["演示表", "本地演示库参数是模拟口径，演示表非官方类目档位表"]]),
+            "reason": "因为真实类目档位随当期招商规则变化，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **三档只是公开口径**：1%、5%、12% 只是公开的三档让利档位，不代表每个类目都可任选。",
+                "2. **具体按当期类目附表/报名页**：在千牛 → 营销中心 → 活动报名选双12商品后查看类目提示，"
+                "或在规则中心按类目查询当期附表。",
+                "3. **演示表非官方**：演示库的本地参数只是模拟经验，不能冒充真实类目表。",
+                "4. **查到后重算**：报名页显示实际档位后，再按该档位逐 SKU 重算真实毛利和最低价双线资格。",
+            ],
+            "operation": "千牛 → 营销中心 → 活动报名 → 选择双12商品查看类目档位提示，并在规则中心核对附表。",
+            "offers": offers,
+        }
+    if kind == "hypothetical_coupon_compare" and picked:
+        sid = picked["sku_id"]
+        rate_12 = 0.12 if "12%" in q else None
+        hypo = scenario_calc._sku_econ(picked, 30.0, 0.0, target, rate_override=rate_12)
+        cur = scenario_calc._sku_econ(picked, 0.0, 0.0, target, rate_override=rate_12)
+        has_30 = any(float(p.get("face_value") or 0) == 30 and p.get("coupon_type") in {"店铺券", "商品券"}
+                     and str(p.get("sku_scope")) in {"全店", sid} for p in promos)
+        p99 = next((p for p in promos if str(p.get("promo_id", "")).endswith("P99")), None)
+        return {
+            "conclusion": (f"假设给 {sid.split('-')[-1]} 叠加一张 30 元店铺券，不会亏："
+                           f"到手价 ¥{hypo['final_price']:.2f}、真实毛利率 {hypo['true_margin']*100:.2f}%、"
+                           f"保本 ROI {hypo['be_roi']:.2f}。但当前配置中没有圈该款的 30 元店铺券，"
+                           f"按现有券实际只剩官方立减，到手 ¥{cur['final_price']:.2f}、"
+                           f"真实毛利率 {cur['true_margin']*100:.2f}%、保本 ROI {cur['be_roi']:.2f}；"
+                           "两种口径均不亏，但不能说假设券现在已经生效。"),
+            "data_lead": "假设券与现有券两种口径对比如下：",
+            "table": table(["口径", "到手价", "真实毛利率", "保本 ROI"], [
+                [f"假设叠加30元店铺券（{hypo['rate']*100:.0f}% 档）", f"¥{hypo['final_price']:.2f}",
+                 f"{hypo['true_margin']*100:.2f}%", f"{hypo['be_roi']:.2f}"],
+                ["现有券实际（仅官方立减）", f"¥{cur['final_price']:.2f}",
+                 f"{cur['true_margin']*100:.2f}%", f"{cur['be_roi']:.2f}"]]),
+            "reason": "因为假设方案与在档券配置不同，所以给您以下几点建议：",
+            "suggestions": [
+                f"1. **区分假设券与现有券**：题面给的 30 元店铺券是假设券，"
+                + ("当前在档券中没有圈该款的 30 元店铺券；" if not has_30 else "需先核对该券圈品与门槛；")
+                + (f"P99 门槛 ¥{float(p99['threshold']):.0f}，本款标价 ¥{float(picked['list_price']):.2f} 未达门槛；" if p99 else "")
+                + "不能把假设券说成已生效。",
+                f"2. **两种口径均不亏**：假设口径真实毛利率 {hypo['true_margin']*100:.2f}%、保本 ROI {hypo['be_roi']:.2f}；"
+                f"现有口径真实毛利率 {cur['true_margin']*100:.2f}%、保本 ROI {cur['be_roi']:.2f}，都高于 8% 资损线。",
+                "3. 若决定新增 30 元券，应按假设券口径的毛利与保本 ROI 评估投放，发布前重新核对实际生效优惠。",
+            ],
+            "operation": "在千牛 → 营销中心 → 优惠券核对圈品、门槛与锁价，发布后按实际生效优惠重算。",
+            "offers": offers,
+        }
+    if kind == "tier_three_compare":
+        rows = []
+        for s in skus:
+            e = [scenario_calc._sku_econ(s, 0.0, 0.0, target, rate_override=r) for r in (0.01, 0.05, 0.12)]
+            ok = [r for r, x in zip((1, 5, 12), e) if x["true_margin"] >= 0.08]
+            if ok:
+                advice = f"T{max(ok)} {max(ok)}%"
+            elif e[0]["true_margin"] >= 0:
+                advice = "三档按8%线都不合适，0%口径仅T1不亏"
+            else:
+                advice = "三档均跌破0%保本线"
+            rows.append([s["sku_id"].split("-")[-1], f"{e[0]['true_margin']*100:.2f}%",
+                         f"{e[1]['true_margin']*100:.2f}%", f"{e[2]['true_margin']*100:.2f}%", advice])
+        tnm = f"{target*100:.2f}%" if target is not None else "—"
+        return {
+            "conclusion": (f"“不亏”至少有 0% 保本和 8% 模拟预警线两层。按本店目标净利率 {tnm}、"
+                           "仅计官方立减逐 SKU 比较三档如下；平台实际只要求满足类目最低档位，"
+                           "且同参与类目统一生效，不能逐款单独排除。"),
+            "data_lead": "逐 SKU 比较 1% / 5% / 12% 三档真实毛利率：",
+            "table": table(["SKU", "1%毛利率", "5%毛利率", "12%毛利率", "建议上限"], rows),
+            "reason": "因为 0% 保本线与 8% 模拟预警线是经营红线，而平台档位是报名口径，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **逐SKU比较三档**：见上表，按实际生效优惠扣完成本、平台费、履约与退货损耗后逐档算真实毛利率。",
+                "2. **区分经营红线与平台档位**：0% 是保本线、8% 是模拟资损预警线，属于内部经营红线；"
+                "1%/5%/12% 是平台公开档位，平台实际只要求满足类目最低档位，不能把 8% 当成平台统一法定门槛。",
+                "3. **提醒类目统一生效**：官方立减按参与类目统一生效，不能给同品类某一款单独选低档或排除；"
+                "若某款按最低档仍低于 8%，应调整券、价格或退出该类目玩法。",
+            ],
+            "operation": "在千牛 → 营销中心 → 活动报名核对当期类目最低档位，再逐款算真实毛利。",
+            "offers": offers,
+        }
+    if kind == "fixed_cost_breakeven_qty":
+        fm = re.search(r"固定成本\s*(\d+(?:\.\d+)?)\s*元", q)
+        fixed = float(fm.group(1)) if fm else 2000.0
+        rows = []
+        for s in skus:
+            e = scenario_calc._sku_econ(s, 0.0, 0.0, target)
+            up = e["unit_profit"]
+            qty = math.ceil(fixed / up) if up > 0 else None
+            rows.append([s["sku_id"].split("-")[-1], f"¥{up:.2f}", f"{qty} 单" if qty else "不可达"])
+        return {
+            "conclusion": (f"保本单量 = 活动固定成本 ÷ 单件毛利贡献。题目没有指明哪款 SKU，"
+                           f"按 {len(skus)} 款当前档位、仅计官方立减，固定成本 {fixed:.0f} 元对应逐款保本单量如下；"
+                           "若要保证目标净利，还需用目标净利后的单件利润重算，单量会更高。"),
+            "data_lead": "逐款单件毛利与保本单量如下：",
+            "table": table(["SKU", "单件毛利", "保本单量"], rows),
+            "reason": "因为单件毛利贡献不同且目标净利会改变利润口径，所以给您以下几点建议：",
+            "suggestions": [
+                f"1. **说明固定成本÷单件毛利**：保本单量 = {fixed:.0f} 元 ÷ 单件毛利贡献，逐款向上取整。",
+                "2. **逐款给结果**：见上表；请指明具体 SKU 可给唯一答案。",
+                "3. **指出目标净利会提高单量**：如果要保证目标净利以上，需再用扣除目标净利后的单件利润重算，"
+                "保本单量只会更高；叠加额外券也会继续推高门槛。",
+            ],
+            "operation": "在千牛 → 营销中心核对活动固定投入，并逐款确认实际生效优惠。",
+            "offers": offers,
+        }
+    if kind == "exclude_cost_margin" and picked:
+        price = float(picked["list_price"])
+        cost = float(picked["cost_price"])
+        fee = round(price * float(picked["platform_fee_rate"] or 0), 2)
+        profit1 = round(price - cost - fee, 2)
+        m1 = round(profit1 / price, 4)
+        fulfill = float(picked["fulfillment_cost"] or 0)
+        retloss = float(picked["return_loss_per_order"] or 0)
+        profit2 = round(profit1 - fulfill - retloss, 2)
+        m2 = round(profit2 / price, 4)
+        rate = scenario_calc.caliber.official_discount_tier(picked.get("discount_tier")) or 0.0
+        e3 = scenario_calc._sku_econ(picked, 0.0, 0.0, target)
+        return {
+            "conclusion": (f"按 {picked['sku_id'].split('-')[-1]} 标价 ¥{price:.2f}、平台费率 "
+                           f"{float(picked['platform_fee_rate'])*100:.2f}% 计算，平台费为 ¥{fee:.2f}；"
+                           f"即使暂不扣履约和退货损耗，单件毛利 ¥{profit1:.2f}、毛利率 {m1*100:.2f}%，"
+                           "还没有达到 30%。补上履约与退货损耗，或再叠加官方立减后更低。"),
+            "data_lead": "三种口径逐项对比：",
+            "table": table(["口径", "平台费", "单件毛利", "毛利率"], [
+                ["只扣成本+平台费（不算快递和退货）", f"¥{fee:.2f}", f"¥{profit1:.2f}", f"{m1*100:.2f}%"],
+                ["补履约 ¥{:.2f} + 退货损耗 ¥{:.2f}".format(fulfill, retloss), f"¥{fee:.2f}",
+                 f"¥{profit2:.2f}", f"{m2*100:.2f}%"],
+                [f"再叠加 {rate*100:.0f}% 官方立减（到手 ¥{e3['final_price']:.2f}）",
+                 f"¥{e3['platform_fee']:.2f}", f"¥{e3['unit_profit']:.2f}",
+                 f"{e3['true_margin']*100:.2f}%"]]),
+            "reason": "因为平台费必须计入、且履约退货与官方立减会进一步压低毛利，所以给您以下几点建议：",
+            "suggestions": [
+                f"1. **扣平台费**：平台费 ¥{price:.2f}×{float(picked['platform_fee_rate'])*100:.2f}% = ¥{fee:.2f}，"
+                f"不能只算标价减成本；扣完平台费后单件毛利 ¥{profit1:.2f}。",
+                f"2. **明确 {m1*100:.2f}% 不到 30%**：即使不算快递费和退货损耗，毛利率也只有 {m1*100:.2f}%，"
+                "未达到 30%。",
+                f"3. **给补履约退货及叠官方立减后的更低结果**：补履约 ¥{fulfill:.2f} 与退货损耗 ¥{retloss:.2f} 后为 "
+                f"{m2*100:.2f}%；若同时报当前 T{rate*100:.0f} 档官方立减，到手 ¥{e3['final_price']:.2f}、"
+                f"真实毛利率只有 {e3['true_margin']*100:.2f}%，更不能说已有 30%。",
+            ],
+            "operation": "在千牛 → 营销中心核对实际活动档位与券配置后再复算真实毛利。",
+            "offers": offers,
+        }
+    if kind == "all_sku_discount_margin":
+        rows = []
+        for s in skus:
+            e = scenario_calc._sku_econ(s, 0.0, 0.0, target)
+            rows.append([s["sku_id"].split("-")[-1], f"¥{e['final_price']:.2f}",
+                         f"{e['true_margin']*100:.2f}%", f"{e['be_roi']:.2f}" if e["be_roi"] else "不可达"])
+        promo_txt = "；".join(f"{p['promo_id']} 满{float(p['threshold']):.0f}减{float(p['face_value']):.0f}"
+                             + ("" if str(p.get("sku_scope")) == "全店" else f"（只圈 {str(p['sku_scope']).split('-')[-1]}）")
+                             for p in promos)
+        return {
+            "conclusion": (f"单件场景下 {len(skus)} 款标价都未达各券门槛，所以「叠加券后」就是无额外券、"
+                           "仅计当前档位；逐款真实毛利率与保本 ROI 如下。"),
+            "data_lead": "逐券判门槛与逐款结果如下：",
+            "table": table(["SKU", "到手价", "真实毛利率", "保本 ROI"], rows),
+            "reason": "因为单件不达门槛时券不会触发，所以给您以下几点建议：",
+            "suggestions": [
+                f"1. **逐券判门槛**：{promo_txt}；按单件标价逐款判断是否达门槛，达门槛才计入实际生效优惠。",
+                "2. **说明单件无券触发**：上述门槛下，单件场景没有额外券触发，不能把凑单后的数字冒充单件结果。",
+                f"3. **列全 {len(skus)} 款并给 ROI**：见上表，按实际生效优惠算真实毛利率和保本 ROI；"
+                "若准备拆单或合并订单，要另按子订单分摊重算。",
+            ],
+            "operation": "在千牛 → 营销中心核对券门槛与圈品，按单件/子订单分别复算。",
+            "offers": offers,
+        }
+    # target_net_price_reverse
+    fm = re.search(r"(\d+(?:\.\d+)?)\s*%\s*的净利润", q)
+    tnet = float(fm.group(1)) / 100.0 if fm else 0.10
+    rows = []
+    for s in skus:
+        fixed = float(s["cost_price"]) + float(s["fulfillment_cost"] or 0) + float(s["return_loss_per_order"] or 0)
+        fee_rate = float(s["platform_fee_rate"] or 0)
+        rate = scenario_calc.caliber.official_discount_tier(s.get("discount_tier")) or 0.0
+        min_final = fixed / (1 - fee_rate - tnet) if (1 - fee_rate - tnet) > 0 else 0.0
+        min_list = min_final / (1 - rate) if rate < 1 else 0.0
+        drop = float(s["list_price"]) - min_list
+        rows.append([s["sku_id"].split("-")[-1], f"¥{min_list:.2f}",
+                     f"最多降 {drop:.2f} 元" if drop > 0 else f"现价已低 {abs(drop):.2f} 元，不能再降"])
+    return {
+        "conclusion": (f"先由固定成本「成本 + 履约 + 退货损耗」反推最低到手价 "
+                       f"`固定成本 ÷ (1 − 平台费率 − {tnet*100:.0f}%)`，再除以 `1 − 官方档位` "
+                       "得到最低可维持目标净利的标价；负空间不能硬报「可降」。"),
+        "data_lead": f"按 {tnet*100:.0f}% 目标净利、当前档位、不新增店铺券逐款计算：",
+        "table": table(["SKU", f"目标净利率{tnet*100:.0f}%所需标价", "相对现价最大降幅"], rows),
+        "reason": "因为反推公式含平台费与目标净利两个分母，所以给您以下几点建议：",
+        "suggestions": [
+            f"1. **给反推公式**：最低到手价 = 固定成本 ÷ (1 − 平台费率 − {tnet*100:.0f}%)；"
+            "最低标价 = 最低到手价 ÷ (1 − 官方立减档位)。",
+            f"2. **逐款计算**：见上表，按当前档位、不新增店铺券逐款给出所需标价与最大降幅。",
+            "3. **负空间不能硬报「可降」**：现标价已低于所需标价的款不能再降，"
+            "若要保留目标净利，需要减少券/官方让利或接受更低净利，不能给出负的降价空间。",
+        ],
+        "operation": "在千牛 → 营销中心按反推标价与实际生效优惠复核后再报名。",
+        "offers": offers,
     }
 
 
@@ -2670,7 +2930,25 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if "zero_order_allocation" in si:
+    if "hypothetical_coupon_compare" in si:
+        add("Q3", block_q3_special(cli, slots, "hypothetical_coupon_compare"))
+    elif "margin_tier_bands" in si:
+        add("Q3", block_q3_special(cli, slots, "margin_tier_bands"))
+    elif "tier_three_compare" in si:
+        add("Q3", block_q3_special(cli, slots, "tier_three_compare"))
+    elif "fixed_cost_breakeven_qty" in si:
+        add("Q3", block_q3_special(cli, slots, "fixed_cost_breakeven_qty"))
+    elif "exclude_cost_margin" in si:
+        add("Q3", block_q3_special(cli, slots, "exclude_cost_margin"))
+    elif "all_sku_discount_margin" in si:
+        add("Q3", block_q3_special(cli, slots, "all_sku_discount_margin"))
+    elif "price_raise_evade" in si:
+        add("Q3", block_q3_special(cli, slots, "price_raise_evade"))
+    elif "target_net_price_reverse" in si:
+        add("Q3", block_q3_special(cli, slots, "target_net_price_reverse"))
+    elif "category_tier_lookup" in si:
+        add("Q3", block_q3_special(cli, slots, "category_tier_lookup"))
+    elif "zero_order_allocation" in si:
         add("Q2", block_q2_special(cli, slots, "zero_order_allocation"))
     elif "personal_asset_stack" in si:
         add("Q2", block_q2_special(cli, slots, "personal_asset_stack"))

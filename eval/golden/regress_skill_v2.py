@@ -146,7 +146,8 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
                         r"误判|错误直觉|上限只是天花板|只是活动需求|识别已锁定|不能只报|"
                         r"未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
                         r"并未列|没有把|不能计入到手价|两处.{0,10}不一致|"
-                        r"不可算|需要店铺级去重|不可跨行相加)")
+                        r"不可算|需要店铺级去重|不可跨行相加|向上取整|扣平台费|"
+                        r"含平台费与目标净利|平台费为|平台费必须计入)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)

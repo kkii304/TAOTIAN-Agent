@@ -144,9 +144,11 @@ def campaign_stock_cash(cli: dict, slots: dict, orch, days: int = 16) -> dict:
     }
 
 
-def _sku_econ(sku: dict, shop_coupon: float, cross_coupon: float, target: float | None) -> dict:
+def _sku_econ(sku: dict, shop_coupon: float, cross_coupon: float, target: float | None,
+              rate_override: float | None = None) -> dict:
     """按 Wiki SIM-STRUCT-012 统一公式算单件真实毛利与保本 ROI。"""
-    rate = caliber.official_discount_tier(sku.get("discount_tier")) or 0.0
+    rate = rate_override if rate_override is not None else (
+        caliber.official_discount_tier(sku.get("discount_tier")) or 0.0)
     price = float(sku["list_price"])
     off = _r2(price * rate)
     fin = _r2(max(0.0, price - off - shop_coupon - cross_coupon))
