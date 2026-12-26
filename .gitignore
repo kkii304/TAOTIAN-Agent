@@ -6,6 +6,7 @@ data/taotian_demo_cli_test.db-*
 
 # Obsidian 本地工作区状态
 vault/.obsidian/workspace.json
+vault/.obsidian/graph.json
 
 # Python 缓存
 __pycache__/
