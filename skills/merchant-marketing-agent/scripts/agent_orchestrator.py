@@ -139,7 +139,7 @@ SUB_INTENT_RULES = [
      r"(介绍.*(活动|双12|双十二|大促).*规则|活动规则|双十二.*规则|双\s*12.*规则|招商规则|"
      r"有哪些活动|哪些活动|一共有哪些|活动清单|活动总览|玩法清单|活动玩法|活动时间|什么时候开始|什么时候结束|"
      r"活动节奏|连档|一起报|双旦礼遇季.*规则|报名窗口|活动介绍)"),
-    ("Q2", "price_term", r"(活动价和普惠券后价|券后价.*区别|活动价.*区别|口径区别)"),
+    ("Q2", "price_term", r"(活动价和普惠券后价|券后价.*区别|活动价.*区别|口径区别|按标价还是按券后价|券后价判断|使用门槛.*判断)"),
     ("Q3", "price_strategy", r"(活动价要不要|活动价.*日常|定价策略|降价幅度|活动价.*低|日常价.*活动价)"),
     ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同|到手多少钱|凑一起.*到手|券.*到手.*多少|一起用.*到手)"),
     ("Q2", "coupon_list", r"(有哪些券|优惠券清单|券列表|我的券|哪些.*券|锁价|券.*有效期|活动.*券|设置优惠券)"),
@@ -164,7 +164,7 @@ SUB_INTENT_RULES = [
     ("Q7", "compliance", r"(违规|积分|处罚|异常商品|整改|风控)"),
     ("Q7", "gmv_diag", r"(GMV|净成交|退款|销售额|成交|订单|上周.*卖)"),
     ("Q7", "shop_score", r"(星级|体验分|资质|评分|响应率)"),
-    ("Q1", "admission", r"(准入|符合|条件|资质|星级|体验分|门槛)"),
+    ("Q1", "admission", r"(准入|符合条件|报名条件|资质|星级|体验分|报名门槛|准入.*门槛|资质.*门槛|星级.*门槛|体验分.*门槛)"),
     ("Q1", "reject_fix", r"(驳回|审核不过|失败|被拒)"),
     ("Q1", "operation", r"(报名|入口|怎么参加|参加|截止|操作|手机端|语音|无障碍|千牛|分期免息|签约|批量导入|开通|怎么设置)"),
 ]
@@ -177,8 +177,8 @@ SUB_INTENT_METRICS = {
     "coupon_list": ["promo_config", "sku_list"],
     "price_floor": ["sku_list", "price_history", "promo_config"],
     "stack_rule": ["promo_config"],
-    "price_term": ["price_history", "sku_list"],
-    "price_strategy": ["price_history", "sku_list"],
+    "price_term": ["price_history", "sku_list", "promo_config"],
+    "price_strategy": ["price_history", "sku_list", "promo_config"],
     "price_reverse": ["sku_profit", "seller_profile"],
     "breakeven": ["sku_profit"],
     "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
@@ -211,6 +211,9 @@ PURE_RULE_INTENTS = {
     "traffic_term",
     "param_calc",
 }
+# v2.1：由 metric 白名单推导「必须取店铺数据」的子意图，纯规则意图除外。
+# 用途：NO_SQL 硬门禁不得误伤已明确识别出数据类子意图的问题（如备货/资金占用/报品分层）。
+DATA_REQUIRED_INTENTS = {si for si, ms in SUB_INTENT_METRICS.items() if ms} - PURE_RULE_INTENTS
 # 个人经营数据信号词：命中才允许进入店铺取数（「近30天」须与店铺主语共现，避免误伤纯规则题）
 PERSONAL_DATA_RE = re.compile(
     r"(我的店|我这|我这个|本店|我家|我直通车|我店|店里|店铺数据|经营数据|"
@@ -224,8 +227,9 @@ RULE_QUESTION_RE = re.compile(
     r"不强制|非强制|可参考|不能|不可|不矛盾|区分|要不要|策略|分摊|核销|起算|起止|"
     r"消费券|88VIP|价保|限购|哪些活动会计入|计入近\s*30\s*天最低价)", re.I)
 NUMERIC_ANALYSIS_RE = re.compile(
-    r"(到手价|多少钱|亏不亏|会亏|毛利|保本|ROI|备多少|投多少|预算|列一下|逐款|"
-    r"各款|数据|多少单|几件|库存有多少|现金余额|体验分是多少|响应率是多少|诊断|漏斗)", re.I)
+    r"(到手价|多少钱|亏不亏|会亏|毛利|保本|ROI|备多少|备货|补货|资金占用|占用|"
+    r"投多少|预算|列一下|逐款|各款|数据|多少单|几件|库存有多少|现金余额|"
+    r"体验分是多少|响应率是多少|诊断|漏斗|分层|门槛|叠加组合|组合)", re.I)
 
 ACTIVITIES = ["双12狂欢节", "双12", "双 12", "双十二", "双旦礼遇季", "超级立减", "天天满减",
               "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
@@ -336,13 +340,13 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         sub_intents = ["coupon_policy"] if "coupon_policy" in sub_intents else ["coupon_unpaid"]
     # 0d) PV/UV/VISIT/DAU 纯术语口径题不取数、不追问身份
     elif "traffic_term" in sub_intents and not PERSONAL_DATA_RE.search(query) and not re.search(
-            r"(是多少|各是多少|比值|能看出|怎么算|UV价值|CVR|加购率)", query, re.I):
+            r"(是多少|各是多少|比值|能看出|怎么算|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么)", query, re.I):
         scenes = ["Q1"]
         sub_intents = ["traffic_term"]
     # 0e) v2 · P0-1：店铺流量指标（浏览量/访客数/UV价值/DAU/公私域/加购率）归 Q7，
     #     禁止被 Q5 的「流量/访客」关键词劫持到投放复盘
     elif "traffic_term" in sub_intents and (
-            PERSONAL_DATA_RE.search(query) or re.search(r"(是多少|各是多少|比值|能看出|UV价值|CVR|加购率)", query, re.I)) \
+            PERSONAL_DATA_RE.search(query) or re.search(r"(是多少|各是多少|比值|能看出|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么)", query, re.I)) \
             and not re.search(r"(直通车|预算|ROI|投产|投多少|加预算|投放|止损|投放天花板|广告计划|素材疲劳)", query, re.I):
         scenes = ["Q7"]
         sub_intents = ["traffic_term"]
@@ -417,9 +421,33 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = bool(PERSONAL_DATA_RE.search(query))
-    # v2 · P0-3：纯规则题即使题面带了商家 ID，也不得取店铺经营数据
+    # v2.1：场景主位由「必须取店铺数据的子意图」决定，不再被 Q1 关键词固定升序劫持
+    data_scenes = []
+    for si in sub_intents:
+        if si in DATA_REQUIRED_INTENTS:
+            sc = next((s for s, n, _ in SUB_INTENT_RULES if n == si), None)
+            if sc in scenes and sc not in data_scenes:
+                data_scenes.append(sc)
+    if data_scenes:
+        data_scenes.sort(key=lambda s: int(s[1:]))
+        scenes = data_scenes + [s for s in scenes if s not in data_scenes]
+    # v2.1：规则总览被消歧移除后，若 Q1 无对应子意图支撑，移除关键词残留的 Q1，避免串入报名入口
+    q1_intent_scenes = {next((s for s, n, _ in SUB_INTENT_RULES if n == si), None) for si in sub_intents}
+    if "Q1" in scenes and "Q1" not in q1_intent_scenes and not re.search(
+            r"(报名|入口|资质|准入|怎么参加|参加|截止|千牛|分期免息|签约|开通|怎么设置)", query):
+        scenes = [s for s in scenes if s != "Q1"]
+    # v2 · P0-3：纯规则题即使题面带了商家 ID，也不得取店铺经营数据；
+    # v2.1：已识别出数据类子意图（备货/资金占用/报品分层等）时，NO_SQL 门禁一律不得生效；
+    #       带商家 ID 且要求用店内券/门槛判例的口径题（如 S05）也须取数验证
+    needs_data_intent = bool(set(sub_intents) & DATA_REQUIRED_INTENTS)
+    coupon_case_demo = bool(
+        seller_id and "price_term" in sub_intents
+        and re.search(r"(门槛|判例|实例|按标价还是|按券后价|券后价判断)", query))
+    # 0e 分支归入 Q7 的流量指标核对题（如报表访客数对不上生意参谋）必须取店铺数据
+    shop_traffic_check = "traffic_term" in sub_intents and "Q7" in scenes and "Q1" not in scenes
     pure_rule = bool(
-        not personal and not param_case and not q1_topic_pure
+        not personal and not param_case and not q1_topic_pure and not shop_traffic_check
+        and not needs_data_intent and not coupon_case_demo
         and ((sub_intents and set(sub_intents) <= PURE_RULE_INTENTS)
              or (RULE_QUESTION_RE.search(query) and not NUMERIC_ANALYSIS_RE.search(query)))
     )

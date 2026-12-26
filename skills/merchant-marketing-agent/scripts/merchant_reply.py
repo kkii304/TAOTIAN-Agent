@@ -813,11 +813,14 @@ def block_q7(cli: dict, slots: dict) -> dict:
     }
 
 
-def block_price_term(cli: dict) -> dict:
+def block_price_term(cli: dict, slots: dict | None = None) -> dict:
+    """v2.1：纯口径题不提店铺价格记录；带商家 ID 的门栏判例题才展示店内价格基线。"""
+    pure = bool((slots or {}).get("pure_rule") or (slots or {}).get("q1_topic"))
     return {
-        "conclusion": "活动价和普惠券后价不是一回事，查最低价时这两个口径要分开看。",
-        "data_lead": "我按您店铺近 30 天的价格记录核对如下：",
-        "table": orch.build_price_floor_table(cli, {"sku_ids": []}),
+        "conclusion": ("活动价和普惠券后价不是一回事，查最低价时这两个口径要分开看；"
+                       "店铺级和跨店级优惠都以单品优惠价独立判门槛，不是先扣完一层再判下一层。"),
+        "data_lead": "" if pure else "我按您店铺近 30 天的价格记录核对如下：",
+        "table": [] if pure else orch.build_price_floor_table(cli, {"sku_ids": []}),
         "reason": "因为活动价是报名时提交的售卖价，普惠券后价是再叠店铺券后的到手价，所以给您以下几点建议：",
         "suggestions": ["1. 报活动前两个价格都核对一遍，别只看标价，避免触发最低价校验或锁价风险。"],
         "operation": "近 30 天最低价在千牛 → 营销中心 → 营销健康中心里可以查到。",
@@ -825,11 +828,12 @@ def block_price_term(cli: dict) -> dict:
     }
 
 
-def block_price_strategy(cli: dict) -> dict:
+def block_price_strategy(cli: dict, slots: dict | None = None) -> dict:
+    pure = bool((slots or {}).get("pure_rule") or (slots or {}).get("q1_topic"))
     return {
         "conclusion": "活动价不一定要一律比日常价低，先把近 30 天最低价和真实毛利率两条线守住再谈折扣。",
-        "data_lead": "以下是您店铺近 30 天的最低价格线：",
-        "table": orch.build_price_floor_table(cli, {"sku_ids": []}),
+        "data_lead": "" if pure else "以下是您店铺近 30 天的最低价格线：",
+        "table": [] if pure else orch.build_price_floor_table(cli, {"sku_ids": []}),
         "reason": "因为盲目跟降容易既破价又没利润，所以给您以下几点建议：",
         "suggestions": ["1. 先用保本边界反推能报的最低到手价，再决定活动价和券面额，不要直接按固定折扣跟降。"],
         "operation": "建议价在千牛 → 活动报名页面里调整，提交前会再做一次价格校验。",
@@ -1107,10 +1111,12 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         }
     blocks = []
     pure_rule_si = {"rules_overview", "coupon_policy", "coupon_unpaid", "traffic_term",
-                    "traffic_funnel", "coupon_exposure", "stack_rule"}
+                    "traffic_funnel", "coupon_exposure", "stack_rule",
+                    "price_term", "price_strategy", "breakeven"}
+    no_shop_data = bool(slots.get("pure_rule") or slots.get("q1_topic"))
     def add(scene, b):
         b["scene"] = scene
-        b.setdefault("shop_data", scene != "Q1" and not (si & pure_rule_si))
+        b.setdefault("shop_data", not no_shop_data and scene != "Q1" and not (si & pure_rule_si))
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
@@ -1131,9 +1137,9 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     elif "rules_overview" in si:
         add("Q1", block_rules_overview())
     elif "price_term" in si:
-        add("Q2", block_price_term(cli))
+        add("Q2", block_price_term(cli, slots))
     elif "price_strategy" in si:
-        add("Q3", block_price_strategy(cli))
+        add("Q3", block_price_strategy(cli, slots))
     elif "price_reverse" in si:
         add("Q3", block_price_reverse(cli, slots))
     elif "breakeven" in si and not ({"profit_calc", "ad_plan"} & si):
@@ -1144,7 +1150,7 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         has_calc_block = bool({"combo_calc", "coupon_list", "profit_calc", "breakeven"} & si)
         if {"combo_calc", "coupon_list", "price_floor", "stack_rule"} & si:
             if "price_floor" in si:
-                add("Q2", block_price_term(cli))
+                add("Q2", block_price_term(cli, slots))
             elif {"combo_calc", "coupon_list"} & si:
                 add("Q2", block_q2(cli, slots, evidence))
             elif "stack_rule" in si and not has_calc_block:
