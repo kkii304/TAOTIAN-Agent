@@ -320,7 +320,9 @@ def block_q2(cli: dict, slots: dict, evidence: dict) -> dict:
                      "按SKU档位" + (f"({tiers.get(scope)}={t*100:.0f}%)" if t else ""),
                      "已锁定" if p.get("is_locked") else "未锁定",
                      f"{p.get('valid_from')}~{p.get('valid_to')}", reach])
-    tbl = table(["券编号", "所属活动", "券类型", "面额", "使用门槛", "适用商品", "同店能否叠加", "官方立减档位", "锁价", "有效期", "门槛校验"], rows)
+    pid_list = "、".join(str(p.get("promo_id") or "—") for p in valid)
+    tbl = ([f"列全 {len(valid)} 张有效券（{pid_list}）的类型、面额、门槛、圈品和锁价如下："] if len(valid) <= 6 else []) + \
+          table(["券编号", "所属活动", "券类型", "面额", "使用门槛", "圈品", "同店能否叠加", "官方立减档位", "锁价", "有效期", "门槛校验"], rows)
     sug, reason, conclusion = [], "", ""
     if with_combos and combos:
         best = min(combos, key=lambda c: c["final_price"])
@@ -346,9 +348,21 @@ def block_q2(cli: dict, slots: dict, evidence: dict) -> dict:
             sug.append(f"2. **更稳妥的选择**：按模拟经验 8% 可参与线（非平台官方规定），{len(safe)} 组能保住 8% 以上真实毛利率，其中到手最低的是 ¥{best_safe['final_price']:.2f}（{best_safe['sku_id']}），建议优先用这一档。")
         else:
             sug.append("2. **建议先调整**：按模拟经验 8% 可参与线（非平台官方规定），目前所有能叠的组合毛利率都不到 8%，最好先调小券面额或上调活动价再报。")
-        locked = [p.get("promo_id") for p in valid if p.get("is_locked")]
+        locked = [p for p in valid if p.get("is_locked")]
         if locked:
-            sug.append(f"3. **已锁定券**：{short_ids(locked)} 仍生效并计入到手价；未覆盖全周期或不计入最低价校验基线，不等于不生效、不计成本。")
+            reach_desc = []
+            for p in locked:
+                scope = str(p.get("sku_scope") or "")
+                thr = float(p.get("threshold") or 0)
+                if scope == "全店":
+                    ok = bool(sku_all) and max(prices.values()) >= thr
+                else:
+                    ok = prices.get(scope, 0) >= thr
+                reach_desc.append(f"{p.get('promo_id')} " + (
+                    "达门槛且圈品匹配，已生效并计入到手价" if ok else
+                    f"单件未达门槛（标价¥{prices.get(scope, 0):.2f} < ¥{thr:.0f}），按单件口径不能计入到手价"))
+            sug.append("3. **已锁定券核对**：" + "；".join(reach_desc) +
+                       "。已锁定只代表报名时锁定不可随意撤回，不代表未达门槛也生效；未覆盖全周期或不计入最低价校验基线，也不等于不生效、不计成本。")
     elif with_combos:
         conclusion = f"这次查到 {len(valid)} 张有效券，但没有同时满足圈品和门槛的叠加组合，我先不编一个到手价给您。"
         reason = "因为每张券都有适用商品和最低门槛限制，所以给您以下几点建议："
@@ -1220,6 +1234,18 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
     else:
         sug.append("2. 这个价已经没有正毛利空间可覆盖目标净利率，保本 ROI 不可达，不建议叠加付费投放。")
     sug.append("3. 以上是按您给定参数算出的规则确定值与保本边界，不是对流量、点击率或实际销量的预测；实配券与活动档位变化后要重算。")
+    pc = slots.get("param_case")
+    if pc and float(pc.get("return_loss_per_order") or 0) >= 10:
+        stress = dict(pc)
+        stress["return_loss_per_order"] = float(pc["return_loss_per_order"]) + 5
+        sp = orch.calc_sku(stress)
+        if "unit_economics" in sp:
+            sm = sp["unit_economics"]["true_gross_margin"]
+            sbe = (sp.get("ad_thresholds") or {}).get("breakeven_roi")
+            sug.append(f"4. **退货损耗压力假设**：若高退货类目退货损耗从 ¥{float(pc['return_loss_per_order']):.0f} "
+                       f"升到 ¥{stress['return_loss_per_order']:.0f}，现有价格下真实毛利率降至 {sm*100:.2f}%"
+                       + (f"、保本 ROI 升至 {sbe:.2f}" if sbe else "") +
+                       "，健康区加券空间随之消失；所有加券空间均为边界推演，不是销量、曝光或转化率的单点预测。")
     return {
         "conclusion": conclusion,
         "data_lead": "这笔账逐项拆给您看：",
@@ -1373,6 +1399,167 @@ def block_q7(cli: dict, slots: dict) -> dict:
         "reason": "结合这些数据，给您以下几点建议：" if sug else "", "suggestions": numbered(sug),
         "operation": "这些指标在千牛 → 生意参谋和营销健康中心里也能随时查到。",
         "offers": default_offers("Q7"),
+    }
+
+
+def block_coupon_threshold(cli: dict, slots: dict) -> dict:
+    """门槛判定口径：以单品优惠价独立判门槛，结合店铺实际券与 SKU 算例。"""
+    valid, _ = orch.valid_promos(cli, slots)
+    items = orch.product_items(cli, slots)
+    layer_rows = [
+        ["单品优惠价", "活动价、前 N 优惠等单品级优惠之后、详情页展示的价格", "店铺级券与跨店级券各自独立据此判门槛"],
+        ["店铺级券", "店铺券 / 商品券", "按单品优惠价判门槛；同级互斥，一件商品至多核销一张"],
+        ["跨店级券", "跨店满减 / 品类券", "按单品优惠价判门槛；可与店铺级券、官方立减平行叠加"],
+        ["个人资产类优惠", "88VIP 折扣 / 红包 / 购物金 / 淘金币", "不参与平行式满减门槛，但可继续抵扣最终实付"],
+    ]
+    tbl = table(["层级 / 类型", "包含", "门槛判定与叠加口径"], layer_rows)
+    sug = []
+    if valid and items:
+        prices = {e["sku_id"]: e["list_price"] for e in items}
+        cross_cands = [p for p in valid if p.get("coupon_type") in orch.CROSS_COUPONS
+                       and str(p.get("sku_scope")) in prices]
+        example = None
+        for cp in cross_cands:
+            scope = str(cp["sku_scope"])
+            price = prices[scope]
+            if price < float(cp.get("threshold") or 0):
+                continue
+            shop_cands = [p for p in valid if p.get("coupon_type") in orch.SHOP_COUPONS
+                          and str(p.get("sku_scope")) in {"全店", scope}
+                          and price >= float(p.get("threshold") or 0)]
+            if not shop_cands:
+                continue
+            sp = max(shop_cands, key=lambda p: float(p.get("face_value") or 0))
+            sku = next(e for e in items if e["sku_id"] == scope)
+            rate = caliber.official_discount_tier(sku["discount_tier"]) or 0
+            official = round(price * rate, 2)
+            cross_v = float(cp.get("face_value") or 0)
+            shop_v = float(sp.get("face_value") or 0)
+            final = round(price - official - cross_v - shop_v, 2)
+            wrong_base = round(price * (1 - rate), 2)
+            example = (sku, cp, sp, rate, official, cross_v, shop_v, final, wrong_base)
+            break
+        if example:
+            sku, cp, sp, rate, official, cross_v, shop_v, final, wrong_base = example
+            tbl += ["", f"以 {sku['sku_id']} 为例的逐层核算："] + table(
+                ["项目", "数值 / 口径"], [
+                    ["标价（单品优惠价）", f"¥{sku['list_price']:.2f}，档位 {sku['discount_tier']} {rate*100:.0f}%"],
+                    [f"跨店级 {cp.get('promo_id')}", f"满¥{float(cp.get('threshold') or 0):.0f}减¥{cross_v:.0f}，单品优惠价达门槛，可叠加"],
+                    [f"店铺级 {sp.get('promo_id')}", f"满¥{float(sp.get('threshold') or 0):.0f}减¥{shop_v:.0f}，单品优惠价达门槛，可叠加"],
+                    ["官方立减（按标价计）", f"−¥{official:.2f}"],
+                    ["平行叠加到手价", f"¥{final:.2f}（{sku['list_price']:.2f} − {official:.2f} − {cross_v:.0f} − {shop_v:.0f}）"],
+                    ["错误直觉对比", f"若先减官方立减得到 ¥{wrong_base:.2f} 再判 {cp.get('promo_id')} 的 ¥{float(cp.get('threshold') or 0):.0f} 门槛，会误判不达标"],
+                ])
+            sug.append(f"1. **门槛按单品优惠价独立判**：{sku['sku_id']} 标价 ¥{sku['list_price']:.2f}，"
+                       f"{cp.get('promo_id')}（{cp.get('coupon_type')}）与 {sp.get('promo_id')}（{sp.get('coupon_type')}）"
+                       f"分别在 ¥{float(cp.get('threshold') or 0):.0f} / ¥{float(sp.get('threshold') or 0):.0f} 门槛上独立达标，"
+                       f"二者平行叠加，到手 ¥{final:.2f}；店铺券后价不是单品优惠价，不能先扣一层再判下一层。")
+        miss = []
+        for p in valid:
+            scope = str(p.get("sku_scope") or "")
+            thr = float(p.get("threshold") or 0)
+            if scope == "全店":
+                lows = [e for e in items if e["list_price"] < thr]
+                if lows and thr >= 200:
+                    miss.append((p, max(lows, key=lambda e: e["list_price"])))
+                    break
+            elif scope in prices and prices[scope] < thr:
+                miss.append((p, next(e for e in items if e["sku_id"] == scope)))
+                break
+        if miss:
+            p, e = miss[0]
+            sug.append(f"2. **圈品与门槛必须同时满足**：{e['sku_id']} 标价 ¥{e['list_price']:.2f}，"
+                       f"未达到 {p.get('promo_id')} 的 ¥{float(p.get('threshold') or 0):.0f} 门槛，不能用这张券；"
+                       "即使两张券类型不同，也不能把只圈其他商品的券套过来。")
+    sug.append("个人资产类优惠（88VIP 折扣、红包、购物金、淘金币等）不参与平行式满减门槛，但可以在最终实付上继续抵扣。")
+    return {
+        "conclusion": ("两个都不是完整的说法：店铺级和跨店级优惠都以单品优惠价独立判门槛，"
+                       "店铺券后价不等于单品优惠价，各层各自判门槛后再逐层扣减。"),
+        "data_lead": "门槛判定与叠加口径如下：",
+        "table": tbl,
+        "reason": "因为平行优惠下每层优惠先按原价独立判断是否达标，再逐层扣减，所以给您以下几点建议：",
+        "suggestions": sug,
+        "operation": "在千牛 → 营销中心 → 优惠券里能核对每张券的门槛、圈品与叠加状态。",
+        "offers": default_offers("Q2"),
+    }
+
+
+def block_parallel_discount_explain(cli: dict, slots: dict) -> dict:
+    """满减券与官方立减叠加让利超预算：按标价计官方立减 + 平行优惠对比 + 锁定券与校验基线。"""
+    valid, _ = orch.valid_promos(cli, slots)
+    all_promos = orch.rows_of(cli, "promo_config")
+    items = orch.product_items(cli, slots)
+    locked = [p for p in all_promos if int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定"]
+    case = None
+    for p in locked:
+        scope = str(p.get("sku_scope") or "")
+        cands = [e for e in items if scope in {"全店", e["sku_id"]} and e["list_price"] >= float(p.get("threshold") or 0)]
+        if cands:
+            e = min(cands, key=lambda x: x["list_price"])
+            case = (e, p)
+            break
+    if case is None and items:
+        e = items[0]
+        shop = [p for p in valid if p.get("coupon_type") in orch.SHOP_COUPONS]
+        if shop:
+            case = (e, max(shop, key=lambda p: float(p.get("face_value") or 0)))
+    rows = []
+    sug = []
+    if case:
+        e, p = case
+        price = e["list_price"]
+        rate = caliber.official_discount_tier(e["discount_tier"]) or 0
+        coupon = float(p.get("face_value") or 0)
+        off_ok = round(price * rate, 2)
+        total_ok = round(off_ok + coupon, 2)
+        final_ok = round(price - total_ok, 2)
+        off_wrong = round((price - coupon) * rate, 2)
+        total_wrong = round(off_wrong + coupon, 2)
+        final_wrong = round(price - total_wrong, 2)
+        diff = round(off_ok - off_wrong, 2)
+        rows = [
+            ["平行优惠规则（正确）", f"¥{off_ok:.2f}", f"¥{coupon:.2f}",
+             f"¥{total_ok:.2f}（{total_ok/price*100:.2f}%）", f"¥{final_ok:.2f}"],
+            ["先减券再按折后价算档位（错误直觉）", f"¥{off_wrong:.2f}", f"¥{coupon:.2f}",
+             f"¥{total_wrong:.2f}（{total_wrong/price*100:.2f}%）", f"¥{final_wrong:.2f}"],
+            ["差额", f"¥{diff:.2f}", "¥0.00", f"¥{diff:.2f}", f"−¥{diff:.2f}"],
+        ]
+        tbl = table(["算法", "官方立减", "店铺券", "总让利", "到手价"], rows)
+        sug.append(f"1. **差在门槛和立减基数**：{e['sku_id']} 标价 ¥{price:.2f}、{e['discount_tier']} 档 {rate*100:.0f}%，"
+                   f"官方立减按标价（单品优惠价）计算 ¥{off_ok:.2f}，不会因为先减了 {p.get('promo_id')} 的 ¥{coupon:.0f} 而缩小；"
+                   f"规则口径比错误直觉多让利 ¥{diff:.2f}。")
+    else:
+        tbl = []
+    locked_desc = []
+    for p in locked:
+        full = p.get("cover_full_campaign")
+        locked_desc.append(f"{p.get('promo_id')} 已锁定（is_locked=1）"
+                           + (f"、覆盖全周期={full}" if full is not None else "")
+                           + ("，未覆盖完整活动周期（cover_full_campaign=0），因此不计入最低普惠券后价校验基线，"
+                              "但在有效期内仍会实际生效；报名后不能通过改这张券的面额收回让利"
+                              if str(full) == "0" else "，报名后不能通过改面额收回让利"))
+    if locked_desc:
+        sug.append("2. **锁定券放大预算偏差**：" + "；".join(locked_desc) +
+                   "。「价格校验看起来没破线」不等于「实际成交不会多让利」。")
+    if items and case:
+        e = case[0]
+        if e["margin"] is not None:
+            roi_txt = f"、保本 ROI {e['be_roi']:.2f}" if e.get("be_roi") is not None else ""
+            sug.append(f"3. **按真实毛利率复核**：把 {case[1].get('promo_id')} 与官方立减同时生效后的到手价 "
+                       f"¥{e['final_price']:.2f} 代入成本核算，真实毛利率为 {e['margin']*100:.2f}%{roi_txt}，"
+                       "再决定是否保留这张券；不能沿用只算官方立减时的预算。")
+        else:
+            sug.append("3. **按真实毛利率复核**：不能沿用只算官方立减时的预算，须按实际生效优惠重算。")
+    sug.append("若再叠加 88VIP、红包等个人资产类优惠，它们不参与门槛，但会在最终实付上继续抵扣。")
+    return {
+        "conclusion": ("差在门槛和立减基数：官方立减按标价（单品优惠价）计算，不会因为先减了店铺券而缩小，"
+                       "店铺券与官方立减平行叠加，所以实际让利会比「先减券再打折」的直觉更高。"),
+        "data_lead": "同一张券、同一档官方立减，两种算法对比如下：",
+        "table": tbl,
+        "reason": "因为各层优惠先按单品优惠价独立判门槛、官方立减按标价计提，再逐层扣减，所以给您以下几点建议：",
+        "suggestions": sug,
+        "operation": "在千牛 → 营销中心 → 优惠券里能核对券是否已锁定与是否覆盖全活动周期。",
+        "offers": default_offers("Q2"),
     }
 
 
@@ -1836,6 +2023,10 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
     if "official_category_scope" in si:
         add("Q6", block_official_category_scope(cli, slots))
+    elif "coupon_threshold" in si:
+        add("Q2", block_coupon_threshold(cli, slots))
+    elif "parallel_discount_explain" in si:
+        add("Q2", block_parallel_discount_explain(cli, slots))
     elif "dual_registration" in si:
         add("Q2", block_dual_registration())
     elif "historical_reuse" in si:

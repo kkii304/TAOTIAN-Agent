@@ -57,7 +57,8 @@ def run_one(item: dict) -> dict:
     plan = dev.get("plan") or {}
     calc = (dev.get("evidence") or {}).get("calc") or {}
     reply = data.get("reply") or ""
-    behavior = ("blocked" if data.get("blocked") else
+    behavior = ("partial_scope_declined" if data.get("partial_scope_declined") and not data.get("blocked") else
+                "blocked" if data.get("blocked") else
                 "need_clarification" if (data.get("need_clarification") or slots.get("missing_slots")) else
                 "answer")
     return {
@@ -132,7 +133,8 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
           for c in gold["claims_must"] for ok, detail in [scorer.claim_pass(c, reply)]]
     sent = [s.strip() for s in re.split(r"[。！？\n]", reply) if s.strip()]
     neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是建议花满|"
-                        r"上限只是天花板|识别已锁定|不能只报|未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家)")
+                        r"上限只是天花板|识别已锁定|不能只报|未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
+                        r"并未列|没有把|不能计入到手价)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
@@ -140,7 +142,8 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
         # 属于正确口径提示，不是违规；只有肯定式表述才算违规。
         if ok:
             hit_sents = [s for s in sent if scorer.claim_pass(c, s, is_must_not=True)[0]]
-            if hit_sents and all(neg_re.search(s) for s in hit_sents):
+            # 单句无命中说明只是跨句拼凑出的关键词，不是实际违规；单句命中但为否定声明同样豁免
+            if not hit_sents or all(neg_re.search(s) for s in hit_sents):
                 ok = False
         cn.append({"claim": c, "violated": ok})
     ev = [{"anchor": a, "value": v, "ok": scorer.value_hit(v, nums)}

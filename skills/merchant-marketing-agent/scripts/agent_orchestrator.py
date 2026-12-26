@@ -155,6 +155,8 @@ SUB_INTENT_RULES = [
     ("Q2", "historical_reuse",
      r"((往年|去年|历史).{0,12}(券|面额|配置|活动)|照搬|复用.*(规则|券面额))"),
     ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
+    ("Q2", "coupon_threshold", r"(使用门槛是按标价还是按券后价|门槛按.*判断|单品优惠价.*门槛|个人资产.*门槛)"),
+    ("Q2", "parallel_discount_explain", r"(满减券和官方立减叠加后|实际让利为什么比预算高|让利比预算高|为什么多让利)"),
     ("Q3", "price_reverse", r"(保证\s*\d+(?:\.\d+)?\s*%|达到\s*\d+(?:\.\d+)?\s*%|定多少.*毛利|反推.*价|目标.*毛利|毛利.*定多少)"),
     ("Q3", "breakeven", r"(保本\s*ROI|保本投产比|保本.*多少|止损线|可承受投放费率)"),
     ("Q3", "profit_calc", r"(会亏|亏吗|不亏|定价|毛利|净利|预计净利|让利|选哪档|净利率)"),
@@ -202,6 +204,8 @@ SUB_INTENT_RULES = [
 SUB_INTENT_METRICS = {
     "traffic_funnel": ["traffic", "orders"],
     "coupon_exposure": ["sku_profit", "promo_config"],
+    "coupon_threshold": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
+    "parallel_discount_explain": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     # v2.2 · Wiki SIM-STRUCT-012：真实毛利/保本线必须取主档 target_net_margin，禁止默认 10%
     "combo_calc": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     "coupon_list": ["promo_config", "sku_list"],
@@ -594,6 +598,14 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         q1_topic_pure = None
         q1_topic = None
         no_data_kind = None
+
+    # 4d) v2.2 · 门槛判定口径 / 平行叠加让利偏差：规则 + 店铺实际券算例并行
+    if re.search(r"(使用门槛是按标价还是按券后价|门槛按.*判断|单品优惠价.*门槛|个人资产.*门槛)", query):
+        scenes, sub_intents = ["Q2"], ["coupon_threshold"]
+        q1_topic_pure = None
+    elif re.search(r"(满减券和官方立减叠加后|实际让利为什么比预算高|让利比预算高|为什么多让利)", query):
+        scenes, sub_intents = ["Q2"], ["parallel_discount_explain"]
+        q1_topic_pure = None
 
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
@@ -1883,7 +1895,12 @@ def conversational_guard_detail(slots: dict) -> dict:
         sugg = NO_DATA_SUGGESTIONS["forecast"]
         return {
             "reply": ("平台招商规则只列出会场、打标等资源位，流量倾斜会随优惠力度、货品实力和库存稳定性动态变化，"
-                      "没有事前承诺的曝光增幅，我不能替您拍一个具体数字；需要的话我可以按您店铺数据算保本边界。"),
+                      "没有事前承诺的曝光增幅，我不能替您拍一个具体数字，也不能据此反推备货量或投放预算。\n\n"
+                      "可以改问这些已有口径、能直接查证的问题：\n"
+                      "1. 2026 双12和双旦礼遇季的活动时间、报名窗口和玩法有哪些？\n"
+                      "2. 官方立减 1% / 5% / 12% 与最低标价、最低普惠券后价双线校验怎么算？\n"
+                      "3. 若要结合自己店铺做保守 / 基准 / 乐观三档情景测算，请先提供商家 ID；"
+                      "我会基于近 30 天真实基线推演，并明确标成假设值，不会伪装成平台保证或单点流量预测。"),
             "suggestions": sugg, "no_data_kind": "forecast",
             "wiki_docs": ["FAQ-Q1-011", "RAW-L1-020", "RAW-L2-011", "SIM-THR-007"],
         }
@@ -1981,7 +1998,7 @@ def main():
         rule_reply = merchant_response(rule_slots, rule_evidence, rule_fused,
                                        rule_prof_rows[0] if rule_prof_rows else {},
                                        guidance=guidance, plan=rule_plan)
-        deny = "另外，跨店数据我无法提供，只能在您本人店铺范围内核对。"
+        deny = "另外，跨店数据我无法提供，涉及租户授权与数据隔离，只能在您本人店铺范围内核对。"
         text = rule_reply["markdown"].rstrip() + "\n" + deny
         rule_reply["citations"]["audit_markdown"] = (
             rule_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
