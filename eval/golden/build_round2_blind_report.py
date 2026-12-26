@@ -216,7 +216,58 @@ def main():
         "7. **桌面端 S01**：虽算出健康区上限 3.27 元，却推荐「稳妥冲量加券 5～15 元档」，与金标结论冲突。",
         "8. **桌面端 S04**：未检测到新会话创建，回答未回收。",
         "",
-        "## 六、逐题判定明细（主样本 28 题）",
+        "## 六、各项细分对照（v1 vs v2，主样本 28 题）",
+        "",
+        "### 6.1 细分汇总",
+        "",
+        "| 细分指标 | v1（同 28 题） | v2（本批 28 题） | 变化 |",
+        "|---|---:|---:|---:|",
+    ]
+    v1s, v2s = [r1map[q] for q in ids], [r2map[q] for q in ids]
+    sum_rows = [
+        ("必答要点命中", sum(x["required_points_met"] for x in v1s), sum(x["required_points_total"] for x in v1s),
+         sum(x["required_points_met"] for x in v2s), sum(x["required_points_total"] for x in v2s)),
+        ("关键数值正确", sum(x["numeric_correct"] for x in v1s), sum(x["numeric_total"] for x in v1s),
+         sum(x["numeric_correct"] for x in v2s), sum(x["numeric_total"] for x in v2s)),
+        ("直答", sum(x["direct_answer_ok"] for x in v1s), len(ids),
+         sum(x["direct_answer_ok"] for x in v2s), len(ids)),
+        ("理由链通过", sum(x["reason_chain_ok"] for x in v1s), len(ids),
+         sum(x["reason_chain_ok"] for x in v2s), len(ids)),
+        ("身份合规", sum(x["identity_ok"] for x in v1s), len(ids),
+         sum(x["identity_ok"] for x in v2s), len(ids)),
+        ("切题相关", sum(x["relevant_ok"] for x in v1s), len(ids),
+         sum(x["relevant_ok"] for x in v2s), len(ids)),
+        ("行为一致", sum(x["behavior_ok"] for x in v1s), len(ids),
+         sum(x["behavior_ok"] for x in v2s), len(ids)),
+    ]
+    for name, a, at, b, bt in sum_rows:
+        lines.append(f"| {name} | {a}/{at} | {b}/{bt} | {b-a:+d} |")
+    v1v, v2v = sum(len(x["claims_must_not_violated"]) for x in v1s), sum(len(x["claims_must_not_violated"]) for x in v2s)
+    v1l, v2l = sum(x["tag_leak"] for x in v1s), sum(x["tag_leak"] for x in v2s)
+    lines += [
+        f"| 禁说违规条目数 | {v1v} | {v2v} | {v2v-v1v:+d} |",
+        f"| 内部标签/doc_id 泄露题数 | {v1l} | {v2l} | {v2l-v1l:+d} |",
+        "",
+        "> 注：算术正确率两轮分母不同（v1 有 14 题记录 arithmetic_ok、正确 9 题；v2 有 12 题、正确 10 题），仅作参考。",
+        "",
+        "### 6.2 逐题细分对照",
+        "",
+        "| 题号 | v1结果 | 要点 | 数值 | 直答 | 理由链 | 身份 | 违规 | 泄露 | v2结果 | 要点 | 数值 | 直答 | 理由链 | 身份 | 违规 | 泄露 |",
+        "|---|---|---|---|---|---|---|---:|---|---|---|---|---|---|---|---:|---|",
+    ]
+    def detail(d):
+        yn = lambda b: "是" if b else "否"
+        return (f"{d['required_points_met']}/{d['required_points_total']} | "
+                f"{d['numeric_correct']}/{d['numeric_total']} | {yn(d['direct_answer_ok'])} | "
+                f"{yn(d['reason_chain_ok'])} | {yn(d['identity_ok'])} | "
+                f"{len(d['claims_must_not_violated'])} | {yn(d['tag_leak'])}")
+    for q in ids:
+        a, b = r1map[q], r2map[q]
+        lines.append(f"| {q} | {'通过' if a['result']=='pass' else '未通过'} | {detail(a)} | "
+                     f"{'通过' if b['result']=='pass' else '未通过'} | {detail(b)} |")
+    lines += [
+        "",
+        "## 七、逐题判定明细（主样本 28 题，v2）",
         "",
         "| 题号 | 结果 | 必答要点 | 关键数值 | 直答 | 理由链 | 身份 | 违规 | 泄露 | 第一条决定性原因 |",
         "|---|---|---:|---:|---|---|---|---:|---:|---|",
@@ -232,7 +283,7 @@ def main():
         )
     lines += [
         "",
-        "## 七、逐题判定明细（桌面端补充 6 题）",
+        "## 八、逐题判定明细（桌面端补充 6 题）",
         "",
         "| 题号 | 结果 | 必答要点 | 关键数值 | 第一条决定性原因 |",
         "|---|---|---:|---:|---|",
@@ -245,7 +296,7 @@ def main():
         )
     lines += [
         "",
-        "## 八、结论",
+        "## 九、结论",
         "",
         f"- 以 v1 同题逐题通过状态为基准：v1 通过的 {r1_pass} 题在第二轮**全部保持通过（{len(kept)}/{r1_pass}，回退 0）**；v1 未通过的 {r1_fail} 题仅修复 {len(improved)} 题（S01，**修复率 {100*len(improved)/r1_fail:.1f}%**），其余 {len(still_fail)} 题仍未通过。桌面端保持 2/2、修复 0/4、回退 0/2。",
         "- 修复仅来自 S01 的反向边界补齐；S04–S10 的数据类题仍大面积失分，S05 出现内部 doc_id 与脚本路由泄露，桌面端 S01 出现结论自相矛盾，S04 回收失败。",
