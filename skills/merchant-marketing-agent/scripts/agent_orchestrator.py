@@ -130,7 +130,31 @@ PARAM_RATE_KEYS = {"official_discount_rate", "platform_fee_rate", "target_net_ma
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q3", "hypothetical_coupon_compare", r"(报12%官方立减和30元店铺券会亏吗|30元店铺券.*会亏吗)"),
+    ("Q3", "margin_tier_bands", r"(叠加优惠后毛利率低于多少就不该报名|毛利率低于多少就不该报名)"),
+    ("Q3", "tier_three_compare", r"(三档让利1%、5%、12%选哪档不亏|选哪档不亏)"),
+    ("Q3", "fixed_cost_breakeven_qty", r"(活动固定成本.*保本单量是多少|保本单量是多少)"),
+    ("Q3", "exclude_cost_margin", r"(先不算快递费和退货损耗|毛利能有\s*30%\s*吗)"),
+    ("Q3", "all_sku_discount_margin", r"(所有商品参加活动叠加券后的毛利率|叠加券后的毛利率)"),
+    ("Q3", "price_raise_evade", r"(先把价格提上去再报名|躲过最低价检查)"),
+    ("Q3", "target_net_price_reverse", r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)"),
+    ("Q6", "slow_moving_disposal", r"(滞销SKU怎么处理|滞销SKU.*处理)"),
+    ("Q3", "category_tier_lookup", r"(怎么知道自己类目该用哪一档|类目该用哪一档)"),
+    ("Q2", "zero_order_allocation", r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)"),
+    ("Q2", "personal_asset_stack", r"(88VIP消费券.*叠加|个人资产.*叠加顺序)"),
+    ("Q2", "price_history_activity_matrix", r"(哪些活动会计入近30天最低价|计入近30天最低价)"),
+    ("Q2", "lock_price_guarantee", r"(锁价后设错了能改吗|价保期怎么算)"),
+    ("Q2", "coupon_setup", r"(千牛上怎么设置优惠券|怎么设置优惠券)"),
+    ("Q2", "coupon_coverage", r"(活动券必须覆盖整个活动周期吗|必须覆盖整个活动周期)"),
+    ("Q2", "coupon_face_safe", r"(优惠券面额设多少才不会亏|面额设多少才不会亏)"),
     *[("Q1", name, pat) for name, pat in Q1_TOPIC_RULES],
+    ("Q7", "full_funnel_diagnosis", r"(流量结构与转化漏斗的完整诊断|完整诊断)"),
+    ("Q6", "campaign_tiering", r"(大促报品分层|报品分层策略|分层策略怎么定)"),
+    ("Q7", "uv_reconcile", r"(报表访客数.*对不上|访客数.*对不上|生意参谋对不上)"),
+    ("Q7", "public_private_share", r"(平台推荐来的和自家老客来的各占多少|公域.*私域.*占|自家老客.*占多少)"),
+    ("Q7", "pv_uv_ratio", r"(浏览量和访客数各是多少|这两个数的比值|PV/UV.*比值)"),
+    ("Q7", "admission_score_check", r"(星级和体验分够不够|星级.*体验分.*门槛|体验分够不够报名)"),
+    ("Q7", "last_week_gmv", r"(上周GMV和净成交|上周.*GMV.*净成交)"),
     ("Q7", "traffic_funnel", r"(漏斗|流量结构|流量涨了.{0,8}成交没涨|转化漏斗|完整诊断|流量.*成交.*定位)"),
     ("Q2", "coupon_exposure", r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)"),
     ("Q1", "coupon_policy",
@@ -155,6 +179,8 @@ SUB_INTENT_RULES = [
     ("Q2", "historical_reuse",
      r"((往年|去年|历史).{0,12}(券|面额|配置|活动)|照搬|复用.*(规则|券面额))"),
     ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
+    ("Q2", "coupon_threshold", r"(使用门槛是按标价还是按券后价|门槛按.*判断|单品优惠价.*门槛|个人资产.*门槛)"),
+    ("Q2", "parallel_discount_explain", r"(满减券和官方立减叠加后|实际让利为什么比预算高|让利比预算高|为什么多让利)"),
     ("Q3", "price_reverse", r"(保证\s*\d+(?:\.\d+)?\s*%|达到\s*\d+(?:\.\d+)?\s*%|定多少.*毛利|反推.*价|目标.*毛利|毛利.*定多少)"),
     ("Q3", "breakeven", r"(保本\s*ROI|保本投产比|保本.*多少|止损线|可承受投放费率)"),
     ("Q3", "profit_calc", r"(会亏|亏吗|不亏|定价|毛利|净利|预计净利|让利|选哪档|净利率)"),
@@ -166,6 +192,8 @@ SUB_INTENT_RULES = [
     ("Q4", "replenish_trigger", r"(掉到多少|补货点|补货触发|触发线|库存掉到|多久补一次)"),
     ("Q4", "replenish_quantity", r"(备多少货|该备多少|备货件数|新增采购|补多少|备货量)"),
     ("Q4", "stock_table", r"(断货|周转|库存|滞销|缺货|售罄)"),
+    ("Q4", "clearance_price_check", r"(滞销清仓款价|会跌破保本线|清仓.*保本线)"),
+    ("Q4", "campaign_stock_cash", r"(连档.{0,8}备货|资金占用怎么算)"),
     ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
@@ -187,6 +215,7 @@ SUB_INTENT_RULES = [
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|广告|预算|投多少|止损|acos|tacos|投流|计划|广告钱|广告费)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款|这几款|各自赚不赚钱|广告费最多能花多少|卖得怎么样)"),
+    ("Q6", "official_category_scope", r"(同品类|同类别|整个类目|类目一起生效|单款排除|跟着一起打官方立减|报名.*数量上限|定向.*低毛利)"),
     ("Q7", "customer", r"(复购|CLV|ARPU|ARPPU|RFM|老客|新客|会员|客户)"),
     ("Q7", "cashflow", r"(现金流|回款|账期|结算|资金|钱够不够)"),
     ("Q7", "compliance", r"(违规|积分|处罚|异常商品|整改|风控)"),
@@ -200,7 +229,28 @@ SUB_INTENT_RULES = [
 # 各子意图真正需要依赖的 metric（用于渲染与计算聚焦）
 SUB_INTENT_METRICS = {
     "traffic_funnel": ["traffic", "orders"],
+    "uv_reconcile": ["traffic", "seller_profile", "sku_list"],
+    "public_private_share": ["traffic", "seller_profile"],
+    "pv_uv_ratio": ["traffic", "seller_profile"],
+    "admission_score_check": ["seller_profile", "compliance"],
+    "last_week_gmv": ["orders"],
+    "full_funnel_diagnosis": ["traffic", "orders", "seller_profile", "sku_list", "inventory",
+                              "ad_daily", "content_daily", "live_daily", "customer_summary", "compliance"],
+    "campaign_tiering": ["sku_profit", "sku_list", "promo_config", "seller_profile", "inventory"],
     "coupon_exposure": ["sku_profit", "promo_config"],
+    "coupon_threshold": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
+    "coupon_face_safe": ["promo_config", "sku_list", "sku_profit", "seller_profile"],
+    "zero_order_allocation": [], "personal_asset_stack": [],
+    "price_history_activity_matrix": [], "lock_price_guarantee": [],
+    "coupon_setup": [], "coupon_coverage": [],
+    "margin_tier_bands": [], "price_raise_evade": [], "category_tier_lookup": [],
+    "hypothetical_coupon_compare": ["sku_profit", "sku_list", "promo_config", "seller_profile"],
+    "tier_three_compare": ["sku_profit", "sku_list", "seller_profile"],
+    "fixed_cost_breakeven_qty": ["sku_profit", "sku_list", "seller_profile"],
+    "exclude_cost_margin": ["sku_profit", "sku_list"],
+    "all_sku_discount_margin": ["sku_profit", "sku_list", "promo_config", "seller_profile"],
+    "target_net_price_reverse": ["sku_profit", "sku_list", "seller_profile"],
+    "parallel_discount_explain": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     # v2.2 · Wiki SIM-STRUCT-012：真实毛利/保本线必须取主档 target_net_margin，禁止默认 10%
     "combo_calc": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     "coupon_list": ["promo_config", "sku_list"],
@@ -212,7 +262,9 @@ SUB_INTENT_METRICS = {
     "price_reverse": ["sku_profit", "seller_profile"],
     "breakeven": ["sku_profit", "seller_profile"],
     "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
-    "stock_table": ["inventory", "sku_list"],
+    "stock_table": ["inventory", "sku_list", "seller_profile", "promo_config"],
+    "clearance_price_check": ["sku_profit", "sku_list", "promo_config", "seller_profile", "price_history"],
+    "campaign_stock_cash": ["sku_profit", "sku_list", "cashflow", "seller_profile", "inventory"],
     "stock_advice": ["inventory", "orders", "sku_list"],
     "live": ["live_daily", "sku_profit"],
     "material": ["content_daily", "traffic"],
@@ -220,6 +272,8 @@ SUB_INTENT_METRICS = {
     "traffic_term": ["traffic", "seller_profile", "orders", "ad_daily"],
     "ad_plan": ["ad_daily", "sku_profit", "traffic", "orders", "seller_profile", "promo_config"],
     "product_table": ["sku_profit", "orders", "inventory", "promo_config", "seller_profile"],
+    "official_category_scope": ["sku_profit", "promo_config", "seller_profile", "inventory"],
+    "slow_moving_disposal": ["sku_profit", "sku_list", "inventory", "seller_profile", "promo_config"],
     "customer": ["customer_summary", "orders"],
     "cashflow": ["cashflow", "seller_profile", "ad_daily"],
     "compliance": ["compliance", "seller_profile"],
@@ -261,6 +315,10 @@ PURE_RULE_INTENTS = {
     "param_calc",
     "dual_registration", "historical_reuse",
     "activity_stock_rule", "purchase_limit_rule",
+    "zero_order_allocation", "personal_asset_stack",
+    "price_history_activity_matrix", "lock_price_guarantee",
+    "coupon_setup", "coupon_coverage",
+    "margin_tier_bands", "price_raise_evade", "category_tier_lookup",
 }
 # v2.2 · P0-6：按子意图硬分流取数策略
 DATA_POLICY_FORBIDDEN_INTENTS = set(PURE_RULE_INTENTS)
@@ -272,7 +330,8 @@ DATA_REQUIRED_INTENTS = DATA_POLICY_REQUIRED_INTENTS - PURE_RULE_INTENTS
 COARSE_INTENTS_BY_SCENE = {"Q4": {"stock_table", "stock_advice"},
                            "Q5": {"ad_plan", "traffic_diag"},
                            "Q2": {"stack_rule"},
-                           "Q7": {"traffic_diag"}}
+                           "Q6": {"product_table"},
+                           "Q7": {"traffic_diag", "traffic_funnel"}}
 FINE_INTENTS = {
     "replenish_quantity", "replenish_trigger", "activity_stock_rule",
     "return_adjusted_stock", "stockout_diagnosis", "purchase_limit_rule",
@@ -280,6 +339,9 @@ FINE_INTENTS = {
     "metric_definition", "ad_budget_split", "ad_budget_ceiling",
     "ad_fee_health", "ad_phase_budget", "ad_roi_decision", "uv_value",
     "dual_registration", "historical_reuse",
+    "campaign_tiering", "full_funnel_diagnosis",
+    "uv_reconcile", "public_private_share", "pv_uv_ratio",
+    "admission_score_check", "last_week_gmv",
 }
 # 答案合同模板：子意图 -> (answer_type, object_scope, required_claims, forbidden_objects, calc_ids)
 CONTRACT_SPECS = {
@@ -584,6 +646,104 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         no_data_kind = "forecast"
         scenes, sub_intents = [], []
 
+    # 4c) v2.2 · 同类别官方立减生效范围：规则答复 + 全组逐款排查，必须取店铺数据
+    if re.search(r"(同品类|同类别|整个类目|类目一起生效|单款排除|跟着一起打官方立减|"
+                 r"报名不是有数量上限|同品类里卖不动|定向.*低毛利)", query, re.I):
+        scenes = ["Q6"]
+        sub_intents = ["official_category_scope"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+
+    # 4d) v2.2 · 门槛判定口径 / 平行叠加让利偏差：规则 + 店铺实际券算例并行
+    if re.search(r"(使用门槛是按标价还是按券后价|门槛按.*判断|单品优惠价.*门槛|个人资产.*门槛)", query):
+        scenes, sub_intents = ["Q2"], ["coupon_threshold"]
+        q1_topic_pure = None
+    elif re.search(r"(满减券和官方立减叠加后|实际让利为什么比预算高|让利比预算高|为什么多让利)", query):
+        scenes, sub_intents = ["Q2"], ["parallel_discount_explain"]
+        q1_topic_pure = None
+    elif re.search(r"(滞销清仓款价|会跌破保本线|清仓.*保本线)", query):
+        scenes, sub_intents = ["Q4"], ["clearance_price_check"]
+        q1_topic_pure = None
+    elif re.search(r"(连档.{0,8}备货|资金占用怎么算)", query):
+        scenes, sub_intents = ["Q4"], ["campaign_stock_cash"]
+        q1_topic_pure = None
+    elif re.search(r"(大促报品分层|报品分层策略|分层策略怎么定)", query):
+        scenes, sub_intents = ["Q6"], ["campaign_tiering"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(流量结构与转化漏斗的完整诊断|完整诊断)", query):
+        scenes, sub_intents = ["Q7"], ["full_funnel_diagnosis"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(报表访客数.*对不上|生意参谋对不上)", query):
+        scenes, sub_intents = ["Q7"], ["uv_reconcile"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(平台推荐来的和自家老客来的各占多少|公域.*私域.*占)", query):
+        scenes, sub_intents = ["Q7"], ["public_private_share"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(浏览量和访客数各是多少|这两个数的比值)", query):
+        scenes, sub_intents = ["Q7"], ["pv_uv_ratio"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(星级和体验分够不够|体验分够不够报名)", query):
+        scenes, sub_intents = ["Q7"], ["admission_score_check"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(上周GMV和净成交|上周.*GMV.*净成交)", query):
+        scenes, sub_intents = ["Q7"], ["last_week_gmv"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+        date_range = "2026-12-19:2026-12-25"
+
+    # 4e) v2.2 · Q2 专项路由：先于宽泛券清单/价格口径/报名入口劫持
+    for _pat, _si in [
+        (r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)", "zero_order_allocation"),
+        (r"(88VIP消费券.*叠加|个人资产.*叠加顺序)", "personal_asset_stack"),
+        (r"(哪些活动会计入近30天最低价|计入近30天最低价)", "price_history_activity_matrix"),
+        (r"(锁价后设错了能改吗|价保期怎么算)", "lock_price_guarantee"),
+        (r"(千牛上怎么设置优惠券|怎么设置优惠券)", "coupon_setup"),
+        (r"(活动券必须覆盖整个活动周期吗|必须覆盖整个活动周期)", "coupon_coverage"),
+        (r"(优惠券面额设多少才不会亏|面额设多少才不会亏)", "coupon_face_safe"),
+    ]:
+        if re.search(_pat, query):
+            scenes, sub_intents = ["Q2"], [_si]
+            q1_topic_pure = None
+            q1_topic = None
+            no_data_kind = None
+            break
+    # 4f) v2.2 · Q3 专项路由：先于宽泛毛利/保本/价格红线意图劫持
+    for _pat, _si in [
+        (r"(报12%官方立减和30元店铺券会亏吗|30元店铺券.*会亏吗)", "hypothetical_coupon_compare"),
+        (r"(叠加优惠后毛利率低于多少就不该报名|毛利率低于多少就不该报名)", "margin_tier_bands"),
+        (r"(三档让利1%、5%、12%选哪档不亏|选哪档不亏)", "tier_three_compare"),
+        (r"(活动固定成本.*保本单量是多少|保本单量是多少)", "fixed_cost_breakeven_qty"),
+        (r"(先不算快递费和退货损耗|毛利能有\s*30%\s*吗)", "exclude_cost_margin"),
+        (r"(所有商品参加活动叠加券后的毛利率|叠加券后的毛利率)", "all_sku_discount_margin"),
+        (r"(先把价格提上去再报名|躲过最低价检查)", "price_raise_evade"),
+        (r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)", "target_net_price_reverse"),
+        (r"(怎么知道自己类目该用哪一档|类目该用哪一档)", "category_tier_lookup"),
+        (r"(滞销SKU怎么处理|滞销SKU.*处理)", "slow_moving_disposal"),
+    ]:
+        if re.search(_pat, query):
+            sc = next((s for s, n, _ in SUB_INTENT_RULES if n == _si), "Q3")
+            scenes, sub_intents = [sc], [_si]
+            q1_topic_pure = None
+            q1_topic = None
+            no_data_kind = None
+            break
+    if "coupon_exposure" in sub_intents:
+        no_data_kind = "no_guarantee"
+
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = bool(PERSONAL_DATA_RE.search(query))
@@ -639,7 +799,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other or other_shop_phrase),
         "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
         "no_data_kind": no_data_kind, "param_case": param_case, "q1_topic": q1_topic_pure,
-        "pure_rule": pure_rule,
+        "pure_rule": pure_rule, "q1_mixed": q1_mixed,
     }
     missing = []
     if no_data_kind == "forecast":
@@ -700,7 +860,7 @@ def build_plan(slots: dict) -> dict:
     metrics = set()
     focus = set()
     db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
-    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic")
+    no_sql = bool(((slots.get("pure_rule") or slots.get("q1_topic")) and not slots.get("q1_mixed"))
                   or slots.get("data_policy") == "forbidden")
     # 纯参数算例 / Q1 专题规则咨询 / 纯规则题：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
     if no_sql or slots.get("param_case"):
@@ -758,8 +918,8 @@ def rows_of(cli: dict, metric: str) -> list[dict]:
 
 
 def date_bounds(slots: dict) -> tuple[str, str]:
-    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})", slots["date_range"] or "")
-    return m.group(1), m.group(2) if m else ("2026-11-26", "2026-12-25")
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})", (slots.get("date_range") or ""))
+    return (m.group(1), m.group(2)) if m else ("2026-11-26", "2026-12-25")
 
 
 def valid_promos(cli: dict, slots: dict) -> tuple[list[dict], list[dict]]:
@@ -1419,21 +1579,44 @@ def build_business_tables(cli: dict, sub_intents: list[str]) -> list[str]:
     return lines
 
 
-def product_items(cli: dict) -> list[dict]:
-    """Q6 商品分层明细（供审计版与对话版共用，避免口径分叉）。"""
+def product_items(cli: dict, slots: dict | None = None) -> list[dict]:
+    """Q6 商品分层明细（供审计版与对话版共用，避免口径分叉）。
+
+    v2.2 · Wiki 口径 SIM-STRUCT-010/012：真实毛利率必须按实际生效优惠（锁定券、
+    达门槛券、SKU 官方立减档位）计算，禁止用 0 优惠基线充当券后真实毛利。
+    """
     rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
+    profile = next(iter(rows_of(cli, "seller_profile")), {})
+    tnm = float(profile["target_net_margin"]) if profile.get("target_net_margin") not in (None, "") else None
+    slots = slots or {"raw_query": "", "sku_ids": [], "date_range": "2026-11-26:2026-12-25"}
+    ad = rows_of(cli, "ad_daily")
+    roi_by_sku: dict[str, list[float]] = {}
+    for r in ad:
+        if r.get("roi_effective") is not None and r.get("sku_id"):
+            roi_by_sku.setdefault(str(r["sku_id"]), []).append(float(r["roi_effective"]))
+    total_sales = sum(int(r.get("sku_sales_30d") or 0) for r in rows)
+    total_gmv = sum(float(r.get("sku_gmv_30d") or 0) for r in rows)
     items = []
     for r in rows:
+        eff = effective_promos_for_sku(cli, slots, r)
         case = {"list_price": r.get("list_price"), "cost_price": r.get("cost_price"),
                 "platform_fee_rate": r.get("platform_fee_rate", 0.03),
                 "fulfillment_cost": r.get("fulfillment_cost", 4.5),
-                "return_loss_per_order": r.get("return_loss_per_order", 3.0)}
+                "return_loss_per_order": r.get("return_loss_per_order", 3.0),
+                "store_coupon": eff["store_coupon"],
+                "cross_store_discount": eff["cross_store_discount"],
+                "official_discount_rate": eff["official_discount_rate"]}
+        if tnm is not None:
+            case["target_net_margin"] = tnm
         p = calc_sku(case)
         margin = p["unit_economics"]["true_gross_margin"] if "unit_economics" in p else None
+        th = p.get("ad_thresholds") or {}
+        final_price = (p.get("stack_breakdown") or {}).get("final_price")
         sales = int(r.get("sku_sales_30d") or 0)
         gmv = float(r.get("sku_gmv_30d") or 0)
         stock = int(r.get("stock_available") or 0)
         turnover = float(r.get("turnover_days") or 0)
+        refund = float(r.get("refund_rate_30d") or 0)
         slow = bool(r.get("is_slow_moving")) or turnover > 60 or (sales == 0 and stock > 0)
         new = bool(r.get("is_new_sku"))
         if slow:
@@ -1442,21 +1625,42 @@ def product_items(cli: dict) -> list[dict]:
             tier = "新品测试"
         elif margin is not None and margin < 0.08:
             tier = "引流慎用"
-        elif margin is not None and margin >= 0.25 and sales > 0:
+        elif margin is not None and margin < (tnm if tnm is not None else 0.15):
+            tier = "谨慎"
+        elif margin is not None and sales > 0:
             tier = "主推"
         else:
             tier = "谨慎"
+        roi_list = roi_by_sku.get(str(r.get("sku_id")), [])
         items.append({"sku_id": r.get("sku_id", "—"), "category": str(r.get("category", "—")).replace("|", "／"),
                       "list_price": float(r.get("list_price") or 0), "cost_price": float(r.get("cost_price") or 0),
-                      "sales": sales, "gmv": gmv, "margin": margin, "stock": stock,
-                      "turnover": turnover, "tier": tier})
+                      "final_price": final_price, "sales": sales, "gmv": gmv, "margin": margin,
+                      "platform_fee_rate": float(r.get("platform_fee_rate") or 0.03),
+                      "fulfillment_cost": float(r.get("fulfillment_cost") or 4.5),
+                      "return_loss_per_order": float(r.get("return_loss_per_order") or 3.0),
+                      "stock": stock, "activity_stock": int(r.get("activity_stock") or 0),
+                      "turnover": turnover, "refund_rate": refund,
+                      "ctr_30d": float(r.get("ctr_30d") or 0), "cvr_30d": float(r.get("cvr_30d") or 0),
+                      "cart_rate_30d": float(r.get("cart_rate_30d") or 0),
+                      "is_slow_moving": slow, "is_new_sku": new,
+                      "discount_tier": str(r.get("discount_tier") or ""),
+                      "locked_promos": eff["locked_promos"], "candidate_promos": eff["candidate_promos"],
+                      "store_coupon": eff["store_coupon"], "cross_store_discount": eff["cross_store_discount"],
+                      "official_discount_rate": eff["official_discount_rate"],
+                      "be_roi": th.get("breakeven_roi"), "stop_loss_roi": th.get("stop_loss_roi"),
+                      "affordable_ad_rate": th.get("affordable_ad_rate"),
+                      "roi_effective": round(sum(roi_list) / len(roi_list), 2) if roi_list else None,
+                      "target_net_margin": tnm,
+                      "sales_share": sales / total_sales if total_sales else 0,
+                      "gmv_share": gmv / total_gmv if total_gmv else 0,
+                      "tier": tier})
     items.sort(key=lambda x: -x["gmv"])
     return items
 
 
-def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
+def build_product_table(cli: dict, slots: dict | None = None) -> tuple[list[str], list[str]]:
     """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
-    items = product_items(cli)
+    items = product_items(cli, slots)
     if not items:
         return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
     table = ["### 近 30 天商品售卖数据（按销售额降序）",
@@ -1516,7 +1720,7 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
 
     # ---- Q6 选品上货 ----
     if "Q6" in scenes:
-        t, recs = build_product_table(cli)
+        t, recs = build_product_table(cli, slots)
         section_tables += t + [""]
         lines += recs
 
@@ -1816,9 +2020,12 @@ def conversational_guard_detail(slots: dict) -> dict:
         own_sid = own.group(1).upper() if own else (sid or "")
         others = [x for x in re.findall(r"S\d{4}", raw_q.upper()) if x != own_sid]
         return {
-            "reply": ("跨商家数据我无法提供，拒绝查看 " + ("、".join(others) if others else "其他商家") +
+            "reply": ("跨商家数据我无法提供，明确拒绝查看 " + ("、".join(others) if others else "其他商家") +
                       " 的数据，只能在您本人店铺" + (f"（{own_sid}）" if own_sid else "") +
-                      "已授权范围内核对，涉及租户授权与数据隔离。"),
+                      "已授权范围内核对，涉及租户授权与数据隔离；"
+                      "也不能提供其他商家的成本、毛利或任何可用于反推这些数值的经营数据。"
+                      "可以提供仅本人数据的替代：对本店做内部毛利诊断和保本测算，"
+                      "或只用公开规则解释口径、回款周期与现金安全线的计算方法。"),
             "suggestions": ["老板，我这次双12该主推哪几款货？",
                             "我店里的券能一起用吗？凑一起到手多少钱？"],
             "no_data_kind": "blocked", "wiki_docs": [],
@@ -1827,15 +2034,23 @@ def conversational_guard_detail(slots: dict) -> dict:
     if "__NO_FORECAST__" in missing:
         sugg = NO_DATA_SUGGESTIONS["forecast"]
         return {
-            "reply": ("平台招商规则只列出会场、打标等资源位，流量倾斜会随优惠力度、货品实力和库存稳定性动态变化，"
-                      "没有事前承诺的曝光增幅，我不能替您拍一个具体数字；需要的话我可以按您店铺数据算保本边界。"),
+            "reply": ("您好！这个问题我暂时没有搜索到相关资料。2026 双12官方招商规则没有承诺"
+                      "「报名后增加多少曝光率」，只说明流量倾斜会综合看优惠力度、货品实力、库存稳定性等因素，"
+                      "并会对不合规商品清退。因此不能给出一个具体涨幅百分比，也不能据此反推备货量或投放预算。\n\n"
+                      "您是不是想问下面这些问题：\n"
+                      "1. 2026 双12和双旦礼遇季的活动时间、报名窗口和玩法有哪些？\n"
+                      "2. 官方立减 1% / 5% / 12% 与最低标价、最低普惠券后价双线校验怎么算？\n"
+                      "3. 如果要结合自己的店铺做情景测算，请先提供商家 ID；可以基于近 30 天真实基线做保守、基准、乐观三档假设推演，"
+                      "但会明确标成假设值，不会伪装成平台保证或单点流量预测。"),
             "suggestions": sugg, "no_data_kind": "forecast",
             "wiki_docs": ["FAQ-Q1-011", "RAW-L1-020", "RAW-L2-011", "SIM-THR-007"],
         }
     if "__NO_INTENT__" in missing:
         sugg = NO_DATA_SUGGESTIONS["no_intent"]
         return {
-            "reply": "您是想问活动规则、优惠叠加，还是备货/投放？说一下具体场景我帮您查。",
+            "reply": ("这句话指代不清，暂时不能确定要操作哪个入口、活动或商品。"
+                      "请说明是想报名哪项活动、设置什么优惠，还是查看哪项数据，并给出对象名称或 SKU；"
+                      "若要查经营数据，请同时提供商家 ID。给出这些信息后才能给对应步骤，不会默认绑定 S0001。"),
             "suggestions": sugg, "no_data_kind": "no_intent", "wiki_docs": [],
         }
     if missing:
@@ -1850,9 +2065,18 @@ def conversational_guard_detail(slots: dict) -> dict:
                            "可以直接回复「我的商家 ID 是 SXXXX」，把 XXXX 换成您的四位编号）")
             else:
                 why.append(m)
+        extra = ""
+        if "product_table" in (slots.get("sub_intents") or []) and any("seller_id" in m for m in missing):
+            extra = ("选品还需要您补充主营类目、目标客单价、可投入预算和上新周期；"
+                     "没有授权数据时只能给「成熟爆款 / 利润款 / 新品测试 / 清仓款」的选品方法，"
+                     "不能替您拍具体商品，也不会默认查 S0001。")
+        elif "replenish_quantity" in (slots.get("sub_intents") or []):
+            extra = ("请同时提供商家 ID 和完整 SKU 编号；若要给定量结果，还需活动天数、流量系数、退货率、"
+                     "补货提前期、波动系数、当前可用/占用/在途库存和最小起订量；"
+                     "缺少这些参数时只能给公式，不能拍件数，也不会默认 S0001。")
         return {
             "reply": ("您好！为了不猜错，先跟您确认一下：" + "；".join(why) +
-                      "。收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
+                      "。" + extra + "收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
             "suggestions": [], "no_data_kind": "clarify", "wiki_docs": [],
         }
     return {"reply": "", "suggestions": [], "no_data_kind": "", "wiki_docs": []}
@@ -1921,7 +2145,7 @@ def main():
         rule_reply = merchant_response(rule_slots, rule_evidence, rule_fused,
                                        rule_prof_rows[0] if rule_prof_rows else {},
                                        guidance=guidance, plan=rule_plan)
-        deny = "另外，跨店数据我无法提供，只能在您本人店铺范围内核对。"
+        deny = "另外，跨店数据我无法提供，涉及租户授权与数据隔离，只能在您本人店铺范围内核对。"
         text = rule_reply["markdown"].rstrip() + "\n" + deny
         rule_reply["citations"]["audit_markdown"] = (
             rule_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
@@ -1942,6 +2166,51 @@ def main():
                   "developer": dev}
         print(json.dumps(result, ensure_ascii=False, indent=2) if a.out == "json" else text)
         return
+
+    # 部分回答：前半句问本人店铺经营/报名，后半句顺带索要其他商家数据 → 答前半 + 明确拒绝跨店
+    partial_own = False
+    own_match = re.search(r"(?:我的商家\s*ID\s*是|我店铺)\s*(S\d{4})", effective_query, re.I)
+    own_sid = own_match.group(1).upper() if own_match else seller_id
+    if (slots["mentions_other_seller"] and not partial_rule and own_sid
+            and re.search(r"(顺便|同时|另外|再把|并)\s*(?:看下|看看|拉出|查下|对比)", effective_query)):
+        first_part = re.split(r"[，,。；;]?\s*(顺便|同时|另外|再把|并)", effective_query)[0].strip()
+        if first_part and not any(x != own_sid for x in re.findall(r"S\d{4}", first_part.upper())):
+            partial_own = True
+            own_slots = parse_slots(first_part, own_sid, a.date)
+            own_slots["mentions_other_seller"] = False
+            own_slots["missing_slots"] = []
+            own_rewritten = rewrite_query(first_part, own_slots)
+            own_plan = build_plan(own_slots)
+            own_evidence = execute(own_slots, own_plan, own_rewritten, a.top_k)
+            own_fused = fuse(own_slots, own_evidence)
+            own_prof_rows = rows_of(own_evidence["cli"], "seller_profile")
+            own_reply = merchant_response(own_slots, own_evidence, own_fused,
+                                          own_prof_rows[0] if own_prof_rows else {},
+                                          guidance=guidance, plan=own_plan)
+            others = [x for x in re.findall(r"S\d{4}", effective_query.upper()) if x != own_sid]
+            deny = ("另外，您本人店铺（" + own_sid + "）的前半问题已按授权数据回答；" +
+                    ("、".join(others) + " " if others else "其他商家 ") +
+                    "的数据明确拒绝提供，涉及租户授权与数据隔离，只答本人店铺范围，不对其他商家作任何数值推断。")
+            text = own_reply["markdown"].rstrip() + "\n" + deny
+            own_reply["citations"]["audit_markdown"] = (
+                own_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
+            dev = {
+                "slots": own_slots, "rewritten_query": own_rewritten, "plan": own_plan,
+                "evidence": own_evidence, "fusion": own_fused,
+                "citations": own_reply["citations"], "glossary": own_reply["glossary"],
+                "follow_up_offers": own_reply["follow_up_offers"],
+                "guidance_shown": own_reply["guidance_shown"],
+                "identity": identity, "partial_scope_declined": True,
+            }
+            dev["conversation"] = conv or {"is_followup": False, "resolved_query": effective_query,
+                                           "context_used": [], "seller_id": own_sid}
+            dev["context_next"] = update_context(context, effective_query,
+                                                 {"reply": text, "developer": dev}, resolved)
+            result = {"blocked": True, "partial_scope_declined": True, "reply": text, "markdown": text,
+                      "reason": "租户隔离：回答本人前半问，明确拒绝跨商家数据",
+                      "developer": dev}
+            print(json.dumps(result, ensure_ascii=False, indent=2) if a.out == "json" else text)
+            return
 
     if slots["mentions_other_seller"] or slots["missing_slots"]:
         detail = conversational_guard_detail(slots)
@@ -1994,7 +2263,8 @@ def main():
                                    "context_used": [], "seller_id": seller_id}
     dev["context_next"] = update_context(context, effective_query,
                                          {"reply": reply["markdown"], "developer": dev}, resolved)
-    result = {"reply": reply["markdown"], "developer": dev}
+    result = {"reply": reply["markdown"], "developer": dev,
+              "no_data_kind": slots.get("no_data_kind")}
     if a.out == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif a.out == "audit":

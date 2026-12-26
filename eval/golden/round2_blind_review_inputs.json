@@ -1,0 +1,60 @@
+{
+  "inputs": [
+    {
+      "path": "C:\\Users\\KIKI\\.qwenworkcn\\workspace\\my4cpvenix7gkvvw\\outputs\\S01-S10商家营销答卷.md",
+      "md5": "7f5d5ccf7a7f0bccebcda944294fc05a"
+    },
+    {
+      "path": "C:\\Users\\KIKI\\.qwenworkcn\\workspace\\my4cpvenix7gkvvw\\outputs\\A01-A10商家营销答卷.md",
+      "md5": "8a84ff838a03822d1ef72f2af3887e5e"
+    },
+    {
+      "path": "C:\\Users\\KIKI\\.qwenworkcn\\workspace\\my4cpvenix7gkvvw\\outputs\\Q1批商家营销答卷.md",
+      "md5": "b7ada35397b7f3fc269f3ce0e2f2ba64"
+    },
+    {
+      "path": "docs/GOLDEN_SEED_10.md",
+      "md5": "ddb557a03a5858a083f7382fbab6981e"
+    },
+    {
+      "path": "docs/GOLDEN_REST_90.md",
+      "md5": "90ceede070c854f18458d2b5430b8a85"
+    },
+    {
+      "path": "docs/QWEN_EVAL_SCORING_RUBRIC.md",
+      "md5": "b8cf56c1530bc56a16cae0b6679dfb7a"
+    }
+  ],
+  "question_count": 28,
+  "batch_size": 7,
+  "order": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "A01",
+    "A02",
+    "A03",
+    "A05",
+    "A06",
+    "A09",
+    "A10",
+    "Q1-001",
+    "Q1-002",
+    "Q1-003",
+    "Q1-004",
+    "Q1-006",
+    "Q1-008",
+    "Q1-009",
+    "Q1-010",
+    "Q1-012",
+    "Q1-013",
+    "Q1-018"
+  ]
+}
