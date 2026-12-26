@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 from wiki_retrieve import SCENE_MAP, retrieve, tokenize
+import wiki_caliber as caliber
+from wiki_caliber import check_cli_caliber, citations as caliber_citations
 from pricing_calc import calc_sku
 from context_resolver import (_query_seller_ids, load_context, resolve_followup,
                               resolve_seller_id, update_context)
@@ -142,6 +144,9 @@ SUB_INTENT_RULES = [
     ("Q2", "price_term", r"(活动价和普惠券后价|券后价.*区别|活动价.*区别|口径区别|按标价还是按券后价|券后价判断|使用门槛.*判断)"),
     ("Q3", "price_strategy", r"(活动价要不要|活动价.*日常|定价策略|降价幅度|活动价.*低|日常价.*活动价)"),
     ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同|到手多少钱|凑一起.*到手|券.*到手.*多少|一起用.*到手)"),
+    # v2.2 · Wiki SIM-STRUCT-010 #3：双线最低价红线必须先于宽泛「活动.*券」命中
+    ("Q3", "min_price_dual_line",
+     r"(活动标价.*券后价|券后价.*价格红线|两条价格红线|哪条卡得更紧|最低标价.*最低普惠|标价线.*券后价线|双线校验)"),
     ("Q2", "coupon_list", r"(有哪些券|优惠券清单|券列表|我的券|哪些.*券|锁价|券.*有效期|活动.*券|设置优惠券)"),
     ("Q2", "price_floor", r"(最低价|破价|券后价基线|历史最低|最低普惠)"),
     # v2.2 · P0-3/P0-2：双报冲突与往年复用必须先于宽泛 stack_rule 命中
@@ -196,14 +201,16 @@ SUB_INTENT_RULES = [
 SUB_INTENT_METRICS = {
     "traffic_funnel": ["traffic", "orders"],
     "coupon_exposure": ["sku_profit", "promo_config"],
-    "combo_calc": ["promo_config", "sku_profit", "sku_list"],
+    # v2.2 · Wiki SIM-STRUCT-012：真实毛利/保本线必须取主档 target_net_margin，禁止默认 10%
+    "combo_calc": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     "coupon_list": ["promo_config", "sku_list"],
-    "price_floor": ["sku_list", "price_history", "promo_config"],
+    "price_floor": ["sku_list", "price_history", "promo_config", "seller_profile"],
+    "min_price_dual_line": ["sku_list", "price_history", "promo_config", "seller_profile"],
     "stack_rule": ["promo_config"],
     "price_term": ["price_history", "sku_list", "promo_config"],
     "price_strategy": ["price_history", "sku_list", "promo_config"],
     "price_reverse": ["sku_profit", "seller_profile"],
-    "breakeven": ["sku_profit"],
+    "breakeven": ["sku_profit", "seller_profile"],
     "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
     "stock_table": ["inventory", "sku_list"],
     "stock_advice": ["inventory", "orders", "sku_list"],
@@ -813,13 +820,14 @@ def effective_promos_for_sku(cli: dict, slots: dict, sku: dict) -> dict:
     cross = [p for p in cand if p.get("coupon_type") in CROSS_COUPONS]
     best_shop = max(shop, key=lambda p: float(p.get("face_value") or 0)) if shop else None
     best_cross = max(cross, key=lambda p: float(p.get("face_value") or 0)) if cross else None
-    rates = [float(p.get("official_discount_rate") or 0) for p in merged
-             if float(p.get("official_discount_rate") or 0) > 0]
-    official_rate = max(rates) if rates else 0.0
+    # v2.2 · Wiki 口径 SIM-STRUCT-010 #1 / SIM-STRUCT-012：官方立减按 SKU 档位解析，
+    # prm_promo_config.official_discount_rate 是券行冗余字段，禁止取全表 MAX 或默认 5%/10%。
+    official_rate = caliber.official_discount_tier(sku.get("discount_tier")) or 0.0
     return {
         "store_coupon": float(best_shop.get("face_value") or 0) if best_shop else 0.0,
         "cross_store_discount": float(best_cross.get("face_value") or 0) if best_cross else 0.0,
         "official_discount_rate": official_rate,
+        "discount_tier": str(sku.get("discount_tier") or ""),
         "locked_promos": [p.get("promo_id") for p in cand
                           if int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定"],
         "candidate_promos": [p.get("promo_id") for p in cand],
@@ -966,7 +974,8 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
             calc = run_calc(assemble_case(slots, cli))
     else:
         calc = {"available": False, "reason": "命中场景无需确定性计算或缺少商家身份"}
-    return {"wiki": wiki_hits, "cli": cli, "calc": calc}
+    return {"wiki": wiki_hits, "cli": cli, "calc": calc,
+            "caliber_check": check_cli_caliber(cli)}
 
 
 def needs_full_enumeration(slots: dict) -> bool:
@@ -1067,10 +1076,16 @@ def fuse(slots: dict, evidence: dict) -> dict:
             "scene": slots["primary_scene"], "hit_doc_ids": [],
             "reported_at": datetime.now().strftime("%Y-%m-%d"),
         }
+    # 口径合同（SIM-STRUCT-010~012）作为内部依据进入 citations；纯规则题不额外挂取数口径
+    wiki_citations = [h["doc_id"] for h in active_hits]
+    if evidence["cli"] and not slots.get("pure_rule"):
+        for cid in caliber_citations():
+            if cid not in wiki_citations:
+                wiki_citations.append(cid)
     return {"hits": hits, "active_hits": active_hits, "query_coverage": coverage,
             "sparse_skipped": sparse_skipped, "cli_conflicts": cli_conflicts,
             "cli_errors": cli_errors, "conflicts": conflicts, "gap": gap,
-            "citations": {"wiki": [h["doc_id"] for h in active_hits],
+            "citations": {"wiki": wiki_citations,
                           "sql": sorted({s["table"] for s in sparse_skipped} |
                                         {v["data"]["source_tables"][0] for v in evidence["cli"].values()
                                          if v.get("ok") and v["data"].get("available")}),
@@ -1087,18 +1102,39 @@ def md_table(headers: list[str], rows: list[list[str]]) -> list[str]:
     return out
 
 
-def build_coupon_list(cli: dict, slots: dict, with_combos: bool = True) -> tuple[list[str], list[str], list[dict]]:
-    """券清单表 +（可选）合法组合到手价对比表（Q2 核心修复）。"""
+def all_effective_promos(cli: dict, slots: dict) -> tuple[list[dict], list[dict]]:
+    """v2.2 · Wiki SIM-STRUCT-010 #4：有效期内券 + 已锁定券合并去重。
+
+    已锁定券即使未覆盖全周期或 cover_full_campaign=0，仍生效并计成本；
+    「是否计入最低价校验基线」是另一独立布尔判断，不得据此剔除实际成本。
+    """
     valid, expired = valid_promos(cli, slots)
+    locked = [p for p in rows_of(cli, "promo_config")
+              if int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定"]
+    seen, merged = set(), []
+    for p in locked + valid:
+        pid = p.get("promo_id") or id(p)
+        if pid not in seen:
+            seen.add(pid)
+            merged.append(p)
+    return merged, expired
+
+
+def build_coupon_list(cli: dict, slots: dict, with_combos: bool = True) -> tuple[list[str], list[str], list[dict]]:
+    """券清单表 +（可选）合法组合到手价对比表（按 Wiki 口径 SIM-STRUCT-010/012）。"""
+    valid, expired = all_effective_promos(cli, slots)
     sku_rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
-    prices = {str(r.get("sku_id")): float(r.get("list_price") or 0) for r in sku_rows}
+    prices = {str(r.get("sku_id")): float(r.get("list_price") or 0)
+              for r in sku_rows}
+    tiers = {str(r.get("sku_id")): str(r.get("discount_tier") or "")
+             for r in sku_rows}
     if slots["sku_ids"]:
         target_sku = slots["sku_ids"][0]
         sku_rows = [r for r in sku_rows if r.get("sku_id") == target_sku]
     lines = []
     if expired and not valid:
         lines.append(f"- > 时效提示：该商家 {len(expired)} 条券有效期均不在查询窗口内，已拒绝按 0 优惠测算；请确认当期活动配置。")
-    lines.append("### 本次活动优惠券清单（来自 `prm_promo_config`，按有效期过滤）")
+    lines.append("### 本次活动优惠券清单（有效期内 + 已锁定券）")
     if not valid:
         lines += ["- 查询窗口内无有效券记录，未做组合测算。"]
         return lines, [], []
@@ -1108,64 +1144,72 @@ def build_coupon_list(cli: dict, slots: dict, with_combos: bool = True) -> tuple
         threshold = float(p.get("threshold") or 0)
         reach = "全店适用" if scope == "全店" else (
             "达门槛" if prices.get(scope, 0) >= threshold else f"未达门槛(标价¥{prices.get(scope, 0):.2f})")
+        t = caliber.official_discount_tier(tiers.get(scope)) if scope != "全店" else None
         rows.append([
             p.get("promo_id", "—"), p.get("activity_name", "—"), p.get("coupon_type", "—"),
             f"¥{float(p.get('face_value') or 0):.0f}", f"¥{threshold:.0f}",
             scope, "可叠加" if p.get("stackable") else "同级互斥",
-            f"{float(p.get('official_discount_rate') or 0)*100:.0f}%",
+            f"按SKU档位" + (f"({tiers.get(scope)}={t*100:.0f}%)" if t else ""),
             "已锁定" if p.get("is_locked") else "未锁定",
             f"{p.get('valid_from')}~{p.get('valid_to')}", reach,
         ])
     lines += md_table(["券ID", "活动", "券类型", "面额", "门槛", "圈品", "叠加", "官方立减", "锁价", "有效期", "门槛校验"], rows)
-    lines.append("- 叠加口径：店铺级券（店铺券/商品券）同级互斥、一件 SKU 至多核销 1 张；可与跨店级（跨店满减/品类券）及官方立减平行叠加 `[WIKI:SIM-STRUCT-001]` `[WIKI:RAW-L1-004]`")
+    lines.append("- 叠加口径：店铺级券（店铺券/商品券）同级互斥、一件 SKU 至多核销 1 张；可与跨店级（跨店满减/品类券）及官方立减平行叠加；官方立减只按 SKU 档位解析，不取券行冗余比例")
     if not with_combos:
         return lines, [], valid
 
-    # ---- 枚举合法券组合并逐组调 calc_sku ----
+    # ---- 枚举合法券组合并逐组调 calc_sku（全量 SKU，档位来自 Wiki） ----
     combos = []
-    cand_skus = sku_rows[:4]
+    cand_skus = sku_rows
     if slots["sku_ids"]:
         cand_skus = [r for r in sku_rows if r.get("sku_id") in slots["sku_ids"]]
+    profile = next(iter(rows_of(cli, "seller_profile")), {})
+    target_margin = profile.get("target_net_margin")
+    q_m = re.search(r"目标净利率\s*(\d+(?:\.\d+)?)\s*%", slots["raw_query"])
+    if q_m:
+        target_margin = float(q_m.group(1)) / 100
     for sku in cand_skus:
         sid = str(sku.get("sku_id"))
         price = float(sku.get("list_price") or 0)
         usable = [p for p in valid
-                  if str(p.get("sku_scope")) in {"全店", sid}
+                  if str(p.get("sku_scope")) in {"全店", sid, ""}
                   and price >= float(p.get("threshold") or 0)]
         shop = [p for p in usable if p.get("coupon_type") in SHOP_COUPONS]
         cross = [p for p in usable if p.get("coupon_type") in CROSS_COUPONS]
-        official_rates = sorted({float(p.get("official_discount_rate") or 0) for p in usable})
-        for sc in [None] + shop[:2]:
-            for cc in [None] + cross[:2]:
-                for rate in official_rates[:2]:
-                    if not (sc or cc or rate):
-                        continue
-                    case = {
-                        "list_price": price, "cost_price": sku.get("cost_price"),
-                        "platform_fee_rate": sku.get("platform_fee_rate", 0.03),
-                        "fulfillment_cost": sku.get("fulfillment_cost", 4.5),
-                        "return_loss_per_order": sku.get("return_loss_per_order", 3.0),
-                        "target_net_margin": 0.10,
-                        "store_coupon": float(sc.get("face_value") or 0) if sc else 0,
-                        "cross_store_discount": float(cc.get("face_value") or 0) if cc else 0,
-                        "official_discount_rate": rate,
-                    }
-                    p = calc_sku(case)
-                    if "stack_breakdown" not in p:
-                        continue
-                    sb, ue, dec = p["stack_breakdown"], p["unit_economics"], p["decision"]
-                    if sb["final_price"] <= 0:
-                        continue
-                    combos.append({
-                        "sku_id": sid,
-                        "shop_coupon": sc.get("promo_id") if sc else "无",
-                        "cross_coupon": cc.get("promo_id") if cc else "无",
-                        "official_rate": rate,
-                        "final_price": sb["final_price"],
-                        "discount_rate": sb["total_discount_rate"],
-                        "true_margin": ue["true_gross_margin"],
-                        "risk": dec["risk"],
-                    })
+        rate = caliber.official_discount_tier(sku.get("discount_tier")) or 0.0
+        case = {
+            "list_price": price, "cost_price": sku.get("cost_price"),
+            "platform_fee_rate": sku.get("platform_fee_rate", 0.03),
+            "fulfillment_cost": sku.get("fulfillment_cost", 4.5),
+            "return_loss_per_order": sku.get("return_loss_per_order", 3.0),
+            "store_coupon": 0, "cross_store_discount": 0,
+            "official_discount_rate": rate,
+        }
+        if target_margin not in (None, ""):
+            case["target_net_margin"] = float(target_margin)
+        for sc in [None] + shop:
+            for cc in [None] + cross:
+                c = dict(case)
+                c["store_coupon"] = float(sc.get("face_value") or 0) if sc else 0
+                c["cross_store_discount"] = float(cc.get("face_value") or 0) if cc else 0
+                p = calc_sku(c)
+                if "stack_breakdown" not in p:
+                    continue
+                sb, ue, dec = p["stack_breakdown"], p["unit_economics"], p["decision"]
+                if sb["final_price"] <= 0:
+                    continue
+                combos.append({
+                    "sku_id": sid,
+                    "shop_coupon": sc.get("promo_id") if sc else "无",
+                    "cross_coupon": cc.get("promo_id") if cc else "无",
+                    "official_rate": rate,
+                    "discount_tier": str(sku.get("discount_tier") or ""),
+                    "final_price": sb["final_price"],
+                    "discount_rate": sb["total_discount_rate"],
+                    "true_margin": ue["true_gross_margin"],
+                    "breakeven_roi": (p.get("ad_thresholds") or {}).get("breakeven_roi"),
+                    "risk": dec["risk"],
+                })
     # 去重并排序（按 SKU、到手价升序）
     seen, uniq = set(), []
     for c in combos:
@@ -1174,15 +1218,16 @@ def build_coupon_list(cli: dict, slots: dict, with_combos: bool = True) -> tuple
             seen.add(k)
             uniq.append(c)
     uniq.sort(key=lambda c: (c["sku_id"], c["final_price"]))
-    combos = uniq[:14]
-    table = ["### 平行优惠叠加：不同券组合到手价对比（`pricing_calc.calc_sku` 逐组确定性计算）"]
+    combos = uniq
+    table = ["### 平行优惠叠加：不同券组合到手价对比（逐组确定性计算）"]
     if combos:
         crows = []
         for c in combos:
             crows.append([c["sku_id"], c["shop_coupon"], c["cross_coupon"],
-                          f"{c['official_rate']*100:.0f}%", f"¥{c['final_price']:.2f}",
-                          f"{c['discount_rate']*100:.2f}%", f"{c['true_margin']*100:.2f}%", c["risk"]])
-        table += md_table(["SKU", "店铺级券", "跨店级券", "官方立减", "到手价", "总让利", "真实毛利率", "风险档位"], crows)
+                          f"{c['discount_tier']} {c['official_rate']*100:.0f}%", f"¥{c['final_price']:.2f}",
+                          f"{c['discount_rate']*100:.2f}%", f"{c['true_margin']*100:.2f}%",
+                          f"{c['breakeven_roi']:.2f}" if c.get("breakeven_roi") else "—", c["risk"]])
+        table += md_table(["SKU", "店铺级券", "跨店级券", "官方立减", "到手价", "总让利", "真实毛利率", "保本ROI", "风险档位"], crows)
     else:
         table.append("- 无同时满足圈品、门槛与有效期的券组合，未输出叠加到手价。")
     lines += table

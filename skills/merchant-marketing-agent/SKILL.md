@@ -79,6 +79,8 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 | 按需读 | `references/output_template.md` | Step 5 生成商家回答时 | 对话式组织顺序、术语释义与依据分离契约、无资料话术、四段审计模板 |
 | 按需读 | `references/conflict_and_safety.md` | 遇规则冲突、过期文档、稀疏表、缺口或安全边界时 | 裁决优先级、时效降权、只读与租户红线、缺口脱敏上报契约 |
 | 按需读 | `references/metric_dictionary.md` | 涉及店铺级指标、流量口径或跨表数值时 | 14 表粒度/可加性/不可算清单/跨表冲突组/真实毛利口径 |
+| 必读（口径源） | `assets/vault/40_structured/SIM-STRUCT-010 数据表重合概念与冲突裁决总表.md`、`SIM-STRUCT-011 指标粒度、可加性与时间窗口径.md`、`SIM-STRUCT-012 统一计算口径与取数决策标准.md` | 任何涉及取数、跨表数值或计算的回答前 | **口径单一事实来源**：20 组重合概念的权威来源与冲突动作、粒度/可加性/时间窗/快照、取数决策树与统一公式及数值来源类型 |
+| 按需执行 | `scripts/wiki_caliber.py` | 取数、汇总与冲突裁决前 | 从上述三页 Wiki 的 JSON 合同块加载口径，禁止在下游另造硬编码口径 |
 | 按需执行 | `scripts/metric_semantics.py` | 渲染店铺级数值或检测口径冲突时 | 口径守卫：店铺去重 UV、DAU 按日 MAX、事件可加性、跨表冲突双数披露 |
 | 按需执行 | `scripts/reply_guard.py` | 生成商家可见 `reply` 的出口 | 输出门禁：拦截内部标签/编号/表名、纯规则题越权店铺数值、SKU 行合计表述 |
 | 按需执行 | `scripts/wiki_retrieve.py` | 需要平台规则、专家阈值、操作 SOP 或术语时 | Wiki 混合检索（结构化整表优先、层级配额、过期降权） |
@@ -109,6 +111,7 @@ merchant-marketing-agent/
 │   ├── agent_orchestrator.py      # 唯一端到端入口
 │   ├── context_resolver.py        # 对话上下文与身份解析（纯函数、无状态）
 │   ├── metric_semantics.py        # 指标语义与口径守卫（v2）
+│   ├── wiki_caliber.py            # 口径合同加载器（从 SIM-STRUCT-010~012 Wiki 读取）
 │   ├── reply_guard.py             # 商家可见输出门禁（v2）
 │   ├── wiki_retrieve.py
 │   ├── wiki_glossary.py
@@ -195,7 +198,7 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 **问什么答什么（Step 1 即生效）**：只把用户明确问到的子意图写入 `slots.scenes`；不得因为「顺手能算」就塞入 Q3/Q5；不得把通用规则问答默认归为 Q1。Q1 专题操作/规则咨询由 `Q1_TOPIC_RULES` 分派到对应官方白皮书（`q1_mobile_entry` / `q1_product_flash` / `q1_installment` / `q1_super_discount` / `q1_seckill` / `q1_subsidy` / `q1_accessibility` / `q1_bluestar` / `q1_double12_entry` / `q1_checklist`），一律零店铺取数、按 `Q1_TOPIC_SOURCE_DOCS` 强制挂原文依据，直接回答具体条件、入口与流程，不得套统一的「报名入口 + 店铺资质表」模板。
 
-**改写禁止项**：不得把「大概/估计」「去年」改写为确定预测；不得把跨商家比较改写为当前商家数据；不得自行填默认折扣率或默认投放预算。未给优惠参数时可先按 0 优惠计算「基础毛利基线」，但须显式标注口径并追问实配券，不得当作大促最终利润结论。
+**改写禁止项**：不得把「大概/估计」「去年」改写为确定预测；不得把跨商家比较改写为当前商家数据；不得自行填默认折扣率或默认投放预算。涉及店铺算价时按 `SIM-STRUCT-010/012` 读取实际生效优惠（已锁定券 + SKU 正确官方立减档位），**禁止以 0 优惠基线冒充券后真实毛利**；仅当用户明确要求「不含优惠的基础毛利」时才单列并标注口径。
 
 ### Step 2 · 意图路由
 
@@ -233,12 +236,11 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 ### Step 4 · 证据融合与冲突裁决
 
-优先级：`L1 官方规则 > L2 权威公开 > L3 模拟专家 > 通用知识 > 历史默认`；同级按 `effective_date` 取新、按 `authority` 取高。
+优先级：`L1 官方规则 > L2 权威公开 > L3 内部口径合同（SIM-STRUCT-010~012） > L3 模拟专家 > 通用知识 > 历史默认`；同级按 `effective_date` 取新、按 `authority` 取高。
 
-- **冲突必须显式披露**：列出冲突双方 `[WIKI:doc_id]`、来源等级与生效日期，给保守建议并标注「以平台实时口径为准」
-- **过期规则降权**：不删但不可作为当期结论依据
-- **数值冲突以脚本为准**：不得用文本中的示例数字覆盖 `pricing_calc.py` 对当前商家的计算结果
-- **口径不可混用**：不同机构/周期的公开数据分别标注来源、周期与口径，禁止相加或直接对比
+- **先定口径再算数**：凡涉及多表重合概念，按 `SIM-STRUCT-010` 查本题对象/时间窗下的权威来源；按 `SIM-STRUCT-011` 校验粒度、可加性与时间窗；按 `SIM-STRUCT-012` 选统一公式与数值来源类型。代码侧由 `wiki_caliber.py` 直接读取合同，禁止另造硬编码口径。
+- **冲突必须显式披露**：两表权威口径不一致且均影响结论时**双数都报**，标明来源/窗口/粒度并声明「先统一口径」，统一前不得下「钱够投 / 健康 / 可扩量」等确定性结论；过期规则降权、仅作历史材料
+- **口径不可混用**：不同机构/周期的公开数据分别标注来源、周期与口径，禁止相加或直接对比；口径差不得写成时间趋势，用户题设不得静默替换为库值
 
 ### Step 5 · 生成个性化输出（商家对话 + 内部依据）
 
@@ -247,7 +249,8 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 **v2 出口门禁与口径铁律**：
 - 所有 `reply` 必须经过 `scripts/reply_guard.py` 校验，命中内部标签/文档编号/实现信息/表名，或纯规则题出现店铺经营数值时，自动剔除违规行或降级兜底，`violations` 仅写入 `developer.citations.guard_report`。
 - 店铺去重 UV 只取 `mch_sellers.shop_uv_30d`；`trf_traffic_daily` 的 UV/PV/VISIT/公私域 UV 为 SKU×日粒度，禁止跨行相加；DAU 按日取 MAX 不可 SUM；店铺 PV、访问深度、跳出率、公私域占比在现有粒度下声明不可算。
-- 真实毛利必须扣除已生效优惠（含已锁定券与官方立减档位）；0 优惠基线只可作中间说明，不得用于主推、控券或投放结论。
+- 真实毛利必须扣除已生效优惠（含已锁定券与按 `sku_master.discount_tier` 解析的官方立减档位，禁止取 `prm_promo_config.official_discount_rate` 的 MAX）；「不纳入最低价校验基线」与「实际生效并计成本」是两个独立布尔判断。
+- 每个可见数值必须可归入 `deterministic` / `wiki_policy` / `experience_benchmark` / `assumption` / `user_premise` 之一；模拟经验须标「参考/非平台官方规定」，无来源常数、跨对象口径与题设静默替换一律拦截。
 - 多 SKU / 多券 / 多日期题必须逐项列全，并给出反向边界（最多加券、最低降价、投放天花板）；缺目标净利率、流量系数、复核周期等参数时禁止自设单点常数。
 - 跨表冲突（逐日现金 vs 主档现金、广告表 vs 订单表 TACOS、日表 DAU vs 主档 DAU、订单 GMV vs 主档 GMV）须双数都报并先统一口径，不得任选其一。
 
