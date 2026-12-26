@@ -144,21 +144,43 @@ SUB_INTENT_RULES = [
     ("Q2", "combo_calc", r"(叠加.*到手价|不同优惠券.*到手价|券组合|哪个.*划算|组合.*算|叠加后.*多少|叠加.*价格|券.*叠加.*到手|叠加不同|到手多少钱|凑一起.*到手|券.*到手.*多少|一起用.*到手)"),
     ("Q2", "coupon_list", r"(有哪些券|优惠券清单|券列表|我的券|哪些.*券|锁价|券.*有效期|活动.*券|设置优惠券)"),
     ("Q2", "price_floor", r"(最低价|破价|券后价基线|历史最低|最低普惠)"),
+    # v2.2 · P0-3/P0-2：双报冲突与往年复用必须先于宽泛 stack_rule 命中
+    ("Q2", "dual_registration",
+     r"(超级立减|聚划算|百亿补贴|秒杀|主题营销).{0,12}(同时报|双报|冲突|互斥)|哪些活动冲突|双报矩阵|能同时报吗"),
+    ("Q2", "historical_reuse",
+     r"((往年|去年|历史).{0,12}(券|面额|配置|活动)|照搬|复用.*(规则|券面额))"),
     ("Q2", "stack_rule", r"(叠加|一起用|互斥|顺序|多件核销|88VIP|冲突|超级立减|同时报|官方立减|满减)"),
     ("Q3", "price_reverse", r"(保证\s*\d+(?:\.\d+)?\s*%|达到\s*\d+(?:\.\d+)?\s*%|定多少.*毛利|反推.*价|目标.*毛利|毛利.*定多少)"),
     ("Q3", "breakeven", r"(保本\s*ROI|保本投产比|保本.*多少|止损线|可承受投放费率)"),
     ("Q3", "profit_calc", r"(会亏|亏吗|不亏|定价|毛利|净利|预计净利|让利|选哪档|净利率)"),
+    # v2.2 · P0-2A：Q4/Q5 细分子意图（答案合同驱动，禁止粗模板一锅出）
+    ("Q4", "activity_stock_rule", r"(活动库存.{0,12}(只能加不能减|核对|报名前)|只能加不能减|预售.{0,8}占现货|日常保留|预计回收周期)"),
+    ("Q4", "purchase_limit_rule", r"(限购设几件|限购.*几件|限购.*合适|限购.*备货|限购.*设置)"),
+    ("Q4", "return_adjusted_stock", r"(退货多|退款多|高退款|退货.{0,6}备货|备货.{0,6}退货|按什么调|退货率.{0,6}调)"),
+    ("Q4", "stockout_diagnosis", r"(断货风险|断货.*排查|哪些\s*SKU.*优先补|优先补.*SKU|会不会断货)"),
+    ("Q4", "replenish_trigger", r"(掉到多少|补货点|补货触发|触发线|库存掉到|多久补一次)"),
+    ("Q4", "replenish_quantity", r"(备多少货|该备多少|备货件数|新增采购|补多少|备货量)"),
     ("Q4", "stock_table", r"(断货|周转|库存|滞销|缺货|售罄)"),
     ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
+    ("Q7", "uv_value", r"(平均每个进店的人|UV价值|跟下单率.{0,8}客单价|客单价.{0,8}关系)"),
     ("Q7", "traffic_term",
      r"(DAU|日活|(?<![a-z])pv(?![a-z])|(?<![a-z])uv(?![a-z])|(?<![a-z])visit(?![a-z])|"
      r"访问次数|访问深度|跳失率|跳出率|浏览量|访客数|加购成本|加购率|流量指标|"
+     r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走|加购物车|收藏加购|"
      r"pv和uv|pv÷uv|uv价值|公私域|公域|私域)"),
+    ("Q5", "given_premise_decision", r"(我算下来|我算的|按\s*\d+(?:\.\d+)?\s*才不亏|现在实际才|保本\s*\d+\.\d+.*当前)"),
+    ("Q5", "budget_capped_plan", r"(预算上限|快到预算|出价和预算该怎么调|撞线)"),
+    ("Q5", "traffic_cvr_diagnosis", r"(点击率.{0,8}掉|转化率.{0,8}掉|先从哪儿查|CTR.{0,8}CVR|突然掉下来)"),
+    ("Q5", "metric_definition", r"(ACOS和TACOS|ACOS.{0,8}TACOS|怎么看.*ACOS|分别怎么看)"),
+    ("Q5", "ad_budget_split", r"(按几几分|广告费.{0,8}几几分|主推.*新款.*分)"),
+    ("Q5", "ad_budget_ceiling", r"(投多少钱.{0,8}不会亏|投放天花板|广告费最多能花多少|最多能花多少广告)"),
+    ("Q5", "ad_fee_health", r"(占销售额多少|广告费占.{0,8}正常|费率.{0,8}正常|多少才算正常)"),
+    ("Q5", "ad_phase_budget", r"(攒人气|蓄水|爆发|返场|阶段.{0,8}广告钱|分别该怎么花|分阶段.{0,8}预算)"),
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
-    ("Q5", "ad_plan", r"(roi|投产|直通车|投放|预算|投多少|止损|acos|tacos|投流|计划)"),
-    ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款)"),
+    ("Q5", "ad_plan", r"(roi|投产|直通车|投放|广告|预算|投多少|止损|acos|tacos|投流|计划|广告钱|广告费)"),
+    ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款|这几款|各自赚不赚钱|广告费最多能花多少|卖得怎么样)"),
     ("Q7", "customer", r"(复购|CLV|ARPU|ARPPU|RFM|老客|新客|会员|客户)"),
     ("Q7", "cashflow", r"(现金流|回款|账期|结算|资金|钱够不够)"),
     ("Q7", "compliance", r"(违规|积分|处罚|异常商品|整改|风控)"),
@@ -201,6 +223,25 @@ SUB_INTENT_METRICS = {
     "admission": ["seller_profile", "compliance"],
     "reject_fix": ["seller_profile", "compliance", "promo_config"],
     "operation": ["seller_profile", "compliance"],
+    # v2.2 · P0-2 / P0-2A 细分子意图
+    "dual_registration": [],
+    "historical_reuse": [],
+    "activity_stock_rule": [],
+    "purchase_limit_rule": [],
+    "replenish_quantity": ["inventory", "orders", "sku_list", "seller_profile"],
+    "replenish_trigger": ["inventory", "orders", "sku_list", "seller_profile"],
+    "return_adjusted_stock": ["inventory", "orders", "sku_list", "seller_profile"],
+    "stockout_diagnosis": ["inventory", "orders", "sku_list", "seller_profile"],
+    "given_premise_decision": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "budget_capped_plan": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "traffic_cvr_diagnosis": ["ad_daily", "traffic", "orders", "sku_profit", "seller_profile", "promo_config"],
+    "metric_definition": ["ad_daily", "orders", "sku_profit", "seller_profile"],
+    "ad_budget_split": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "ad_budget_ceiling": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "ad_fee_health": ["ad_daily", "orders", "sku_profit", "seller_profile", "promo_config"],
+    "ad_phase_budget": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "ad_roi_decision": ["ad_daily", "sku_profit", "orders", "seller_profile", "promo_config"],
+    "uv_value": ["traffic", "seller_profile", "orders"],
 }
 
 # v2 · P0-3：纯规则/口径类子意图一律零店铺取数（NO_SQL 硬门禁）
@@ -210,10 +251,115 @@ PURE_RULE_INTENTS = {
     "stack_rule", "coupon_exposure", "price_term", "price_strategy",
     "traffic_term",
     "param_calc",
+    "dual_registration", "historical_reuse",
+    "activity_stock_rule", "purchase_limit_rule",
 }
+# v2.2 · P0-6：按子意图硬分流取数策略
+DATA_POLICY_FORBIDDEN_INTENTS = set(PURE_RULE_INTENTS)
+DATA_POLICY_REQUIRED_INTENTS = {si for si, ms in SUB_INTENT_METRICS.items() if ms}
 # v2.1：由 metric 白名单推导「必须取店铺数据」的子意图，纯规则意图除外。
 # 用途：NO_SQL 硬门禁不得误伤已明确识别出数据类子意图的问题（如备货/资金占用/报品分层）。
-DATA_REQUIRED_INTENTS = {si for si, ms in SUB_INTENT_METRICS.items() if ms} - PURE_RULE_INTENTS
+DATA_REQUIRED_INTENTS = DATA_POLICY_REQUIRED_INTENTS - PURE_RULE_INTENTS
+# v2.2 · P0-2A：细分子意图命中时抑制同场景粗意图，防止被粗模板劫持
+COARSE_INTENTS_BY_SCENE = {"Q4": {"stock_table", "stock_advice"},
+                           "Q5": {"ad_plan", "traffic_diag"},
+                           "Q2": {"stack_rule"},
+                           "Q7": {"traffic_diag"}}
+FINE_INTENTS = {
+    "replenish_quantity", "replenish_trigger", "activity_stock_rule",
+    "return_adjusted_stock", "stockout_diagnosis", "purchase_limit_rule",
+    "given_premise_decision", "budget_capped_plan", "traffic_cvr_diagnosis",
+    "metric_definition", "ad_budget_split", "ad_budget_ceiling",
+    "ad_fee_health", "ad_phase_budget", "ad_roi_decision", "uv_value",
+    "dual_registration", "historical_reuse",
+}
+# 答案合同模板：子意图 -> (answer_type, object_scope, required_claims, forbidden_objects, calc_ids)
+CONTRACT_SPECS = {
+    "historical_reuse": ("decision", "纯规则",
+        ["可参考不可照搬", "列需重核因素", "按SKU重算"], ["店铺经营数值"], ["wiki_rule"]),
+    "dual_registration": ("decision", "纯规则",
+        ["可同报", "预热按超级立减", "售卖按双12", "冲突活动清单", "以当期双报矩阵为准"], ["店铺经营数值"], ["wiki_rule"]),
+    "activity_stock_rule": ("enumeration", "纯规则",
+        ["可用", "活动占用", "在途", "日常保留", "预计回收周期", "活动期需求", "限购不能替代库存核算", "首报少再追加"],
+        ["近30天最低标价大表"], ["wiki_rule"]),
+    "purchase_limit_rule": ("decision", "纯规则",
+        ["现有可用", "确认在途", "日常保留", "可承接量", "分档限购与监控", "1–3件为Wiki策略建议"],
+        ["店铺查询数值", "限购硬常数"], ["wiki_rule"]),
+    "replenish_quantity": ("number", "SKU",
+        ["逐SKU覆盖天数", "未给活动系数时不报单点件数", "SKU02/04优先观察"], ["无依据建议件数"], ["stock_advice"]),
+    "replenish_trigger": ("formula", "SKU",
+        ["给公式", "逐SKU", "说明复核周期未给而分列", "明确假设"], ["安全库存冒充复核周期"], ["stock_advice"]),
+    "return_adjusted_stock": ("number", "SKU",
+        ["逐SKU退款率", "类目基线比较", "1/(1-r)", "SKU05最高"], ["1+r缓冲公式"], ["stock_advice"]),
+    "stockout_diagnosis": ("diagnosis", "SKU",
+        ["最新快照", "覆盖天数", "提前期+3天", "当前无立即断货证据"], ["伪造优先补名单"], ["stock_advice"]),
+    "given_premise_decision": ("decision", "计划",
+        ["不能加", "识别0.8–1.0倍区间", "冻结预算并排查", "口径冲突另报"], ["用库值覆盖题设前提"], ["ad_daily_agg"]),
+    "budget_capped_plan": ("decision", "计划",
+        ["优先处理撞线高效计划", "预算10%–20%小步", "监控边际ROI", "不盲抬出价"], ["非撞线计划一并扩量"], ["ad_daily_agg"]),
+    "traffic_cvr_diagnosis": ("diagnosis", "店铺",
+        ["近7日曝光", "CTR", "前7日CTR", "当前CTR未骤降", "曝光→CTR→访客/加购/CVR"], ["口径差写成趋势"], ["ad_daily_agg"]),
+    "metric_definition": ("formula", "店铺",
+        ["解释两指标分母", "报告当前值", "指出两表口径不一致", "结合真实毛利"], ["花费占比冒充TACOS"], ["ad_daily_agg"]),
+    "ad_budget_split": ("decision", "阶段",
+        ["主力爆款不超过约60%", "利润/潜力新品约剩余40%", "模拟经验参考", "10%–20%小步"], ["按销量直接押单款"], ["ad_daily_agg"]),
+    "ad_budget_ceiling": ("number", "SKU",
+        ["同类别六款全列", "解释上限公式", "上限不是目标花费", "额外券需下调"], ["GMV乘经验比例"], ["ad_daily_agg"]),
+    "ad_fee_health": ("number", "店铺",
+        ["广告消耗", "广告表加权TACOS", "小商家日常5%–10%", "爆发8%–15%", "含真实毛利率−目标净利率约束", "表间冲突"],
+        ["用行业比例代替上限"], ["ad_daily_agg"]),
+    "ad_phase_budget": ("decision", "阶段",
+        ["分阶段", "比较保本/止损", "建议收缩爆发并分SKU", "不预测销量"], ["预测销量"], ["ad_daily_agg"]),
+    "ad_roi_decision": ("decision", "SKU",
+        ["不全店一刀切", "用有效ROI而非报表ROI", "分SKU与止损线比较", "提出预算重分配和10%–20%步长"], ["全店单一保本线"], ["ad_daily_agg"]),
+    "uv_value": ("formula", "店铺",
+        ["三指标公式与关系", "使用去重UV", "指出快照口径差异"], ["SKU行UV相加"], ["metric_semantics"]),
+}
+
+
+def suppress_coarse_intents(sub_intents: list[str]) -> list[str]:
+    """细分子意图命中时移除同场景粗意图，避免粗模板劫持本题答案合同。"""
+    blocked = set()
+    for si in sub_intents:
+        if si not in FINE_INTENTS:
+            continue
+        sc = next((s for s, n, _ in SUB_INTENT_RULES if n == si), None)
+        if sc:
+            blocked.update(COARSE_INTENTS_BY_SCENE.get(sc, set()))
+        if si in PURE_RULE_INTENTS:
+            blocked.update(Q1_TOPIC_INTENTS | {"operation", "admission", "reject_fix", "rules_overview"})
+        if sc == "Q4" and si in FINE_INTENTS:
+            blocked.add("ad_plan")
+    return [si for si in sub_intents if si not in blocked]
+
+
+def build_answer_contract(slots: dict) -> dict:
+    """v2.2 · P0-2A/P0-6：生成内部答案合同，约束取数策略与渲染模块。"""
+    si = set(slots.get("sub_intents") or [])
+    chosen = next((name for name in CONTRACT_SPECS if name in si), None)
+    if chosen:
+        atype, scope, claims, forbidden, calc_ids = CONTRACT_SPECS[chosen]
+    else:
+        sc = slots.get("primary_scene") or "Q1"
+        atype = "enumeration" if sc in {"Q2", "Q6"} else ("formula" if sc in {"Q3", "Q7"} else "answer")
+        scope = "纯规则" if slots.get("pure_rule") else ("店铺" if sc == "Q7" else "SKU")
+        claims, forbidden, calc_ids = [], [], ["wiki_rule"]
+    forbidden = list(forbidden)
+    if slots.get("pure_rule"):
+        forbidden.append("店铺经营数值")
+    if slots.get("data_policy") == "forbidden":
+        forbidden.append("额外店铺取数表")
+    missing = list(slots.get("missing_slots") or [])
+    return {
+        "sub_intent": chosen,
+        "answer_type": atype,
+        "object_scope": scope,
+        "required_claims": claims,
+        "forbidden_objects": forbidden,
+        "calc_ids": calc_ids,
+        "missing_inputs": missing,
+        "data_policy": slots.get("data_policy") or ("forbidden" if slots.get("pure_rule") else "required"),
+    }
 # 个人经营数据信号词：命中才允许进入店铺取数（「近30天」须与店铺主语共现，避免误伤纯规则题）
 PERSONAL_DATA_RE = re.compile(
     r"(我的店|我这|我这个|本店|我家|我直通车|我店|店里|店铺数据|经营数据|"
@@ -246,7 +392,7 @@ FORECAST_RE = re.compile(
     r"(流量|曝光|访客|单|成交|销售|收益)|"
     r"预计.{0,6}(流量|曝光|点击|转化|销量|订单|GMV|成交|收益|利润)|"
     r"流量扶持.*多少|有多少流量扶持|能不能保证.{0,6}(流量|曝光|首页)|"
-    r"能带来多少|会涨多少|增幅多少|曝光.*翻倍|流量.*翻倍)", re.I)
+    r"会涨多少|增幅多少|曝光.*翻倍|流量.*翻倍)", re.I)
 
 # 无资料/无可核验答案时的相关问法建议（面向商家，不暴露内部场景名）
 NO_DATA_SUGGESTIONS = {
@@ -323,8 +469,16 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     scores = {}
     for scene, cfg in ROUTES.items():
         scores[scene] = sum(1 for kw in cfg["keywords"] if kw.lower() in q)
-    sub_intents = detect_sub_intents(query)
+    sub_intents = suppress_coarse_intents(detect_sub_intents(query))
     scenes = [s for s, v in sorted(scores.items(), key=lambda kv: -kv[1]) if v > 0]
+    # v2.2 · P0-2 保底：scenes 非空但子意图全空时按场景默认子意图召回，不得直接判无意图/知识缺口
+    if not sub_intents and scenes:
+        _scene_defaults = {"Q1": "rules_overview", "Q2": "stack_rule", "Q3": "profit_calc",
+                           "Q4": "stock_advice", "Q5": "ad_plan", "Q6": "product_table",
+                           "Q7": "gmv_diag"}
+        for _sc in scenes:
+            if _scene_defaults.get(_sc) and _scene_defaults[_sc] not in sub_intents:
+                sub_intents.append(_scene_defaults[_sc])
 
     # 子意图命中的场景必进路由（弥补关键词覆盖）
     for si in sub_intents:
@@ -338,15 +492,18 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     if "coupon_policy" in sub_intents or "coupon_unpaid" in sub_intents:
         scenes = ["Q1"]
         sub_intents = ["coupon_policy"] if "coupon_policy" in sub_intents else ["coupon_unpaid"]
-    # 0d) PV/UV/VISIT/DAU 纯术语口径题不取数、不追问身份
+    # 0d) PV/UV/VISIT/DAU 纯术语口径题不取数、不追问身份（口语店铺指标核对不在此列）
     elif "traffic_term" in sub_intents and not PERSONAL_DATA_RE.search(query) and not re.search(
-            r"(是多少|各是多少|比值|能看出|怎么算|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么)", query, re.I):
+            r"(是多少|各是多少|比值|能看出|怎么算|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么|"
+            r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走|加购物车|收藏加购|达标)", query, re.I):
         scenes = ["Q1"]
         sub_intents = ["traffic_term"]
     # 0e) v2 · P0-1：店铺流量指标（浏览量/访客数/UV价值/DAU/公私域/加购率）归 Q7，
     #     禁止被 Q5 的「流量/访客」关键词劫持到投放复盘
     elif "traffic_term" in sub_intents and (
-            PERSONAL_DATA_RE.search(query) or re.search(r"(是多少|各是多少|比值|能看出|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么)", query, re.I)) \
+            PERSONAL_DATA_RE.search(query) or re.search(
+                r"(是多少|各是多少|比值|能看出|UV价值|CVR|加购率|对不上|不一致|报表|为啥|为什么|"
+                r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走|加购物车|收藏加购|达标)", query, re.I)) \
             and not re.search(r"(直通车|预算|ROI|投产|投多少|加预算|投放|止损|投放天花板|广告计划|素材疲劳)", query, re.I):
         scenes = ["Q7"]
         sub_intents = ["traffic_term"]
@@ -401,7 +558,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     if param_case:
         scenes, sub_intents = ["Q3"], ["param_calc"]
     # 4b) Q1 专题操作/规则咨询：只按 Wiki 口径回答，不串店铺资质与经营数据
-    elif q1_topic and not re.search(
+    elif q1_topic and not (set(sub_intents) & FINE_INTENTS) and not re.search(
             r"(我店铺|我的店|本店|我这个店|我家|近\s*30\s*天|实际数据|帮我核对|看我|查我)", query):
         scenes, sub_intents = ["Q1"], [q1_topic]
         q1_topic_pure = q1_topic
@@ -410,7 +567,8 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     # 排除「漏斗诊断 / 历史对比 / 券面额与曝光关系」等非预测问法，避免答非所问
     NON_FORECAST_RE = re.compile(
         r"漏斗|定位|诊断|涨了但|流量涨了|给我做|给我列|给我算|结构与转化|为什么.*没涨|"
-        r"怎么排|怎么找|对比|分别是多少|有什么区别|近\s*30\s*天|最近|上周|实际|报表|历史|已发生|实绩", re.I)
+        r"怎么排|怎么找|对比|分别是多少|有什么区别|近\s*30\s*天|最近|上周|实际|报表|历史|已发生|实绩|"
+        r"平均每个进店的人|UV价值|跟下单率.{0,8}客单价|客单价.{0,8}关系", re.I)
     COUPON_EXPOSURE_RE = re.compile(r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)", re.I)
     no_data_kind = None
     if (FORECAST_RE.search(query) and not NON_FORECAST_RE.search(query)
@@ -439,6 +597,15 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     # v2 · P0-3：纯规则题即使题面带了商家 ID，也不得取店铺经营数据；
     # v2.1：已识别出数据类子意图（备货/资金占用/报品分层等）时，NO_SQL 门禁一律不得生效；
     #       带商家 ID 且要求用店内券/门槛判例的口径题（如 S05）也须取数验证
+    # v2.2 · P0-6：规则+店铺数据混合题（Q1-010/012 类）并行取数与答规则，不得用纯规则模板覆盖
+    q1_mixed = bool(seller_id and ("q1_checklist" in sub_intents or "admission" in sub_intents)
+                    and re.search(r"(准入指标|最低价|响应率|体验指标|资质|逐\s*SKU)", query))
+    if q1_mixed:
+        for _si, _sc in [("admission", "Q1"), ("price_floor", "Q2")]:
+            if _si not in sub_intents:
+                sub_intents.append(_si)
+            if _sc not in scenes:
+                scenes.append(_sc)
     needs_data_intent = bool(set(sub_intents) & DATA_REQUIRED_INTENTS)
     coupon_case_demo = bool(
         seller_id and "price_term" in sub_intents
@@ -446,7 +613,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     # 0e 分支归入 Q7 的流量指标核对题（如报表访客数对不上生意参谋）必须取店铺数据
     shop_traffic_check = "traffic_term" in sub_intents and "Q7" in scenes and "Q1" not in scenes
     pure_rule = bool(
-        not personal and not param_case and not q1_topic_pure and not shop_traffic_check
+        not personal and not param_case and not q1_topic_pure and not shop_traffic_check and not q1_mixed
         and not needs_data_intent and not coupon_case_demo
         and ((sub_intents and set(sub_intents) <= PURE_RULE_INTENTS)
              or (RULE_QUESTION_RE.search(query) and not NUMERIC_ANALYSIS_RE.search(query)))
@@ -486,6 +653,19 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         missing.append("具体 SKU 编号（单品级测算不得用其他 SKU 代替）")
     slots["missing_slots"] = missing
     slots["soft_questions"] = soft_questions
+    # v2.2 · P0-6/P0-7：data_policy 硬分流 + provided_slots + 答案合同
+    si_set = set(sub_intents)
+    has_forbidden = bool(si_set & DATA_POLICY_FORBIDDEN_INTENTS)
+    has_required = bool(si_set & DATA_POLICY_REQUIRED_INTENTS)
+    slots["data_policy"] = ("forbidden" if has_forbidden and not has_required
+                            else "required" if has_required
+                            else "forbidden" if (pure_rule or q1_topic_pure or param_case) else "required")
+    slots["provided_slots"] = {
+        "seller_id": bool(seller_id),
+        "sku_ids": sku_ids,
+        "activity": activity if activity != "2026 双12（未指明，按当期活动假设）" else None,
+    }
+    slots["answer_contract"] = build_answer_contract(slots)
     return slots
 
 
@@ -512,7 +692,8 @@ def build_plan(slots: dict) -> dict:
     metrics = set()
     focus = set()
     db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
-    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic"))
+    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic")
+                  or slots.get("data_policy") == "forbidden")
     # 纯参数算例 / Q1 专题规则咨询 / 纯规则题：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
     if no_sql or slots.get("param_case"):
         sc = slots["primary_scene"] if slots["primary_scene"] in SCENE_MAP else "Q1"
@@ -790,10 +971,13 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
 def needs_full_enumeration(slots: dict) -> bool:
     """v2 · P0-4：题目明确要求逐款/全量对象时，禁止只算首个 SKU 或自选示例款。"""
     q = slots["raw_query"]
-    if re.search(r"逐款|逐项|每款|每个\s*SKU|全部(?:商品|款|SKU)|各款|所有(?:商品|款|SKU)|"
-                 r"[四五六七八九十\d]+\s*款|列全|分别算|一款不落", q, re.I):
+    if (re.search(r"逐款|逐项|每款|每个\s*SKU|全部(?:商品|款|SKU)|各款|所有(?:商品|款|SKU)|"
+                  r"[四五六七八九十\d]+\s*款|列全|分别算|一款不落|我这店投放底线|"
+                  r"按现有档位|保本单量|全店.{0,6}(保本|底线)", q, re.I)
+            or bool({"replenish_trigger", "ad_budget_ceiling", "ad_phase_budget",
+                     "ad_fee_health", "ad_budget_split"} & set(slots["sub_intents"]))):
         return True
-    return bool({"product_table", "price_floor", "stock_table"} & set(slots["sub_intents"])) and \
+    return bool({"product_table", "price_floor", "stock_table", "breakeven"} & set(slots["sub_intents"])) and \
         not slots["sku_ids"]
 
 

@@ -1010,6 +1010,116 @@ def block_stack_rule() -> dict:
     }
 
 
+def block_dual_registration() -> dict:
+    """v2.2 · P0-3：活动双报冲突，不是券叠加规则。"""
+    return {
+        "conclusion": "超级立减和双12可以同时报，预热阶段按超级立减规则生效，正式售卖期按双12规则生效；若双12资格异常或失效，可回落超级立减。",
+        "data_lead": "需要避开的冲突活动如下：",
+        "table": table(["维度", "冲突/互斥范围"], [
+            ["超级立减", "与部分主题营销、服饰夏上新等存在冲突"],
+            ["双12本身", "商品维度不能与百亿补贴（半托管除外）、淘宝秒杀、天天热卖、天天特价重复报"],
+        ]),
+        "reason": "因为双报资格按活动阶段与商品维度判定，具体能报的组合请以当期双报矩阵为准：",
+        "suggestions": ["1. 报名前逐款核对当期双报矩阵与页面提示，避免资格异常导致预热/售卖切换失败。"],
+        "operation": "",
+        "offers": default_offers("Q2"),
+    }
+
+
+def block_historical_reuse() -> dict:
+    """v2.2 · P0-2：往年券面额只能作历史对照，不能照搬。"""
+    return {
+        "conclusion": "往年双12的券面额可以作为历史对照，但不能直接照搬到现在。",
+        "data_lead": "配置今年活动前，需要重新核对以下因素：",
+        "table": table(["复核项", "为什么必须重核"], [
+            ["类目档位与官方立减", "今年档位变化会直接改变到手价和真实毛利"],
+            ["最低标价 / 最低普惠券后价基线", "决定券后价能否通过校验与锁价"],
+            ["券有效期、圈品与锁价状态", "影响实际生效范围与成本归属"],
+            ["库存成本、退款率、目标净利率", "决定这张券是否会把毛利压到红线以下"],
+        ]),
+        "reason": "因为即使券面额相同，官方立减档位或成本变化也可能把毛利降到红线以下，所以：",
+        "suggestions": ["1. 按今年 SKU 逐组重算到手价、真实毛利率与保本边界后再配置券面额。"],
+        "operation": "",
+        "offers": default_offers("Q2"),
+    }
+
+
+def block_uv_value(cli: dict, slots: dict) -> dict:
+    """v2.2 · P0-2：UV价值/CVR/客单价关系，用店铺去重 UV 与订单日表统一口径。"""
+    summary = ms.shop_level_metrics(cli)
+    uv = summary["shop_uv"]
+    orders = orch.rows_of(cli, "orders")
+    pay_orders = sum(int(r.get("pay_orders") or 0) for r in orders)
+    pay_amount = sum(float(r.get("pay_amount") or 0) for r in orders)
+    if not uv or not pay_orders:
+        return {
+            "conclusion": "店铺去重 UV 或订单日表支付数据暂缺，不能替您推算 UV 价值与转化率。",
+            "data_lead": "", "table": [], "reason": "", "suggestions": [],
+            "operation": "", "offers": default_offers("Q7"),
+        }
+    uv_value = pay_amount / uv
+    cvr = pay_orders / uv
+    aov = pay_amount / pay_orders
+    return {
+        "conclusion": (f"店铺近 30 天去重 UV 为 {uv:,}，订单表支付金额 ¥{pay_amount:.2f}、支付订单 {pay_orders} 单，"
+                       f"UV 价值 ¥{uv_value:.2f}，CVR {cvr*100:.2f}%，客单价 ¥{aov:.2f}，UV 价值≈CVR×客单价。"),
+        "data_lead": "三项指标按同一口径计算如下：",
+        "table": table(["指标", "公式", "结果"], [
+            ["UV 价值", f"支付金额÷去重UV = {pay_amount:.2f}÷{uv}", f"¥{uv_value:.2f}"],
+            ["CVR（下单率）", f"支付订单数÷去重UV = {pay_orders}÷{uv}", f"{cvr*100:.2f}%"],
+            ["客单价", f"支付金额÷支付订单数 = {pay_amount:.2f}÷{pay_orders}", f"¥{aov:.2f}"],
+            ["关系式", "UV价值 ≈ CVR × 客单价", f"{cvr*100:.2f}% × ¥{aov:.2f} ≈ ¥{uv_value:.2f}"],
+        ]),
+        "reason": "SKU 行的 UV 不能相加替代店铺去重 UV；订单表与商家主档 GMV 也存在快照口径差，以上统一采用订单日表和店铺去重 UV 这一组可追溯字段：",
+        "suggestions": ["1. 核对店铺级转化时始终以店铺去重 UV 为分母，并注明订单表与主档快照口径差异。"],
+        "operation": "",
+        "offers": default_offers("Q7"),
+    }
+
+
+def block_traffic_term_q7(cli: dict, slots: dict) -> dict:
+    """v2.2 · P0-2：Q7 口语化 VISIT/访问深度/跳失率与加购成本题。"""
+    q = slots["raw_query"]
+    summary = ms.shop_level_metrics(cli)
+    uv = summary["shop_uv"]
+    if re.search(r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走", q):
+        return {
+            "conclusion": ("当前流量明细是 SKU×日期粒度，不能把各行 VISIT 或 PV 相加冒充整店 VISIT，"
+                           "因此本快照无法可靠给出店铺 VISIT、访问深度和跳失率数值。"),
+            "data_lead": "正确口径需要整店或会话 ID 级明细：",
+            "table": table(["指标", "正确口径公式", "当前快照能否计算"], [
+                ["VISIT", "按 30 分钟会话窗口、店铺会话去重", "不可算：SKU×日行存在同一访客重叠，VISIT 不跨行相加"],
+                ["访问深度", "PV ÷ VISIT（同一会话粒度）", "不可算：不能用相加后的 PV÷VISIT 代替"],
+                ["跳失率", "只访问一个页面的访问 ÷ 总访问", "不可算：需会话首尾页行为明细"],
+            ]),
+            "reason": "现有 SKU 明细只适合做单 SKU 诊断，不宜报成店铺合计：",
+            "suggestions": ["1. 到生意参谋按店铺会话粒度核对 VISIT、访问深度和跳失率，不要用 SKU 行求和替代。"],
+            "operation": "",
+            "offers": default_offers("Q7"),
+        }
+    cart, fav = summary["event_cart"], summary["event_favorite"]
+    ad_rows = orch.rows_of(cli, "ad_daily")
+    cart_ad_cost = sum(float(r.get("cost") or 0) for r in ad_rows)
+    ev_cart_rate = cart / uv * 100 if uv else 0
+    ev_fav_cart_rate = (cart + fav) / uv * 100 if uv else 0
+    return {
+        "conclusion": ("近 30 天没有付费投放记录，因此没有广告消耗，不能计算加购成本，也不能说加购成本为 0 或达标。"
+                       if cart_ad_cost == 0 else
+                       f"近 30 天广告消耗 ¥{cart_ad_cost:.2f}，但加购成本需按投放归因明细核算，不能用自然事件成本替代。"),
+        "data_lead": "流量明细可核对的事件口径如下（事件数不等于去重人数）：",
+        "table": table(["指标", "数值", "口径说明"], [
+            ["加购次数", f"{cart:,}", "事件计数，可跨行相加"],
+            ["收藏次数", f"{fav:,}", "事件计数，可跨行相加"],
+            ["收藏加购事件/去重UV", f"{ev_fav_cart_rate:.2f}%", "事件率，不是去重人数口径，需与后台类目基准核对"],
+            ["加购事件/去重UV", f"{ev_cart_rate:.2f}%", "事件率，不能冒充加购人数率"],
+        ]),
+        "reason": "判断是否达标需要按后台同指标的类目基准和去重人数口径核对：",
+        "suggestions": ["1. 先统一归因窗口和去重人数口径，再与类目基准比较，不用 0 或行业经验冒充加购成本。"],
+        "operation": "",
+        "offers": default_offers("Q7"),
+    }
+
+
 def block_price_reverse(cli: dict, slots: dict) -> dict:
     target = re.search(r"(?:保证|达到|目标)\s*(\d+(?:\.\d+)?)\s*%", slots["raw_query"])
     tm = float(target.group(1)) / 100 if target else 0.08
@@ -1075,9 +1185,9 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     scenes, si = set(slots["scenes"]), set(slots["sub_intents"])
     cli = evidence["cli"]
     gap = fused.get("gap")
-    # 仅「库外新玩法 / 过期旧规则」才整体转入缺口回答；低覆盖度仍照常基于真实数据作答
-    hard_gap = gap and (slots.get("unknown_new_activity") or
-                        bool(re.search(r"往年|去年|旧版|以前|历史版本|过期", slots["raw_query"])))
+    # v2.2 · P0-2：仅「库外新玩法 / 已明确失效的具体玩法」才整体转入缺口回答；
+    # 「往年券面额可参考不可照搬」等常规策略题照常基于当期规则作答，不得判 hard_gap
+    hard_gap = gap and (slots.get("unknown_new_activity") or "过期" in gap["gap_tag"])
     if hard_gap:
         is_old = "过期" in gap["gap_tag"]
         sugg = orch.NO_DATA_SUGGESTIONS["gap"]
@@ -1110,6 +1220,7 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     blocks = []
     pure_rule_si = {"rules_overview", "coupon_policy", "coupon_unpaid", "traffic_term",
                     "traffic_funnel", "coupon_exposure", "stack_rule",
+                    "dual_registration", "historical_reuse",
                     "price_term", "price_strategy", "breakeven"}
     no_shop_data = bool(slots.get("pure_rule") or slots.get("q1_topic"))
     def add(scene, b):
@@ -1118,7 +1229,16 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if q1_topics:
+    if "dual_registration" in si:
+        add("Q2", block_dual_registration())
+    elif "historical_reuse" in si:
+        add("Q2", block_historical_reuse())
+    elif "uv_value" in si:
+        add("Q7", block_uv_value(cli, slots))
+    elif "traffic_term" in si and "Q7" in scenes and re.search(
+            r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走|加购物车|收藏加购|加购成本|达标", slots["raw_query"]):
+        add("Q7", block_traffic_term_q7(cli, slots))
+    elif q1_topics:
         add("Q1", q1_topic_block(q1_topics[0], slots))
     elif "param_calc" in si:
         add("Q3", block_param_calc(cli, slots, evidence))
@@ -1234,7 +1354,7 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
             lines.append(f"- 知识缺口：{fused['gap']['gap_tag']} 当前未覆盖，已按脱敏方式上报，建议人工复核。")
     else:
         missing = slots.get("missing_slots") or []
-        strong_forecast = bool(re.search(
+        strong_forecast = bool("uv_value" not in si and re.search(
             r"(增加多少曝光|曝光率|能带来多少|预计.{0,6}(流量|成交|订单|销量)|涨幅|增长多少|会.{0,4}多少单)", raw_q))
         if missing:
             lines += ["", "麻烦补充一下具体信息，我再按您店铺的实际数据帮您核对。"]
