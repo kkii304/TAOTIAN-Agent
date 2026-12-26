@@ -14,7 +14,12 @@
 """
 from __future__ import annotations
 
-# 指标语义登记表：metric -> 语义契约
+try:
+    import wiki_caliber as caliber
+except ImportError:  # 兼容直接以脚本目录外调用
+    caliber = None
+
+# 指标语义登记表：metric -> 语义契约（口径来源以 vault/40_structured/SIM-STRUCT-010~012 为准）
 METRIC_SEMANTICS = {
     "shop_uv_30d": {
         "source": "mch_sellers.shop_uv_30d",
@@ -190,9 +195,10 @@ def daily_dau_stats(cli: dict) -> dict:
 
 
 def event_sum(cli: dict, field: str) -> int:
-    """仅允许 additive=True 的事件计数字段跨 SKU 行相加。"""
-    spec = METRIC_SEMANTICS.get(field, {})
-    if spec.get("additive") is not True:
+    """仅允许 Wiki 口径合同 additive_fields 白名单内的字段跨 SKU 行相加。"""
+    wiki_additive = caliber.is_additive(field) if caliber else None
+    additive = wiki_additive if wiki_additive is not None else METRIC_SEMANTICS.get(field, {}).get("additive")
+    if additive is not True:
         raise ValueError(f"禁止跨行相加的非可加指标：{field}")
     return sum(int(r.get(field) or 0) for r in rows_of(cli, "traffic"))
 
@@ -212,7 +218,8 @@ def conflict_report(cli: dict) -> list[dict]:
                 "labels": ["逐日现金余额", "商家主档可用资金余额"],
                 "values": [round(daily_cash, 2), round(float(master_cash), 2)],
                 "sources": ["fin_cashflow_daily.cash_balance", "mch_sellers.cash_balance"],
-                "notice": "两表余额口径不一致，两个数字都需要如实告诉商家，不能任选一个直接下「钱够/不够投」结论",
+                "notice": (caliber.conflict_notice("cash") if caliber else None)
+                          or "两表余额口径不一致，两个数字都需要如实告诉商家，不能任选一个直接下「钱够/不够投」结论",
             })
     dau = daily_dau_stats(cli)
     snap = shop_dau_snapshot(cli)
@@ -222,7 +229,8 @@ def conflict_report(cli: dict) -> list[dict]:
             "labels": ["流量日表按日 MAX 日均 DAU", "商家主档日均 DAU"],
             "values": [round(dau["avg"], 2), snap],
             "sources": ["trf_traffic_daily.dau", "mch_sellers.shop_dau_30d_avg"],
-            "notice": "两个日均 DAU 快照不同，需要一并披露并说明口径来源",
+            "notice": (caliber.conflict_notice("dau") if caliber else None)
+                      or "两个日均 DAU 快照不同，需要一并披露并说明口径来源",
         })
     ad = rows_of(cli, "ad_daily")
     od = rows_of(cli, "orders")
@@ -236,7 +244,8 @@ def conflict_report(cli: dict) -> list[dict]:
                 "labels": ["广告表归因成交/消耗口径", "订单表净成交口径"],
                 "values": [round(ad_attributed, 2), round(order_net, 2)],
                 "sources": ["ad_campaign_daily", "txn_orders_daily"],
-                "notice": "广告表与订单表的归因/净成交口径不一致，TACOS 与付费依赖结论须双数披露并先统一口径",
+                "notice": (caliber.conflict_notice("ad_attribution") if caliber else None)
+                          or "广告表与订单表的归因/净成交口径不一致，TACOS 与付费依赖结论须双数披露并先统一口径",
             })
     gmv_master = prof.get("shop_gmv_30d")
     if od and gmv_master not in (None, ""):
@@ -247,7 +256,8 @@ def conflict_report(cli: dict) -> list[dict]:
                 "labels": ["订单日表累计 GMV", "商家主档近30天 GMV"],
                 "values": [round(order_gmv, 2), round(float(gmv_master), 2)],
                 "sources": ["txn_orders_daily", "mch_sellers.shop_gmv_30d"],
-                "notice": "订单日表与主档快照存在口径差，须说明本次统计统一采用的口径",
+                "notice": (caliber.conflict_notice("gmv") if caliber else None)
+                          or "订单日表与主档快照存在口径差，须说明本次统计统一采用的口径",
             })
     return conflicts
 

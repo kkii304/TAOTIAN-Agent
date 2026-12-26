@@ -259,6 +259,23 @@ Q6 组通过率仅 **2/13**。Q6-001/002/004/011 把多款全列主推且用未�
 
 ---
 
+### P0-11 · 修 Wiki 知识源：表间重合概念、取数标准与统一计算口径（口径单一事实来源）
+
+**用户补充决策**：计算口径错误不能只在渲染层/代码里打补丁，必须从 Wiki 知识源根治——新增 Wiki 说明表与表之间重合概念的关系（避免冲突）、取数标准（什么时候取哪个数）、统一计算口径（避免用错数、算错数）。
+
+**新增 Wiki 页（`vault/40_structured/`，L3 内部口径合同，优先级高于普通 L3 模拟经验、低于 L1 官方规则）**：
+- `SIM-STRUCT-010 数据表重合概念与冲突裁决总表.md`：登记 20 组跨表重合概念（官方立减档位、标价、最低价双线、优惠生效 vs 校验基线、库存快照、周转 vs 覆盖天数、店铺 UV、DAU、会话指标、公私域 UV、成交/GMV/净成交、广告归因、广告消耗、现金余额、退款率、加购收藏事件、CTR/CVR/UV价值、销量、目标净利率、复购），每组标明涉及字段、粒度、权威来源与取数时机、冲突动作与禁止做法；附机器可读 JSON 合同块。
+- `SIM-STRUCT-011 指标粒度、可加性与时间窗口径.md`：六类粒度、可加/非可加字段白名单、按日 MAX / 金额加权 / 先汇总分子分母再相除等去重规则、默认 30 天闭区间与近 7/前 7/上周/最新快照解析、稀疏不补 0 与不可算指标清单。
+- `SIM-STRUCT-012 统一计算口径与取数决策标准.md`：`data_policy` 取数决策树、优惠/真实毛利/保本 ROI/止损线/反向边界/广告加权/库存覆盖与触发/店铺诊断的唯一公式、五类数值来源类型声明（`deterministic` / `wiki_policy` / `experience_benchmark` / `assumption` / `user_premise`）。
+- 同步挂入 `vault/02_来源分级与冲突裁决.md`、`vault/conflicts.md`（新增第 7–9 条具体裁决）与 `vault/00_MOC.md`。
+
+**执行链接入（Wiki 即单一事实来源）**：
+- 新增 `scripts/wiki_caliber.py`：解析三页 Wiki 的 JSON 合同块与 `SIM-STRUCT-002` 档位表，提供 `authoritative_for` / `conflict_notice` / `is_additive` / `official_discount_tier` / `formula` / `check_cli_caliber`。
+- `metric_semantics.py` 的跨行可加性白名单与冲突披露文案改由 Wiki 合同提供；`agent_orchestrator.py` 在 `effective_promos_for_sku`、`build_coupon_list`、`execute()`、`fuse()` 消费口径合同并把 `SIM-STRUCT-010~012` 写入 `developer.citations`；`package_skill.py` 打包新脚本与 `assets/vault` 新页；`SKILL.md` 同步口径铁律。
+- 按新口径修复：官方立减一律按 `sku_master.discount_tier` 解析（禁止取券行冗余 `official_discount_rate` 的 MAX）、已锁定券与最低价校验基线两个布尔独立判断、算价类子意图必取主档 `target_net_margin`（禁止默认 10%）、双线最低价逐款取较小上限、现金冲突双数披露并补当日广告消耗。
+
+**验收**：口径合同三页可由 `wiki_caliber.py` 加载（15 组概念 / 21 可加字段 / 20 条公式），工程门禁 0 异常，S01 探针 ¥3.27 / ¥37.03 / 止损线 6.80 全过，双通道严格通过 24/100 → 30/100，`expected_values` 平均命中率 73.3% → 76.5%。
+
 ## 3. 实施顺序（每阶段独立可回滚）
 
 | 阶段 | 范围 | 交付与验收 |

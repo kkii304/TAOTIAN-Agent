@@ -11,6 +11,7 @@ from datetime import datetime
 
 import agent_orchestrator as orch
 import metric_semantics as ms
+import wiki_caliber as caliber
 from wiki_glossary import explain_terms, render_glossary
 
 GUIDANCE_DOCS = ["RAW-L1-019", "RAW-L1-013", "RAW-L1-014", "RAW-L2-014", "SIM-OPS-001"]
@@ -125,17 +126,19 @@ def block_q2(cli: dict, slots: dict, evidence: dict) -> dict:
                 "suggestions": ["建议先到千牛营销中心确认当期已配置的券和有效期，再把券面额发我，我帮您逐款算。"],
                 "operation": "", "offers": default_offers("Q2")}
     rows = []
-    prices = {str(r.get("sku_id")): float(r.get("list_price") or 0)
-              for r in orch.rows_of(cli, "sku_profit") or orch.rows_of(cli, "sku_list")}
+    sku_all = orch.rows_of(cli, "sku_profit") or orch.rows_of(cli, "sku_list")
+    prices = {str(r.get("sku_id")): float(r.get("list_price") or 0) for r in sku_all}
+    tiers = {str(r.get("sku_id")): str(r.get("discount_tier") or "") for r in sku_all}
     for p in valid:
         scope = str(p.get("sku_scope") or "")
         threshold = float(p.get("threshold") or 0)
         reach = "全店适用" if scope == "全店" else (
             "达门槛" if prices.get(scope, 0) >= threshold else f"未达门槛（标价¥{prices.get(scope, 0):.2f}）")
+        t = caliber.official_discount_tier(tiers.get(scope)) if scope != "全店" else None
         rows.append([p.get("promo_id", "—"), p.get("activity_name", "—"), p.get("coupon_type", "—"),
                      f"¥{float(p.get('face_value') or 0):.0f}", f"¥{threshold:.0f}", scope,
                      "可叠加" if p.get("stackable") else "同级互斥",
-                     f"{float(p.get('official_discount_rate') or 0)*100:.0f}%",
+                     "按SKU档位" + (f"({tiers.get(scope)}={t*100:.0f}%)" if t else ""),
                      "已锁定" if p.get("is_locked") else "未锁定",
                      f"{p.get('valid_from')}~{p.get('valid_to')}", reach])
     tbl = table(["券编号", "所属活动", "券类型", "面额", "使用门槛", "适用商品", "同店能否叠加", "官方立减档位", "锁价", "有效期", "门槛校验"], rows)
@@ -151,18 +154,22 @@ def block_q2(cli: dict, slots: dict, evidence: dict) -> dict:
                       f"最划算的是 {best['sku_id']} 用 {combo_desc}，"
                       f"到手 ¥{best['final_price']:.2f}，真实毛利率 {best['true_margin']*100:.2f}%。")
         crows = [[c["sku_id"], c["shop_coupon"], c["cross_coupon"],
-                  f"{c['official_rate']*100:.0f}%", f"¥{c['final_price']:.2f}",
-                  f"{c['discount_rate']*100:.2f}%", f"{c['true_margin']*100:.2f}%", c["risk"]]
+                  f"{c.get('discount_tier', '')} {c['official_rate']*100:.0f}%", f"¥{c['final_price']:.2f}",
+                  f"{c['discount_rate']*100:.2f}%", f"{c['true_margin']*100:.2f}%",
+                  f"{c['breakeven_roi']:.2f}" if c.get("breakeven_roi") else "—", c["risk"]]
                  for c in combos]
         tbl += ["", "各券组合算下来的到手价如下："] + table(
-            ["商品编号", "店铺级券", "跨店级券", "官方立减", "到手价", "总让利", "真实毛利率", "评估"], crows)
+            ["商品编号", "店铺级券", "跨店级券", "官方立减", "到手价", "总让利", "真实毛利率", "保本ROI", "评估"], crows)
         reason = "因为店铺券、商品券属于同一级，一件商品只能用一张；但可以和跨店满减、官方立减一起平行叠加，所以给您以下几点建议："
         sug.append(f"1. **想给顾客最低价**：{best['sku_id']} 选 {combo_desc}，到手 ¥{best['final_price']:.2f}。")
         if safe:
             best_safe = min(safe, key=lambda c: c["final_price"])
-            sug.append(f"2. **更稳妥的选择**：{len(safe)} 组能保住 8% 以上真实毛利率，其中到手最低的是 ¥{best_safe['final_price']:.2f}（{best_safe['sku_id']}），建议优先用这一档。")
+            sug.append(f"2. **更稳妥的选择**：按模拟经验 8% 可参与线（非平台官方规定），{len(safe)} 组能保住 8% 以上真实毛利率，其中到手最低的是 ¥{best_safe['final_price']:.2f}（{best_safe['sku_id']}），建议优先用这一档。")
         else:
-            sug.append("2. **建议先调整**：目前所有能叠的组合毛利率都不到 8%，最好先调小券面额或上调活动价再报。")
+            sug.append("2. **建议先调整**：按模拟经验 8% 可参与线（非平台官方规定），目前所有能叠的组合毛利率都不到 8%，最好先调小券面额或上调活动价再报。")
+        locked = [p.get("promo_id") for p in valid if p.get("is_locked")]
+        if locked:
+            sug.append(f"3. **已锁定券**：{short_ids(locked)} 仍生效并计入到手价；未覆盖全周期或不计入最低价校验基线，不等于不生效、不计成本。")
     elif with_combos:
         conclusion = f"这次查到 {len(valid)} 张有效券，但没有同时满足圈品和门槛的叠加组合，我先不编一个到手价给您。"
         reason = "因为每张券都有适用商品和最低门槛限制，所以给您以下几点建议："
@@ -182,7 +189,64 @@ def block_q2(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_min_price_dual_line(cli: dict, slots: dict) -> dict:
+    """v2.2 · Wiki SIM-STRUCT-010 #3 / SIM-STRUCT-012：双线最低价红线逐款取较小上限。
+
+    标价线 = 活动标价不高于校验期最低标价；普惠券后价线还需扣官方立减与完整覆盖
+    周期的普惠券，要求券后价不高于最低普惠券后价。券越大、立减越高，券后价线越紧；
+    哪条更严随 SKU 变化，禁止固定断言。
+    """
+    skus = orch.rows_of(cli, "sku_list") or orch.rows_of(cli, "sku_profit")
+    promos, _ = orch.all_effective_promos(cli, slots)
+    hist = orch.rows_of(cli, "price_history")
+    rows, tighter = [], {"标价线": 0, "券后价线": 0}
+    for sku in skus:
+        sid = str(sku.get("sku_id", "—"))
+        lp = float(sku.get("list_price") or 0)
+        mp = float(sku.get("min_list_price_30d") or 0)
+        mc = float(sku.get("min_coupon_price_30d") or 0)
+        cand = [p for p in promos
+                if str(p.get("sku_scope")) in {"全店", sid, ""}
+                and lp >= float(p.get("threshold") or 0)
+                and int(p.get("cover_full_campaign") or 0) == 1]
+        shop = [p for p in cand if p.get("coupon_type") in orch.SHOP_COUPONS]
+        cross = [p for p in cand if p.get("coupon_type") in orch.CROSS_COUPONS]
+        coupon = max((float(p.get("face_value") or 0) for p in shop), default=0.0)
+        cross_v = max((float(p.get("face_value") or 0) for p in cross), default=0.0)
+        rate = caliber.official_discount_tier(sku.get("discount_tier")) or 0.0
+        # 券后价线反推活动标价上限：(最低普惠券后价 + 券 + 跨店满减) ÷ (1 − 官方立减率)
+        cap_coupon = (mc + coupon + cross_v) / (1 - rate) if (mc and (1 - rate) > 0) else None
+        caps = [x for x in (mp or None, cap_coupon) if x]
+        strict = min(caps) if caps else None
+        label = "标价线" if (mp and cap_coupon and mp <= cap_coupon) else (
+            "券后价线" if cap_coupon else "标价线")
+        tighter[label] += 1
+        dmin = min((float(r.get("universal_coupon_price") or 0) for r in hist
+                    if str(r.get("sku_id")) == sid and float(r.get("universal_coupon_price") or 0) > 0), default=None)
+        diff = "主档基线与逐日明细不一致" if (mc and dmin and abs(mc - dmin) > 0.01) else "一致"
+        rows.append([sid, f"¥{mp:.2f}" if mp else "—",
+                     f"¥{cap_coupon:.2f}" if cap_coupon else "—",
+                     f"¥{strict:.2f}" if strict else "—", label, diff])
+    conclusion = ("不能预先说哪条在所有商品上都更严：标价线只看活动标价不高于校验期最低标价，"
+                  "普惠券后价线还要扣官方立减和完整覆盖周期的普惠券；券越大、立减越高，券后价线越容易收紧，"
+                  "最终逐款取两条线分别算出的活动价上限中的较小值。")
+    tbl = table(["商品编号", "最低标价线", "券后价线反推标价上限", "最终可取上限", "本款更紧的线", "基线核对"], rows)
+    return {
+        "conclusion": conclusion,
+        "data_lead": "逐款按两条红线分别反推如下：",
+        "table": tbl,
+        "reason": "下面把两条线分开算，再按较小者收口：",
+        "suggestions": [
+            "1. 逐款按「最终可取上限」设活动标价，不要只盯其中一条线。",
+            "2. 若某款券与官方立减后仍跌破最低普惠券后价，先缩券或上调标价，再报活动。",
+        ],
+        "operation": "", "offers": default_offers("Q3"),
+    }
+
+
 def block_q3(cli: dict, slots: dict, evidence: dict) -> dict:
+    if "min_price_dual_line" in slots["sub_intents"]:
+        return block_min_price_dual_line(cli, slots)
     calc = evidence["calc"]
     pricing = calc.get("pricing", {})
     if "stack_breakdown" not in pricing:
@@ -1049,8 +1113,11 @@ def block_q7(cli: dict, slots: dict) -> dict:
             cash_line = f"逐日现金表最近结算日余额 ¥{daily_cash:.2f}"
             if "cash" in conflicts:
                 c = conflicts["cash"]
-                cash_line += f"，商家主档可用资金 ¥{c['values'][1]:.2f}（两表口径不一致，不能任选一个直接判断钱够不够投）"
-            parts.append(f"{cash_line}、在途应收 ¥{float(latest.get('receivable_in_transit') or 0):.2f}")
+                cash_line += (f"，商家主档可用资金 ¥{c['values'][1]:.2f}"
+                              "（逐日现金表按结算日连续记录，足够反映逐日回款，但主档可用资金与之冲突；"
+                              "两数都报，先统一口径，统一前不对投放金额作承诺）")
+            parts.append(f"{cash_line}、在途应收 ¥{float(latest.get('receivable_in_transit') or 0):.2f}"
+                         f"、当日广告消耗 ¥{float(latest.get('ad_spend') or 0):.2f}")
             leads.append("以下是您店铺的回款和资金情况：")
             cash_rows = [["统计日", latest.get("stat_date", "—")],
                          ["结算金额", f"¥{float(latest.get('settlement_amount') or 0):.2f}"],
@@ -1058,9 +1125,10 @@ def block_q7(cli: dict, slots: dict) -> dict:
             if "cash" in conflicts:
                 cash_rows.append(["主档可用资金余额", f"¥{conflicts['cash']['values'][1]:.2f}"])
             cash_rows += [["在途应收", f"¥{float(latest.get('receivable_in_transit') or 0):.2f}"],
+                          ["当日广告消耗", f"¥{float(latest.get('ad_spend') or 0):.2f}"],
                           ["结算周期(天)", latest.get("settlement_cycle_days", "—")]]
             tables.append(table(["指标", "数值"], cash_rows))
-            sug.append("2. 备货和加预算前先留出在途应收的时间差，并把逐日现金与主档余额两个口径核对一致，别把还没回笼的钱算进可用现金。")
+            sug.append("2. 备货和加预算前先留出结算周期与在途应收的时间差，并把逐日现金与主档余额两个口径核对一致，别把还没回笼的钱算进可用现金。")
     if "compliance" in si or "shop_score" in si:
         c = next(iter(orch.rows_of(cli, "compliance")), {})
         if c:
@@ -1595,6 +1663,8 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         add("Q2", block_dual_registration())
     elif "historical_reuse" in si:
         add("Q2", block_historical_reuse())
+    elif "min_price_dual_line" in si:
+        add("Q3", block_min_price_dual_line(cli, slots))
     elif "uv_value" in si:
         add("Q7", block_uv_value(cli, slots))
     elif "traffic_term" in si and "Q7" in scenes and re.search(

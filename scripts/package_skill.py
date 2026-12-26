@@ -18,7 +18,7 @@ SCRIPTS = [
     "agent_orchestrator.py", "context_resolver.py", "wiki_retrieve.py",
     "wiki_glossary.py", "merchant_reply.py", "mysql_cli.py",
     "phase3_schema.py", "pricing_calc.py",
-    "metric_semantics.py", "reply_guard.py",
+    "metric_semantics.py", "reply_guard.py", "wiki_caliber.py",
 ]
 
 # 打包副本中的路径补丁：指向 Skill 自身的 assets/ 目录
@@ -42,6 +42,12 @@ PATCHES = {
          'CONCEPT_DIR = ROOT / "assets" / "vault" / "50_concepts"'),
         ('(ROOT / "vault").rglob("*.md")',
          '(ROOT / "assets" / "vault").rglob("*.md")'),
+    ],
+    "wiki_caliber.py": [
+        ('ROOT = Path(__file__).resolve().parents[3]',
+         'ROOT = Path(__file__).resolve().parents[1]'),
+        ('CONTRACT_DIR = ROOT / "vault" / "40_structured"',
+         'CONTRACT_DIR = ROOT / "assets" / "vault" / "40_structured"'),
     ],
     "mysql_cli.py": [
         ('ROOT / "data" / "taotian_demo.db"',
