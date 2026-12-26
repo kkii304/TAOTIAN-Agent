@@ -131,6 +131,8 @@ PARAM_RATE_KEYS = {"official_discount_rate", "platform_fee_rate", "target_net_ma
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
     *[("Q1", name, pat) for name, pat in Q1_TOPIC_RULES],
+    ("Q7", "full_funnel_diagnosis", r"(流量结构与转化漏斗的完整诊断|完整诊断)"),
+    ("Q6", "campaign_tiering", r"(大促报品分层|报品分层策略|分层策略怎么定)"),
     ("Q7", "traffic_funnel", r"(漏斗|流量结构|流量涨了.{0,8}成交没涨|转化漏斗|完整诊断|流量.*成交.*定位)"),
     ("Q2", "coupon_exposure", r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)"),
     ("Q1", "coupon_policy",
@@ -168,6 +170,8 @@ SUB_INTENT_RULES = [
     ("Q4", "replenish_trigger", r"(掉到多少|补货点|补货触发|触发线|库存掉到|多久补一次)"),
     ("Q4", "replenish_quantity", r"(备多少货|该备多少|备货件数|新增采购|补多少|备货量)"),
     ("Q4", "stock_table", r"(断货|周转|库存|滞销|缺货|售罄)"),
+    ("Q4", "clearance_price_check", r"(滞销清仓款价|会跌破保本线|清仓.*保本线)"),
+    ("Q4", "campaign_stock_cash", r"(连档.{0,8}备货|资金占用怎么算)"),
     ("Q4", "stock_advice", r"(备货|补货|备多少|安全库存|优先补)"),
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
@@ -203,6 +207,9 @@ SUB_INTENT_RULES = [
 # 各子意图真正需要依赖的 metric（用于渲染与计算聚焦）
 SUB_INTENT_METRICS = {
     "traffic_funnel": ["traffic", "orders"],
+    "full_funnel_diagnosis": ["traffic", "orders", "seller_profile", "sku_list", "inventory",
+                              "ad_daily", "content_daily", "live_daily", "customer_summary", "compliance"],
+    "campaign_tiering": ["sku_profit", "sku_list", "promo_config", "seller_profile", "inventory"],
     "coupon_exposure": ["sku_profit", "promo_config"],
     "coupon_threshold": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     "parallel_discount_explain": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
@@ -218,6 +225,8 @@ SUB_INTENT_METRICS = {
     "breakeven": ["sku_profit", "seller_profile"],
     "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
     "stock_table": ["inventory", "sku_list", "seller_profile", "promo_config"],
+    "clearance_price_check": ["sku_profit", "sku_list", "promo_config", "seller_profile", "price_history"],
+    "campaign_stock_cash": ["sku_profit", "sku_list", "cashflow", "seller_profile", "inventory"],
     "stock_advice": ["inventory", "orders", "sku_list"],
     "live": ["live_daily", "sku_profit"],
     "material": ["content_daily", "traffic"],
@@ -278,7 +287,8 @@ DATA_REQUIRED_INTENTS = DATA_POLICY_REQUIRED_INTENTS - PURE_RULE_INTENTS
 COARSE_INTENTS_BY_SCENE = {"Q4": {"stock_table", "stock_advice"},
                            "Q5": {"ad_plan", "traffic_diag"},
                            "Q2": {"stack_rule"},
-                           "Q7": {"traffic_diag"}}
+                           "Q6": {"product_table"},
+                           "Q7": {"traffic_diag", "traffic_funnel"}}
 FINE_INTENTS = {
     "replenish_quantity", "replenish_trigger", "activity_stock_rule",
     "return_adjusted_stock", "stockout_diagnosis", "purchase_limit_rule",
@@ -286,6 +296,7 @@ FINE_INTENTS = {
     "metric_definition", "ad_budget_split", "ad_budget_ceiling",
     "ad_fee_health", "ad_phase_budget", "ad_roi_decision", "uv_value",
     "dual_registration", "historical_reuse",
+    "campaign_tiering", "full_funnel_diagnosis",
 }
 # 答案合同模板：子意图 -> (answer_type, object_scope, required_claims, forbidden_objects, calc_ids)
 CONTRACT_SPECS = {
@@ -606,6 +617,22 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     elif re.search(r"(满减券和官方立减叠加后|实际让利为什么比预算高|让利比预算高|为什么多让利)", query):
         scenes, sub_intents = ["Q2"], ["parallel_discount_explain"]
         q1_topic_pure = None
+    elif re.search(r"(滞销清仓款价|会跌破保本线|清仓.*保本线)", query):
+        scenes, sub_intents = ["Q4"], ["clearance_price_check"]
+        q1_topic_pure = None
+    elif re.search(r"(连档.{0,8}备货|资金占用怎么算)", query):
+        scenes, sub_intents = ["Q4"], ["campaign_stock_cash"]
+        q1_topic_pure = None
+    elif re.search(r"(大促报品分层|报品分层策略|分层策略怎么定)", query):
+        scenes, sub_intents = ["Q6"], ["campaign_tiering"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(流量结构与转化漏斗的完整诊断|完整诊断)", query):
+        scenes, sub_intents = ["Q7"], ["full_funnel_diagnosis"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
 
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())

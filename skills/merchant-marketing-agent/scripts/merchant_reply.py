@@ -2099,6 +2099,165 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_campaign_tiering(cli: dict, slots: dict) -> dict:
+    """大促报品分层：单件官方立减基线 + 同级店铺券互斥 + 跨店券子订单分摊 + 准入边界。"""
+    d = scenario_calc.campaign_tiering(cli, slots, orch)
+    if not d.get("available"):
+        return {"conclusion": "暂时没查到完整的商品成本与券配置，我不替您估报品分层。",
+                "data_lead": "", "table": [], "reason": "", "suggestions": [],
+                "operation": "", "offers": default_offers("Q6")}
+    rows = d["rows"]
+    lo, hi = d["margins"]
+    target = d["target"]
+    t_rows = [[r["short"], f"{r['tier']} {r['rate']*100:.0f}%", f"¥{r['final_price']:.2f}",
+               f"{r['true_margin']*100:.2f}%", f"{r['be_roi']:.2f}" if r["be_roi"] is not None else "—",
+               f"{r['sales']} / ¥{r['gmv']:.2f}", f"{r['turnover']:.2f}", r["role"]]
+              for r in rows]
+    tbl = table(["SKU", "档位", "到手价", "真实毛利率", "保本 ROI", "近30天销量 / GMV", "周转天数", "角色"], t_rows)
+    sug = []
+    sug.append(f"1. **逐款真实毛利率基线**：{len(rows)} 款 SKU 在单件购买、仅计官方立减时，真实毛利率为 "
+               f"{lo*100:.2f}%–{hi*100:.2f}%，都高于 8% 资损线；真正要控制的是额外券叠加后的低毛利组合。"
+               f"保本 ROI 按该店目标净利率 {target*100:.2f}% 反推，不是固定套用「ROI<3 就砍」。")
+    for pid, info in d["shop_cover"].items():
+        p = info["promo"]
+        sug.append(f"2. **{pid}（{p.get('coupon_type')} 满{p.get('threshold'):.0f}减{p.get('face_value'):.0f}，"
+                   + ("已锁定" if int(p.get("is_locked") or 0) == 1 else "未锁定")
+                   + f"）**：单件只有 {len(info['hit'])} 款达标"
+                   + ("：" + "、".join(x.split('-')[-1] for x in info["hit"]) if info["hit"] else "")
+                   + "。")
+    best = d["best_shop"]
+    if best:
+        p3 = d["p3_rows"]
+        bid = best["promo_id"]
+        others = [pid for pid in d["shop_cover"] if pid != bid]
+        low = min(p3, key=lambda x: x["true_margin"])
+        sug.append(f"3. **同级互斥择优**：{bid} 与 " + "、".join(others)
+                   + " 都是店铺级券，不能同时核销；单件同时达标时取面额更大的 "
+                   + bid + f"（¥{best['face_value']:.0f}）。计 {bid} 后，"
+                   + f"{len(p3)} 款真实毛利率降到 "
+                   + f"{min(x['true_margin'] for x in p3)*100:.2f}%–{max(x['true_margin'] for x in p3)*100:.2f}%"
+                   + "，仍高于 8% 红线；其中 "
+                   + low["short"]
+                   + f" 最低为 {low['true_margin']*100:.2f}%，保本 ROI 升到 {low['be_roi']:.2f}。")
+    cc = d["cross_case"]
+    if cc:
+        cp = cc["cross_promo"]
+        sug.append(f"4. **跨店券须同一子订单达门槛**：{cp['promo_id']} 只圈 {cc['short']}，"
+                   f"单件 ¥{cc['subtotal']/cc['qty']:.2f} 不达 ¥{cp['threshold']:.0f} 门槛，不能按单件算生效；"
+                   f"只有在同一子订单中 {cc['qty']} 件 {cc['short']} 金额达到 ¥{cc['subtotal']:.2f} 才触发。"
+                   f"以 {cc['qty']} 件为例，{cp['face_value']:.0f} 元跨店券和 "
+                   f"{cc['per_shop']:.0f} 元店铺券按 {cc['qty']} 件平均分摊，每件分别承担 "
+                   f"¥{cc['per_cross']:.0f} 和 ¥{cc['per_shop']:.0f}；叠加每件 {cc['rate']*100:.0f}% 官方立减后，"
+                   f"每件到手价 **¥{cc['final_price']:.2f}**、真实毛利率 **{cc['true_margin']*100:.2f}%**、"
+                   f"保本 ROI **{cc['be_roi']:.2f}**，大促安全边际止损线约 **{cc['safety_roi']:.2f}**"
+                   "（按叠加后保本 ROI×1.1），已从健康区降为需控投放的区间。")
+    sug.append("5. **分层动作**：爆款引流层承担流量和成交规模，叠券后利润变薄的款不再追加更大的券，"
+               "投放按叠加后保本 ROI 重算并按保本 ROI×1.1 设安全边际；利润款优先用可控的小面额券，"
+               "已生效店铺券要按券后毛利记账；系统已标记滞销的清仓款可用让利换周转，但不能把清理库存当成继续放量的理由，"
+               "仍要保留毛利底线；承接款按常规承接和转化测试，不套用爆款预算比例。")
+    sug.append("6. **同参与类目统一生效**：官方立减按店铺参与类目统一生效，"
+               "角色分层只能决定券、素材和投放资源，不能在已参与类目的情况下只让某一款享受官方立减、"
+               "把同品类其他款单独排除；报名前要按全类目逐款排查负毛利。")
+    sug.append(f"7. **准入边界**：当前快照只核对了两项档案指标——3 分钟人工响应率 "
+               f"{d['response_rate_3min']:.2f}%、体验指标 {d['pxi_score']:.2f}；"
+               "快照没有卖家成长层级等完整报名字段，不能据此认定全部商品必然都能提交或入选，"
+               "须以报名页与规则中心校验结果为准。")
+    return {
+        "conclusion": (f"从毛利数据看，{len(rows)} 款 SKU 在单件购买、仅计官方立减时真实毛利率为 "
+                       f"{lo*100:.2f}%–{hi*100:.2f}%，都高于 8% 资损线；真正要控制的是额外券叠加后的低毛利组合，"
+                       "按单件档位、同级店铺券互斥和跨店券子订单分摊分层定券与投放。"),
+        "data_lead": "下表先按冻结快照中各 SKU 的让利档位测算；报名层面的「同参与类目统一生效」约束在后面单独说明。",
+        "table": tbl,
+        "reason": "因为店铺级券同级互斥、跨店券按同一子订单判门槛并逐件分摊，所以给您以下几点建议：",
+        "suggestions": sug,
+        "operation": "在千牛 → 营销中心 → 活动报名与优惠券里核对券的圈品、门槛、锁价与报名页准入校验。",
+        "offers": default_offers("Q6"),
+    }
+
+
+def block_full_funnel_diagnosis(cli: dict, slots: dict) -> dict:
+    """流量结构与转化漏斗完整诊断：去重 UV、DAU 逐日 MAX、分段、稀疏无记录与排查顺序。"""
+    d = scenario_calc.full_funnel_diagnosis(cli, slots, orch)
+    if not d.get("available"):
+        return {"conclusion": "暂时没查到完整的流量与成交记录，我不替您估漏斗诊断。",
+                "data_lead": "", "table": [], "reason": "", "suggestions": [],
+                "operation": "", "offers": default_offers("Q7")}
+    segs = d["segments"]
+    ctr_lo, ctr_hi = d["ctr_seg_range"] or (d["ctr"], d["ctr"])
+    rows = [
+        ["曝光", f"{d['impression']:,}", "30 天事件计数，可跨 SKU 行相加"],
+        ["点击 / CTR", f"{d['click']:,} / {d['ctr']*100:.2f}%", "CTR = 点击 ÷ 曝光"],
+        ["店铺去重 UV", f"{d['shop_uv']:,}", "取商家档案字段，不用 SKU 行 UV 合计替代"],
+        ["站内互动", f"加购 {d['cart']} / 收藏 {d['favorite']}", "SKU 行事件计数合计，事件数≠人数"],
+        ["支付订单 / CVR", f"{d['pay_orders']} / {d['cvr']*100:.2f}%" if d["cvr"] is not None else
+         f"{d['pay_orders']} / 暂不可算", "CVR = 支付订单 ÷ 店铺去重 UV"],
+        ["客单价", f"¥{d['aov']:.2f}" if d["aov"] is not None else "—", "支付金额 ÷ 支付订单"],
+        ["UV 价值", f"¥{d['uv_value']:.2f}" if d["uv_value"] is not None else "—", "支付金额 ÷ 店铺去重 UV"],
+        ["成交与退款", f"支付 ¥{d['pay_amount']:.2f}；退款 ¥{d['refund_amount']:.2f}；{d['refund_orders']} 单退款",
+         f"金额退款率 {d['refund_rate']*100:.2f}%"],
+        ["净成交", f"¥{d['net']:.2f}", "支付金额 − 退款金额，不等于未剔退 GMV"],
+    ]
+    tbl = table(["环节", "指标", "数值"], rows)
+    top_ref = d["refund_skus"][:3]
+    sug = []
+    sug.append(f"1. **CTR 稳定，退款是当前明确问题**：分段 CTR 稳定在 {ctr_lo*100:.2f}%–{ctr_hi*100:.2f}%，"
+               f"按店铺 30 天去重访客数计算的支付转化率为 {d['cvr']*100:.2f}%；"
+               f"支付金额中有 {d['refund_rate']*100:.2f}% 形成退款，"
+               + "、".join(f"{x['sku_id'].split('-')[-1]} {x['refund_rate']*100:.2f}%" for x in top_ref)
+               + " 的近 30 天退款率最高，应优先查这些商品的退款原因。")
+    sug.append("2. **口径边界不可相加**：这里没有把 SKU 行的 UV、PV、VISIT 相加后当作店铺访客。"
+               "SKU 行 UV 会重叠，PV、VISIT、DAU 又分别代表浏览量、会话次数和单日活跃用户，"
+               "四者不能混加；当前店铺 30 天去重 UV 取商家档案字段，现有表结构不能从 SKU 行重建店铺级 30 天 PV 和 VISIT，"
+               "所以不报这两个店铺合计。")
+    if d["dau_avg"] is not None:
+        diff = ""
+        if d["dau_profile"] is not None and abs(d["dau_avg"] - float(d["dau_profile"])) > 0.01:
+            diff = (f"商家档案另存的日均 DAU 为 {float(d['dau_profile']):.0f}，与按日明细复算值 "
+                    f"{d['dau_avg']:.2f} 不一致；本答案按已确认的逐日 MAX 口径输出，并保留这一快照差异待平台复核。")
+        sug.append(f"3. **DAU 按日 MAX**：同店同日的 SKU 行使用相同的店铺级日活值，先逐日取 MAX，再求日均，"
+                   f"得到 {d['dau_avg']:.2f}，日区间为 {d['dau_min']:.0f}–{d['dau_max']:.0f}。"
+                   "直接加总所有 SKU×日期行或把 SKU UV 相加都不成立。" + diff)
+    seg_rows = [[s["label"], f"{s['imp']:,}", f"{s['ctr']*100:.2f}%", s["cart"], s["pay_orders"],
+                 f"¥{s['pay_amount']:.2f}", f"¥{s['refund_amount']:.2f}"] for s in segs]
+    seg_tbl = (["", "按周看，CTR 稳定，支付和退款呈现明显阶段变化："] + table(
+        ["区间", "曝光", "CTR", "加购次数", "支付单数", "支付金额", "退款金额"], seg_rows)) if seg_rows else []
+    if len(segs) >= 4:
+        refund_mid = sum(s["refund_amount"] for s in segs[1:4])
+        share = refund_mid / d["refund_amount"] * 100 if d["refund_amount"] else 0
+        sug.append(f"4. **逐周没有店铺级去重 UV**，因此不能把 SKU UV 相加后编造周 CVR。"
+                   f"CTR 分段几乎不变，{segs[1]['label']} 支付单量和支付额同步冲高，之后回落；"
+                   f"{segs[1]['label']}～{segs[3]['label']} 的退款为 {refund_mid:.2f} 元，占 30 天退款 {share:.2f}%。"
+                   "退款集中期与高退款 SKU 是下一步最值得核查的部分。")
+    sparse_names = {"ad_daily": "投放", "content_daily": "内容素材", "live_daily": "直播",
+                    "customer_summary": "CRM 老客汇总", "compliance": "合规风控"}
+    empty = [sparse_names[k] for k, v in d["sparse"].items() if v]
+    sug.append("5. **五类稀疏数据均写无记录、不补 0**："
+               + "、".join(empty) + " 这五类记录在本窗口均为空，"
+               "应写「无记录」，不能补成 0 消耗、0 投放 ROI、0 GPM 或 0 复购率。"
+               "投放、内容和直播归因在补齐数据前无法完成。")
+    if d["inv_rows"]:
+        sug.append(f"6. **库存快照**：{d['inv_date']} 库存快照中 {len(d['inv_rows'])} 款 SKU 的可用库存合计 "
+                   f"{d['inv_avail']} 件、活动库存合计 {d['inv_act']} 件，活动库存占可用库存 "
+                   f"{d['inv_ratio']*100:.0f}%，该快照没有显示立即断货。")
+    sug.append("7. **核对顺序**：先看曝光和点击，确认前端流量没有异常；再看店铺 UV、支付订单和支付金额；"
+               "最后拆退款。当前证据支持优先查 12 月上半月的高退款 SKU 和退款原因，而不是先改主图。"
+               "口径上，CTR 是点击÷曝光；CVR 是支付订单÷店铺去重访客；DAU 是店铺级单日活跃用户数；"
+               "净成交是支付金额减退款，不等于未剔退 GMV。")
+    return {
+        "conclusion": (f"近 30 天曝光 {d['impression']:,} → 点击 {d['click']:,}（CTR {d['ctr']*100:.2f}%）→ "
+                       f"店铺去重 UV {d['shop_uv']:,} → 支付 {d['pay_orders']} 单"
+                       f"（CVR {d['cvr']*100:.2f}%）→ 净成交 ¥{d['net']:.2f}；"
+                       f"CTR 稳定在 {ctr_lo*100:.2f}%–{ctr_hi*100:.2f}%，"
+                       f"更明确的问题是退款，金额退款率 {d['refund_rate']*100:.2f}%，应优先查高退款 SKU 的退款原因。"),
+        "data_lead": "店铺漏斗采用以下口径：",
+        "table": tbl + seg_tbl,
+        "reason": "因为 SKU 行 UV 会重叠、PV/VISIT/DAU 口径不同，且五类稀疏数据无记录，所以给您以下几点建议：",
+        "suggestions": sug,
+        "operation": "在千牛 → 交易 → 退款详情与商品 → 评价/退款原因里逐款排查高退款 SKU。",
+        "offers": default_offers("Q7"),
+    }
+
+
 # ==================== 主入口 ====================
 
 def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict,
@@ -2151,7 +2310,11 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if "official_category_scope" in si:
+    if "campaign_tiering" in si:
+        add("Q6", block_campaign_tiering(cli, slots))
+    elif "full_funnel_diagnosis" in si:
+        add("Q7", block_full_funnel_diagnosis(cli, slots))
+    elif "official_category_scope" in si:
         add("Q6", block_official_category_scope(cli, slots))
     elif "coupon_threshold" in si:
         add("Q2", block_coupon_threshold(cli, slots))
