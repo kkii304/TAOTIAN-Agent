@@ -535,53 +535,79 @@ def pick_sku(slots: dict, cli: dict, prefer_coupon_sku: bool = False) -> dict | 
     return sku_rows[0]
 
 
-def assemble_case(slots: dict, cli: dict) -> dict:
-    """从 CLI 结果组装计算输入；query 未给面额时优先读有效期内券，缺字段不默认填充。"""
-    profile = next(iter(rows_of(cli, "seller_profile")), {})
-    combine = bool({"combo_calc", "coupon_list"} & set(slots["sub_intents"]))
-    sku = pick_sku(slots, cli, prefer_coupon_sku=combine)
-    if not sku:
-        return {"available": False, "missing_fields": ["sku_master"],
-                "handling": "未取到商品数据，无法计算，禁止默认填充"}
+def effective_promos_for_sku(cli: dict, slots: dict, sku: dict) -> dict:
+    """v2 · P0-2：逐 SKU 汇总实际生效优惠（有效期内达门槛 + 已锁定券 + 官方立减档位）。
 
+    禁止把 0 优惠基线当作券后真实毛利；店铺级券同级互斥取最优，
+    跨店级与官方立减平行叠加，已锁定记录无条件计入。
+    """
+    promos, _ = valid_promos(cli, slots)
+    all_promos = rows_of(cli, "promo_config")
+    locked = [p for p in all_promos
+              if int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定"]
+    seen, merged = set(), []
+    for p in locked + promos:
+        pid = p.get("promo_id") or id(p)
+        if pid not in seen:
+            seen.add(pid)
+            merged.append(p)
+    price = float(sku["list_price"])
+    sku_id = str(sku["sku_id"])
+    cand = [p for p in merged
+            if str(p.get("sku_scope")) in {"全店", sku_id, ""}
+            and price >= float(p.get("threshold") or 0)]
+    shop = [p for p in cand if p.get("coupon_type") in SHOP_COUPONS]
+    cross = [p for p in cand if p.get("coupon_type") in CROSS_COUPONS]
+    best_shop = max(shop, key=lambda p: float(p.get("face_value") or 0)) if shop else None
+    best_cross = max(cross, key=lambda p: float(p.get("face_value") or 0)) if cross else None
+    rates = [float(p.get("official_discount_rate") or 0) for p in merged
+             if float(p.get("official_discount_rate") or 0) > 0]
+    official_rate = max(rates) if rates else 0.0
+    return {
+        "store_coupon": float(best_shop.get("face_value") or 0) if best_shop else 0.0,
+        "cross_store_discount": float(best_cross.get("face_value") or 0) if best_cross else 0.0,
+        "official_discount_rate": official_rate,
+        "locked_promos": [p.get("promo_id") for p in cand
+                          if int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定"],
+        "candidate_promos": [p.get("promo_id") for p in cand],
+        "source": "prm_promo_config 有效期内达门槛券 + 已锁定券 + 官方立减档位",
+    }
+
+
+def _case_from_sku(slots: dict, cli: dict, sku: dict) -> dict:
+    """由单个 SKU 组装定价计算输入；显式题面参数优先，其余取真实生效优惠。"""
     q = slots["raw_query"]
+    profile = next(iter(rows_of(cli, "seller_profile")), {})
     case = {
         "list_price": sku["list_price"], "cost_price": sku["cost_price"],
         "platform_fee_rate": sku["platform_fee_rate"],
         "fulfillment_cost": sku["fulfillment_cost"],
         "return_loss_per_order": sku["return_loss_per_order"],
-        "target_net_margin": profile.get("target_net_margin", 0.10),
         "refund_rate": sku.get("refund_rate_30d", 0.0),
         "replenish_lead_days": sku.get("replenish_lead_days"),
     }
+    # v2 · P1-6：删除 target_net_margin=0.10 静默兜底，缺值留给 pricing_calc 报 missing_fields
+    if profile.get("target_net_margin") not in (None, ""):
+        case["target_net_margin"] = float(profile["target_net_margin"])
     m_rate = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:官方立减|立减)", q)
     m_coupon = re.search(r"(\d+(?:\.\d+)?)\s*元\s*(?:店铺券|商品券|券)", q)
     m_cross = re.search(r"(\d+(?:\.\d+)?)\s*元\s*(?:跨店满减|满减)", q)
     source = "query 显式参数"
+    # v2 · P0-2：所有涉及店铺经营数据的算价场景均读取实际生效优惠，不再限定 combo_calc/coupon_list
+    eff = effective_promos_for_sku(cli, slots, sku)
+    case["store_coupon"] = eff["store_coupon"]
+    case["cross_store_discount"] = eff["cross_store_discount"]
+    case["official_discount_rate"] = eff["official_discount_rate"]
+    source = eff["source"]
     if m_rate:
         case["official_discount_rate"] = float(m_rate.group(1)) / 100
+        source = "query 显式参数（叠加已锁定券）"
     if m_coupon:
         case["store_coupon"] = float(m_coupon.group(1))
+        source = "query 显式参数（叠加已锁定券）"
     if m_cross:
         case["cross_store_discount"] = float(m_cross.group(1))
-    # query 未显式给券面额时，从 prm_promo_config 取该 SKU 可用的最优店铺券 + 跨店券
-    if combine and not (m_coupon or m_cross or m_rate):
-        promos, _ = valid_promos(cli, slots)
-        price = float(sku["list_price"])
-        cand = [p for p in promos
-                if str(p.get("sku_scope")) in {"全店", str(sku["sku_id"])}
-                and price >= float(p.get("threshold") or 0)]
-        shop = [p for p in cand if p.get("coupon_type") in SHOP_COUPONS]
-        cross = [p for p in cand if p.get("coupon_type") in CROSS_COUPONS]
-        if shop:
-            best = max(shop, key=lambda p: float(p.get("face_value") or 0))
-            case["store_coupon"] = float(best.get("face_value") or 0)
-        if cross:
-            best_c = max(cross, key=lambda p: float(p.get("face_value") or 0))
-            case["cross_store_discount"] = float(best_c.get("face_value") or 0)
-        if not m_rate and cand:
-            case["official_discount_rate"] = float(cand[0].get("official_discount_rate") or 0)
-        source = "prm_promo_config 有效期内最优合法券组合（按叠加矩阵判互斥）"
+        source = "query 显式参数（叠加已锁定券）"
     m_days = re.search(r"(\d+)\s*天", q)
     if m_days:
         case["activity_days"] = int(m_days.group(1))
@@ -591,7 +617,6 @@ def assemble_case(slots: dict, cli: dict) -> dict:
     m_tnm = re.search(r"目标净利率\s*(\d+(?:\.\d+)?)\s*%", q)
     if m_tnm:
         case["target_net_margin"] = float(m_tnm.group(1)) / 100
-
     orders = rows_of(cli, "orders")
     if orders:
         days = len({r.get("stat_date") for r in orders}) or 30
@@ -599,8 +624,34 @@ def assemble_case(slots: dict, cli: dict) -> dict:
     ad = rows_of(cli, "ad_daily")
     if ad and ad[0].get("roi_effective") is not None:
         case["roi_effective"] = ad[0]["roi_effective"]
-    return {"available": True, "case": case, "sku_id": sku["sku_id"],
-            "discount_source": source}
+    return {"case": case, "sku_id": sku["sku_id"], "discount_source": source,
+            "candidate_promos": eff["candidate_promos"], "locked_promos": eff["locked_promos"]}
+
+
+def assemble_case(slots: dict, cli: dict) -> dict:
+    """从 CLI 结果组装计算输入；query 未给面额时读实际生效优惠，缺字段不默认填充。"""
+    combine = bool({"combo_calc", "coupon_list"} & set(slots["sub_intents"]))
+    sku = pick_sku(slots, cli, prefer_coupon_sku=combine)
+    if not sku:
+        return {"available": False, "missing_fields": ["sku_master"],
+                "handling": "未取到商品数据，无法计算，禁止默认填充"}
+    built = _case_from_sku(slots, cli, sku)
+    return {"available": True, **built}
+
+
+def assemble_cases(slots: dict, cli: dict) -> dict:
+    """v2 · P0-4：题目指定全量对象时，对每个 SKU 逐项组装并交给 calc_batch 全量枚举。"""
+    sku_rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
+    if slots["sku_ids"]:
+        sku_rows = [r for r in sku_rows if r.get("sku_id") in slots["sku_ids"]]
+    if not sku_rows:
+        return {"available": False, "cases": [], "missing_fields": ["sku_master"]}
+    cases = []
+    for sku in sku_rows:
+        built = _case_from_sku(slots, cli, sku)
+        cases.append({"sku_id": built["sku_id"], **built["case"]})
+    return {"available": True, "cases": cases,
+            "enumeration_expected": len(sku_rows)}
 
 
 def run_calc(case_bundle: dict) -> dict:
@@ -614,8 +665,12 @@ def run_calc(case_bundle: dict) -> dict:
         if not r["ok"]:
             return {"available": False, "error": r["error"]}
         out = json.loads(r["stdout"])
-        out["sku_id"] = case_bundle["sku_id"]
-        out["discount_source"] = case_bundle.get("discount_source", "")
+        if case_bundle.get("sku_id"):
+            out["sku_id"] = case_bundle["sku_id"]
+        if case_bundle.get("discount_source"):
+            out["discount_source"] = case_bundle["discount_source"]
+        if case_bundle.get("enumeration_expected") is not None:
+            out["enumeration_expected"] = case_bundle["enumeration_expected"]
         return out
     except (json.JSONDecodeError, TypeError) as e:
         return {"available": False, "error": str(e)}
@@ -651,10 +706,23 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
         calc = run_calc({"available": True, "case": slots["param_case"],
                          "sku_id": "自含参数算例", "discount_source": "问题显式参数"})
     elif slots["seller_id"] and (CALC_SCENES & set(slots["scenes"])):
-        calc = run_calc(assemble_case(slots, cli))
+        if needs_full_enumeration(slots):
+            calc = run_calc(assemble_cases(slots, cli))
+        else:
+            calc = run_calc(assemble_case(slots, cli))
     else:
         calc = {"available": False, "reason": "命中场景无需确定性计算或缺少商家身份"}
     return {"wiki": wiki_hits, "cli": cli, "calc": calc}
+
+
+def needs_full_enumeration(slots: dict) -> bool:
+    """v2 · P0-4：题目明确要求逐款/全量对象时，禁止只算首个 SKU 或自选示例款。"""
+    q = slots["raw_query"]
+    if re.search(r"逐款|逐项|每款|每个\s*SKU|全部(?:商品|款|SKU)|各款|所有(?:商品|款|SKU)|"
+                 r"[四五六七八九十\d]+\s*款|列全|分别算|一款不落", q, re.I):
+        return True
+    return bool({"product_table", "price_floor", "stock_table"} & set(slots["sub_intents"])) and \
+        not slots["sku_ids"]
 
 
 def query_coverage(query: str, hits: list) -> float:
@@ -957,8 +1025,8 @@ def build_traffic_table(cli: dict) -> list[str]:
               r.get("click", "—"), r.get("ctr", "—"), r.get("cvr", "—"),
               r.get("public_uv", "—"), r.get("private_uv", "—"), r.get("uv_value", "—")]
              for r in rows[:8]]
-    return ["### 流量与转化明细（`trf_traffic_daily`）"] + md_table(
-        ["日期", "SKU", "曝光", "点击", "CTR", "CVR", "公域UV", "私域UV", "UV价值"], trows)
+    return ["### 流量与转化明细（`trf_traffic_daily` · SKU×日粒度，UV/PV/VISIT/公私域UV 不可跨行相加）"] + md_table(
+        ["日期", "SKU", "曝光", "点击", "CTR", "CVR(SKU行)", "公域UV(不可加)", "私域UV(不可加)", "UV价值(SKU行)"], trows)
 
 
 def build_admission_table(cli: dict) -> list[str]:

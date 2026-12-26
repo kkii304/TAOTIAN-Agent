@@ -1,14 +1,15 @@
-"""确定性计算脚本：平行优惠叠加 / 真实毛利率 / 保本 ROI / 三档情景 / 备货与止损。
+"""确定性计算脚本 v2：平行优惠叠加 / 真实毛利率 / 保本 ROI / 反向边界 / 多对象全量枚举 / 情景与止损。
 
 原则（写入 SKILL.md）：
 - 所有数值由本脚本计算，大模型禁止心算；
 - 区分「规则确定值 deterministic」与「假设推演值 assumption」；
 - 不预测大盘流量/CTR/CVR，只反推保本门槛并做三档情景推演；
-- 数据缺失时返回 missing_fields，不默认填充。
+- 数据缺失时返回 missing_fields，不默认填充（v2 删除 target_net_margin=0.10 静默兜底）；
+- 多 SKU / 多券 / 多日期场景通过 calc_batch 全量枚举并做 enumeration_guard 守卫。
 
 用法：
   python scripts/pricing_calc.py --demo            # 跑内置黄金算例（299元平行优惠）
-  python scripts/pricing_calc.py --input case.json # 自定义输入
+  python scripts/pricing_calc.py --input case.json # 自定义输入（单 case 或 {"cases": [...]}）
 """
 import argparse
 import json
@@ -54,7 +55,12 @@ def calc_sku(case: dict) -> dict:
     platform_rate = float(case.get("platform_fee_rate", 0.03))
     fulfillment = float(case.get("fulfillment_cost", 4.5))
     return_loss = float(case.get("return_loss_per_order", 3.0))
-    target_margin = float(case.get("target_net_margin", 0.10))
+    if "target_net_margin" in case and case["target_net_margin"] is not None:
+        target_margin = float(case["target_net_margin"])
+    else:
+        return {"certainty": "deterministic", "available": False,
+                "missing_fields": ["target_net_margin"],
+                "handling": "目标净利率缺失：禁止默认 10%，须由题面或商家档案显式给出，或分口径列示"}
 
     # 平行优惠：各层独立基于单品优惠价判门槛，再逐层扣减（RAW-L1-004 / SIM-RULE-005）
     official_discount = r2(price * official_rate)
@@ -136,11 +142,15 @@ def stock_advice(case: dict) -> dict:
         return {"certainty": "assumption", "available": False,
                 "missing_fields": ["baseline_daily_orders", "replenish_lead_days"],
                 "handling": "缺历史日均销量或补货提前期，不推算备货量"}
+    missing = [k for k in ("flow_factor", "volatility_factor") if k not in case]
+    if missing:
+        return {"certainty": "assumption", "available": False, "missing_fields": missing,
+                "handling": "缺流量系数/波动系数：禁止自设单点常数下确定性备货结论，须显式给假设区间或追问商家"}
     daily = float(case["baseline_daily_orders"])
     days = int(case.get("activity_days", 12))
     lead = int(case["replenish_lead_days"])
-    factor = float(case.get("flow_factor", 1.5))
-    vol = float(case.get("volatility_factor", 1.3))
+    factor = float(case["flow_factor"])
+    vol = float(case["volatility_factor"])
     safety = r2(daily * lead * vol)
     recommended = int(daily * days * factor + safety)
     trigger = r2(daily * (lead + 3) * vol)
@@ -171,12 +181,127 @@ def ad_stop_loss(calc: dict, roi_effective) -> dict:
             "ratio_to_breakeven": ratio, "action": action}
 
 
+def reverse_boundaries(case: dict, calc: dict) -> dict:
+    """反向边界求解器（P0-4）：保目标净利率下最多加券、最低降价、广告费上限、券面额上限。
+
+    全部为确定性反推，不使用经验比例；所有结果可代回 calc_sku 复算。
+    """
+    if not calc.get("available", True):
+        return {"certainty": "deterministic", "available": False,
+                "handling": "正向计算不可用，反向边界暂不可算"}
+    price = float(case["list_price"])
+    cost = float(case["cost_price"])
+    fee_rate = float(case.get("platform_fee_rate", 0.03))
+    fulfillment = float(case.get("fulfillment_cost", 4.5))
+    return_loss = float(case.get("return_loss_per_order", 3.0))
+    target = float(case["target_net_margin"])
+    official_rate = float(case.get("official_discount_rate", 0))
+    store_coupon = float(case.get("store_coupon", 0))
+    cross_coupon = float(case.get("cross_store_discount", 0))
+    sb = calc["stack_breakdown"]
+    final_price = sb["final_price"]
+    ue = calc["unit_economics"]
+    fixed_cost = sum(float(c) for c in (cost, fulfillment, return_loss))
+    denom = 1 - fee_rate - target
+
+    if denom <= 0:
+        return {"certainty": "deterministic", "available": False,
+                "reason": "平台费率 + 目标净利率 ≥ 100%，无可行到手价边界"}
+
+    def bound_for(margin_target: float) -> dict:
+        d = 1 - fee_rate - margin_target
+        if d <= 0:
+            return {"min_final_price": None, "max_extra_coupon": None,
+                    "min_list_price": None, "max_price_drop": None}
+        min_fp = r2(fixed_cost / d)
+        extra = r2(final_price - min_fp)
+        min_lp = r2((min_fp + store_coupon + cross_coupon) / (1 - official_rate)) \
+            if (1 - official_rate) > 0 else None
+        return {"min_final_price": min_fp, "max_extra_coupon": extra,
+                "min_list_price": min_lp,
+                "max_price_drop": r2(price - min_lp) if min_lp is not None else None}
+
+    # 1) 双边界：健康区（SIM-THR-001 可参与/健康分界 25%）与目标净利率（保本/投放边界）
+    healthy = bound_for(0.25)
+    target_bound = bound_for(target)
+    max_extra_coupon = target_bound["max_extra_coupon"]
+    min_final_price = target_bound["min_final_price"]
+    min_list_price = target_bound["min_list_price"]
+    max_price_drop = target_bound["max_price_drop"]
+    # 2) 每单可承受广告费与总投放天花板（按题面给的订单数；未给则不虚构）
+    ad_budget_per_order = r2(ue["unit_gross_profit"] - target * final_price)
+    ad_budget_total = None
+    if "planned_orders" in case and case["planned_orders"] is not None:
+        ad_budget_total = r2(ad_budget_per_order * float(case["planned_orders"]))
+    # 3) 券面额上限（含当前已叠加券）
+    max_total_store_coupon = r2(store_coupon + max_extra_coupon) if max_extra_coupon is not None else None
+    # 4) 状态文字：同时给健康区与保本线，防止「有加券空间」误判
+    hx = healthy["max_extra_coupon"]
+    if hx is not None and hx > 0:
+        status = (f"健康区（毛利率≥25%）最多还能加券 ¥{hx:.2f}；"
+                  f"保 {target * 100:.2f}% 目标净利率最多还能加券 ¥{max_extra_coupon:.2f}")
+    elif hx is not None and abs(hx) <= 0.01:
+        status = f"已处于健康区下沿，不能再加券或降价；保目标净利率最多加券 ¥{max_extra_coupon:.2f}"
+    elif hx is not None:
+        status = (f"现价已低于健康区下沿 ¥{abs(hx):.2f}，不能再加券/降价，应调券退出或上调到手价；"
+                  f"保目标净利率边界为 ¥{max_extra_coupon:.2f}")
+    else:
+        status = "无可行加券边界"
+    return {
+        "certainty": "deterministic",
+        "source_doc_ids": ["SIM-GEN-001", "SIM-GEN-002", "SIM-THR-001"],
+        "healthy_boundary": {"required_margin": 0.25, **healthy},
+        "target_boundary": {"required_margin": target, **target_bound},
+        "min_final_price_for_target": min_final_price,
+        "max_extra_store_coupon": max_extra_coupon,
+        "max_extra_store_coupon_healthy": hx,
+        "max_total_store_coupon": max_total_store_coupon,
+        "min_list_price": min_list_price,
+        "max_price_drop": max_price_drop,
+        "affordable_ad_budget_per_order": ad_budget_per_order,
+        "affordable_ad_budget_total": ad_budget_total,
+        "breakeven_roi": calc["ad_thresholds"]["breakeven_roi"],
+        "status": status,
+        "formula": "最低到手价 = (成本 + 履约 + 退货损耗) ÷ (1 − 平台费率 − 目标边界毛利率)",
+    }
+
+
+def calc_batch(cases: list[dict]) -> dict:
+    """多 SKU / 多券 / 多日期全量枚举 + 缺项守卫（P0-4）。"""
+    items = []
+    for idx, c in enumerate(cases):
+        calc = calc_sku(c)
+        item = {"index": idx, "sku_id": c.get("sku_id"), "label": c.get("label"),
+                "pricing": calc, "reverse_boundaries": reverse_boundaries(c, calc)}
+        if calc.get("available", True):
+            item["scenario"] = scenario_analysis(c, calc)
+        items.append(item)
+    expected = len(cases)
+    actual = len(items)
+    missing = [c.get("sku_id") or c.get("label") or f"#{i}"
+               for i, c in enumerate(cases)
+               if items[i]["pricing"].get("available") is False]
+    return {
+        "certainty": "deterministic",
+        "enumeration_guard": {
+            "expected": expected, "actual": actual,
+            "complete": expected == actual,
+            "missing_calculation": missing,
+            "handling": "全部对象逐项列出；若任一对象计算不可用则显式标出，禁止省略或自选示例款代替",
+        },
+        "items": items,
+    }
+
+
 def run_case(case: dict) -> dict:
+    if "cases" in case or "skus" in case:
+        return calc_batch(case.get("cases") or case.get("skus") or [])
     calc = calc_sku(case)
-    out = {"pricing": calc, "scenario": scenario_analysis(case, calc)}
-    if "replenish_lead_days" in case:
+    out = {"pricing": calc, "reverse_boundaries": reverse_boundaries(case, calc)}
+    out["scenario"] = scenario_analysis(case, calc) if calc.get("available", True) else {"certainty": "assumption", "available": False}
+    if calc.get("available", True) and "replenish_lead_days" in case:
         out["stock"] = stock_advice(case)
-    if "roi_effective" in case:
+    if calc.get("available", True) and "roi_effective" in case:
         out["ad"] = ad_stop_loss(calc, case["roi_effective"])
     return out
 

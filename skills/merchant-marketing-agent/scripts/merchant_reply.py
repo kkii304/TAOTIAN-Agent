@@ -11,6 +11,7 @@ import re
 from datetime import datetime
 
 import agent_orchestrator as orch
+import metric_semantics as ms
 from wiki_glossary import explain_terms, render_glossary
 
 GUIDANCE_DOCS = ["RAW-L1-019", "RAW-L1-013", "RAW-L1-014", "RAW-L2-014", "SIM-OPS-001"]
@@ -702,16 +703,25 @@ def block_q7(cli: dict, slots: dict) -> dict:
             parts.append("客户复购汇总这块暂时没有记录，我不替您猜复购率")
     if "cashflow" in si:
         cf = orch.rows_of(cli, "cashflow")
+        conflicts = {c["group"]: c for c in ms.conflict_report(cli)}
         if cf:
             latest = max(cf, key=lambda r: str(r.get("stat_date") or ""))
-            parts.append(f"最近结算日现金余额 ¥{float(latest.get('cash_balance') or 0):.2f}、在途应收 ¥{float(latest.get('receivable_in_transit') or 0):.2f}")
+            daily_cash = float(latest.get("cash_balance") or 0)
+            cash_line = f"逐日现金表最近结算日余额 ¥{daily_cash:.2f}"
+            if "cash" in conflicts:
+                c = conflicts["cash"]
+                cash_line += f"，商家主档可用资金 ¥{c['values'][1]:.2f}（两表口径不一致，不能任选一个直接判断钱够不够投）"
+            parts.append(f"{cash_line}、在途应收 ¥{float(latest.get('receivable_in_transit') or 0):.2f}")
             leads.append("以下是您店铺的回款和资金情况：")
-            tables.append(table(["指标", "数值"], [["统计日", latest.get("stat_date", "—")],
-                                                 ["结算金额", f"¥{float(latest.get('settlement_amount') or 0):.2f}"],
-                                                 ["现金余额", f"¥{float(latest.get('cash_balance') or 0):.2f}"],
-                                                 ["在途应收", f"¥{float(latest.get('receivable_in_transit') or 0):.2f}"],
-                                                 ["结算周期(天)", latest.get("settlement_cycle_days", "—")]]))
-            sug.append("2. 备货和加预算前先留出在途应收的时间差，别把还没回笼的钱算进可用现金。")
+            cash_rows = [["统计日", latest.get("stat_date", "—")],
+                         ["结算金额", f"¥{float(latest.get('settlement_amount') or 0):.2f}"],
+                         ["逐日现金余额", f"¥{daily_cash:.2f}"]]
+            if "cash" in conflicts:
+                cash_rows.append(["主档可用资金余额", f"¥{conflicts['cash']['values'][1]:.2f}"])
+            cash_rows += [["在途应收", f"¥{float(latest.get('receivable_in_transit') or 0):.2f}"],
+                          ["结算周期(天)", latest.get("settlement_cycle_days", "—")]]
+            tables.append(table(["指标", "数值"], cash_rows))
+            sug.append("2. 备货和加预算前先留出在途应收的时间差，并把逐日现金与主档余额两个口径核对一致，别把还没回笼的钱算进可用现金。")
     if "compliance" in si or "shop_score" in si:
         c = next(iter(orch.rows_of(cli, "compliance")), {})
         if c:
@@ -728,17 +738,35 @@ def block_q7(cli: dict, slots: dict) -> dict:
             parts.append("风控档案里没有异常记录，我不额外推断具体积分")
     if "gmv_diag" in si:
         od = orch.rows_of(cli, "orders")
+        conflicts = {c["group"]: c for c in ms.conflict_report(cli)}
         if od:
             total_pay = sum(float(r.get("pay_amount") or 0) for r in od)
             total_ref = sum(float(r.get("refund_amount") or 0) for r in od)
             total_eff = sum(float(r.get("effective_amount") or 0) for r in od)
+            pay_orders = sum(int(r.get("pay_orders") or 0) for r in od)
+            uv = ms.shop_uv(cli)
             parts.append(f"近 30 天成交额（GMV）¥{total_pay:.2f}，其中退款 ¥{total_ref:.2f}，净成交 ¥{total_eff:.2f}")
+            if "gmv" in conflicts:
+                parts.append(f"商家主档近 30 天 GMV 快照为 ¥{conflicts['gmv']['values'][1]:.2f}，与订单日表存在口径差，本次统一采用订单日表口径")
+            uv_rows = []
+            if uv:
+                uv_value = total_pay / uv
+                cvr = pay_orders / uv
+                aov = total_pay / pay_orders if pay_orders else 0
+                parts.append(f"按店铺去重 UV {uv:,} 计算，UV 价值 ¥{uv_value:.2f}、CVR {cvr * 100:.2f}%、客单价 ¥{aov:.2f}")
+                uv_rows = [["店铺去重 UV", f"{uv:,}"],
+                           ["UV 价值", f"¥{uv_value:.2f}"],
+                           ["CVR", f"{cvr * 100:.2f}%"],
+                           ["客单价", f"¥{aov:.2f}"]]
             leads.append("以下是您店铺的成交与退款情况：")
-            tables.append(table(["指标", "数值"], [["窗口累计成交额（GMV）", f"¥{total_pay:.2f}"],
-                                                 ["窗口累计净成交", f"¥{total_eff:.2f}"],
-                                                 ["窗口累计退款额", f"¥{total_ref:.2f}"],
-                                                 ["退款占比", f"{(total_ref / total_pay * 100) if total_pay else 0:.2f}%"]]))
-            sug.append("4. GMV 和净成交的差额主要来自退款，核对利润和投放时建议以净成交为准。")
+            gmv_rows = [["窗口累计成交额（GMV）", f"¥{total_pay:.2f}"],
+                        ["窗口累计净成交", f"¥{total_eff:.2f}"],
+                        ["窗口累计退款额", f"¥{total_ref:.2f}"],
+                        ["退款占比", f"{(total_ref / total_pay * 100) if total_pay else 0:.2f}%"]]
+            if "gmv" in conflicts:
+                gmv_rows.append(["主档 GMV 快照", f"¥{conflicts['gmv']['values'][1]:.2f}（口径差已披露）"])
+            tables.append(table(["指标", "数值"], gmv_rows + uv_rows))
+            sug.append("4. GMV 和净成交的差额主要来自退款，核对利润和投放时建议以净成交为准；UV 价值与 CVR 均以店铺去重 UV 为分母，不用 SKU 行 UV 合计。")
     if "shop_score" in si or "admission" in si:
         prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
         if prof:
@@ -806,35 +834,36 @@ def block_coupon_policy() -> dict:
 
 
 def block_traffic_funnel(cli: dict, slots: dict) -> dict:
-    """曝光→点击→访客→加购→支付→净成交漏斗诊断（按问什么答什么，不混入定价/投放结论）。"""
-    tr = orch.rows_of(cli, "traffic")
+    """曝光→点击→访客→加购→支付→净成交漏斗诊断（店铺去重 UV 作 CVR 分母）。"""
     od = orch.rows_of(cli, "orders")
-    imp = sum(int(r.get("impression") or 0) for r in tr)
-    clk = sum(int(r.get("click") or 0) for r in tr)
-    uv = sum(int(r.get("uv") or 0) for r in tr)
-    cart = sum(int(r.get("cart_count") or 0) for r in tr)
+    imp = ms.event_sum(cli, "impression")
+    clk = ms.event_sum(cli, "click")
+    cart = ms.event_sum(cli, "cart_count")
+    uv = ms.shop_uv(cli)
     pay = sum(int(r.get("pay_orders") or 0) for r in od)
-    gmv = sum(float(r.get("gmv_amount") or 0) for r in od)
-    net = sum(float(r.get("net_transaction_amount") or 0) for r in od)
+    gmv = sum(float(r.get("pay_amount") or r.get("gmv_amount") or 0) for r in od)
+    net = sum(float(r.get("net_transaction_amount") or r.get("effective_amount") or 0) for r in od)
     refund = sum(int(r.get("refund_orders") or 0) for r in od)
     ctr = clk / imp if imp else 0
-    cvr = pay / uv if uv else 0
+    cvr = pay / uv if uv else None
     tail = ("流量涨了成交没涨，要按 CTR 与 CVR 分层定位，不要笼统归因给「流量不精准」。"
             if re.search(r"涨了.{0,6}没涨|没涨", slots["raw_query"]) else
             "按 CTR 与 CVR 分层核对，定位流失发生在哪一层。")
-    conclusion = (f"近 30 天曝光 {imp:,} → 点击 {clk:,}（CTR {ctr * 100:.2f}%）→ 访客 {uv:,}（SKU 行合计）"
-                  f"→ 加购 {cart:,} → 支付 {pay:,} 单（CVR {cvr * 100:.2f}%）→ 净成交 ¥{net:,.2f}；" + tail)
+    uv_text = f"{uv:,}（店铺去重 UV）" if uv else "店铺去重 UV 缺失（不可用 SKU 行 UV 合计替代）"
+    cvr_text = f"{cvr * 100:.2f}%" if cvr is not None else "暂不可算"
+    conclusion = (f"近 30 天曝光 {imp:,} → 点击 {clk:,}（CTR {ctr * 100:.2f}%）→ 访客 {uv_text}"
+                  f"→ 加购事件 {cart:,} → 支付 {pay:,} 单（CVR {cvr_text}）→ 净成交 ¥{net:,.2f}；" + tail)
     table_rows = [
-        ["曝光", f"{imp:,}", "推荐/搜索/活动会场累计曝光"],
+        ["曝光", f"{imp:,}", "事件计数，可跨 SKU 行相加"],
         ["点击 / CTR", f"{clk:,} / {ctr * 100:.2f}%", "CTR = 点击 ÷ 曝光，看素材与出价吸引力"],
-        ["访客 UV", f"{uv:,}", "按 SKU 行合计，跨 SKU 不可直接当店铺去重 UV"],
-        ["加购", f"{cart:,}", "蓄水先行指标，通常领先成交 1–7 天"],
-        ["支付订单 / CVR", f"{pay:,} / {cvr * 100:.2f}%", "CVR = 支付订单数 ÷ 访客数，看价格力、评价与库存"],
+        ["店铺去重 UV", f"{uv:,}" if uv else "—", "取商家主档近 30 天去重 UV，不汇总 SKU 行 UV"],
+        ["加购事件", f"{cart:,}", "事件计数可相加，但事件数≠加购人数"],
+        ["支付订单 / CVR", f"{pay:,} / {cvr_text}", "CVR = 支付订单数 ÷ 店铺去重 UV，看价格力、评价与库存"],
         ["GMV / 净成交", f"¥{gmv:,.2f} / ¥{net:,.2f}", f"退款 {refund} 单，净成交 = GMV − 退款 − 异常单"],
     ]
     return {
         "conclusion": conclusion,
-        "data_lead": "按流量日表与成交日表逐层核对：",
+        "data_lead": "按流量日表、商家主档去重 UV 与成交日表逐层核对：",
         "table": table(["漏斗环节", "数值", "口径与排查方向"], table_rows),
         "reason": "",
         "suggestions": [
@@ -895,37 +924,54 @@ def block_traffic_term(cli: dict, slots: dict) -> dict:
             "operation": "这些指标在千牛 → 生意参谋和流量日表里都能按日核对。",
             "offers": default_offers("Q7"),
         }
-    # 店铺级 DAU：同店同日各 SKU 行同值，先按日取 MAX 再求日均；禁止多行 SUM
-    day_dau = {}
-    for r in rows:
-        ds = str(r.get("stat_date") or "")
-        if ds:
-            day_dau[ds] = max(day_dau.get(ds, 0), int(r.get("dau") or 0))
-    avg_dau = sum(day_dau.values()) / len(day_dau) if day_dau else 0
-    latest_dau = day_dau[max(day_dau)] if day_dau else 0
-    pv_sum = sum(int(r.get("pv") or 0) for r in rows)
-    uv_sum = sum(int(r.get("uv") or 0) for r in rows)
-    visit_sum = sum(int(r.get("visit_count") or 0) for r in rows)
-    days = len(day_dau) or 1
-    measures = []
-    if re.search(r"DAU|日活", q, re.I):
-        measures.append(f"日均 DAU 约 {avg_dau:.0f}、最近一日 DAU {latest_dau}")
-    if re.search(r"PV|UV|VISIT|访问次数|访问深度|跳失率|流量", q, re.I):
-        measures.append(f"PV 合计 {pv_sum:,}、UV（SKU 级合计）{uv_sum:,}、访问次数 {visit_sum:,}")
-    if not measures:
-        measures.append(f"日均 DAU 约 {avg_dau:.0f}、PV 合计 {pv_sum:,}、UV（SKU 级合计）{uv_sum:,}")
+    # v2 口径守卫：店铺级指标只从 metric_semantics 取，禁止 SKU 行 PV/UV/VISIT 求和
+    summary = ms.shop_level_metrics(cli)
+    dau = summary["dau"]
+    uv = summary["shop_uv"]
+    snap = summary["dau_snapshot"]
+    asks_dau = bool(re.search(r"DAU|日活", q, re.I))
+    asks_pv_uv = bool(re.search(r"PV|UV|VISIT|访问次数|访问深度|跳失率|浏览量|访客数|比值|流量", q, re.I))
+    asks_share = bool(re.search(r"公域|私域|占比|结构", q))
+    asks_cart = bool(re.search(r"加购|收藏", q))
+
+    parts, trows, sugs = [], [], []
+    if asks_dau and dau["available"]:
+        dau_txt = f"按日取 MAX 的日均 DAU 约 {dau['avg']:.0f}、日区间 {dau['min_day']}–{dau['max_day']}、最近一日 {dau['latest']}"
+        if snap is not None and abs(dau["avg"] - snap) > 0.5:
+            dau_txt += f"；商家主档日均 DAU 快照为 {snap}，两个口径并存"
+        parts.append(dau_txt)
+        trows.append(["店铺日均 DAU（日表按日 MAX）", f"{dau['avg']:.0f}",
+                      f"日区间 {dau['min_day']}–{dau['max_day']}，同店同日各 SKU 行同值，禁止 SUM"])
+        if snap is not None:
+            trows.append(["商家主档日均 DAU", f"{snap}", "主档快照，与逐日 MAX 可能不同，需并列披露"])
+    if asks_pv_uv or asks_share or asks_cart:
+        if uv is not None:
+            parts.append(f"店铺近 30 天去重 UV 为 {uv:,}")
+            trows.append(["店铺去重 UV", f"{uv:,}", "取商家主档近 30 天去重 UV"])
+        else:
+            parts.append("店铺去重 UV 暂缺，不能用 SKU 行 UV 相加代替")
+        if re.search(r"PV|浏览量|比值|VISIT|访问次数|访问深度|跳失率", q, re.I) or asks_share:
+            parts.append("店铺级 PV、访问深度、跳出率及公私域占比在现有 SKU×日粒度下不能给出数值，需要页面级或会话级/用户级明细")
+            trows.append(["店铺 PV / PV÷UV 比值", "不可算", "现有流量表是 SKU×日粒度，PV 不可跨行相加，需页面级明细"])
+            trows.append(["访问深度 / 跳出率", "不可算", "需 30 分钟会话级明细，不能用 SKU 行 PV÷Visit 替代"])
+            trows.append(["公域 / 私域 UV 占比", "不可算", "SKU×日粒度且人群重叠，需用户级去重数据"])
+        if asks_cart:
+            cart = summary["event_cart"]
+            fav = summary["event_favorite"]
+            parts.append(f"加购事件 {cart:,} 次、收藏事件 {fav:,} 次（事件口径，事件数不等于人数）")
+            trows.append(["加购 / 收藏事件", f"{cart:,} / {fav:,}", f"事件计数可相加；事件/店铺去重 UV = {cart / uv:.2f}" if uv else "事件计数可相加，事件数≠人数"])
+        sugs.append("1. 看店铺整体流量规模以店铺去重 UV 与按日 MAX 的 DAU 为准，SKU 行 UV/PV/VISIT 不可跨行相加，也不预测未来 DAU 单点值。")
+    if not parts:
+        parts.append("店铺去重 UV 和 DAU 口径已核对，SKU 行指标不可相加冒充店铺级数值")
+        trows.append(["口径规则", "店铺去重 UV / 按日 MAX DAU", "SKU×日行的 UV/PV/VISIT 不可跨行相加"])
+    if not sugs:
+        sugs.append("1. 看店铺整体流量规模以 DAU 与店铺去重 UV 为准，不要拿 SKU UV 求和冒充 DAU，也不要预测未来 DAU 单点值。")
     return {
-        "conclusion": "；".join(measures) + "。DAU 是按自然日去重的店铺日活，和 UV/VISIT/PV 口径不同，不能相加。",
-        "data_lead": "按流量日表口径给您列一下（DAU 同店同日各 SKU 行同值，按日取 MAX 后求日均）：",
-        "table": table(["指标", "口径/数值", "说明"], [
-            ["店铺日均 DAU", f"{avg_dau:.0f}", "按自然日去重，同店同日不随 SKU 叠加"],
-            ["最近一日 DAU", f"{latest_dau}", f"统计日 {max(day_dau) if day_dau else '—'}"],
-            ["PV 合计（按行）", f"{pv_sum:,}", "同一访客多次浏览重复计数"],
-            ["UV 合计（按 SKU 行）", f"{uv_sum:,}", "跨 SKU 不可直接当店铺去重 UV"],
-            ["访问次数 VISIT", f"{visit_sum:,}", "30 分钟会话窗口计数，访问深度 = PV ÷ VISIT"],
-        ]),
+        "conclusion": "；".join(parts) + "。",
+        "data_lead": "按店铺去重口径给您列一下（DAU 同店同日各 SKU 行同值，按日取 MAX 不求和）：",
+        "table": table(["指标", "口径/数值", "说明"], trows),
         "reason": "",
-        "suggestions": ["1. 看店铺整体流量规模以 DAU 与店铺级 UV 为准，不要拿 SKU UV 求和冒充 DAU，也不要预测未来 DAU 单点值。"],
+        "suggestions": sugs,
         "operation": "这些指标在千牛 → 生意参谋和流量日表里都能按日核对。",
         "offers": default_offers("Q7"),
     }
