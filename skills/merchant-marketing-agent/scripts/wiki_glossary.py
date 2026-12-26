@@ -99,8 +99,8 @@ def load_concepts() -> dict:
     return out
 
 
-def explain_terms(text: str, max_terms: int = 4) -> list[dict]:
-    """扫描商家回答文本，返回需要附一句解释的术语及 Wiki 定义。"""
+def explain_terms(text: str, max_terms: int = 2) -> list[dict]:
+    """扫描商家回答文本，返回最多 2 条需要短注释的术语及 Wiki 定义。"""
     concepts = load_concepts()
     found, used_docs = [], set()
     upper = text.upper()
@@ -137,10 +137,8 @@ def explain_terms(text: str, max_terms: int = 4) -> list[dict]:
 
 
 def render_glossary(terms: list[dict]) -> list[str]:
-    """渲染成商家易读的「名词小注」短段（无溯源标签）。"""
+    """渲染成一句短注释（无引导句、无小节标题、无溯源标签）。"""
     if not terms:
         return []
-    lines = ["怕有些词不太好懂，顺带说明一下："]
-    for t in terms:
-        lines.append(f"- **{t['term']}**：{t['definition']}")
-    return lines
+    parts = [f"{t['term']}：{t['definition'].rstrip('。')}" for t in terms]
+    return ["（" + "；".join(parts) + "。）"]

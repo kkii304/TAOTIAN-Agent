@@ -1582,8 +1582,8 @@ def conversational_guard_detail(slots: dict) -> dict:
     if slots["mentions_other_seller"]:
         sid = slots.get("seller_id") or "当前店铺"
         return {
-            "reply": ("您好！这个我没法帮您拉别家的数据哦～ 我只能看您自己店铺（" + sid +
-                      "）的经营数据，跨商家对比涉及数据隔离。要不我帮您分析一下自己店铺的货盘、价格和报名？"),
+            "reply": ("跨商家数据我无法提供，只能在您本人店铺（" + sid +
+                      "）范围内核对，涉及数据隔离。"),
             "suggestions": ["老板，我这次双12该主推哪几款货？",
                             "我店里的券能一起用吗？凑一起到手多少钱？"],
             "no_data_kind": "blocked", "wiki_docs": [],
@@ -1592,20 +1592,15 @@ def conversational_guard_detail(slots: dict) -> dict:
     if "__NO_FORECAST__" in missing:
         sugg = NO_DATA_SUGGESTIONS["forecast"]
         return {
-            "reply": ("您好！这个问题我暂时没有搜索到可核验的「增加多少曝光率」数字，也不适合给您拍一个："
-                      "平台招商规则只列出会场、打标等资源位，并说明流量倾斜会随优惠力度、货品实力和库存稳定性动态变化，"
-                      "没有事前承诺的曝光增幅，我不能替您预测。\n\n"
-                      "您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
-                      "\n\n点一下我马上帮您查～"),
+            "reply": ("平台招商规则只列出会场、打标等资源位，流量倾斜会随优惠力度、货品实力和库存稳定性动态变化，"
+                      "没有事前承诺的曝光增幅，我不能替您拍一个具体数字；需要的话我可以按您店铺数据算保本边界。"),
             "suggestions": sugg, "no_data_kind": "forecast",
             "wiki_docs": ["FAQ-Q1-011", "RAW-L1-020", "RAW-L2-011", "SIM-THR-007"],
         }
     if "__NO_INTENT__" in missing:
         sugg = NO_DATA_SUGGESTIONS["no_intent"]
         return {
-            "reply": ("您好！这个问题我暂时没有搜索到相关资料，怕给错方向。\n\n"
-                      "您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
-                      "\n\n点一下，或者换个说法，我马上帮您查～"),
+            "reply": "您是想问活动规则、优惠叠加，还是备货/投放？说一下具体场景我帮您查。",
             "suggestions": sugg, "no_data_kind": "no_intent", "wiki_docs": [],
         }
     if missing:
@@ -1691,11 +1686,8 @@ def main():
         rule_reply = merchant_response(rule_slots, rule_evidence, rule_fused,
                                        rule_prof_rows[0] if rule_prof_rows else {},
                                        guidance=guidance, plan=rule_plan)
-        deny = ("另外，关于您提到的其他商家数据，按租户隔离要求不能提供其他商家数据，"
-                "也不能替您推测，我只能在您本人店铺范围内帮您核对与算账。")
-        anchor = "需要我给您提供活动参加指引和风险提示吗？"
-        text = (rule_reply["markdown"].replace(anchor, deny + "\n\n" + anchor, 1)
-                if anchor in rule_reply["markdown"] else rule_reply["markdown"].rstrip() + "\n" + deny)
+        deny = "另外，跨店数据我无法提供，只能在您本人店铺范围内核对。"
+        text = rule_reply["markdown"].rstrip() + "\n" + deny
         rule_reply["citations"]["audit_markdown"] = (
             rule_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
         dev = {

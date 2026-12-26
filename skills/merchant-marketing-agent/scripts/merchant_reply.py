@@ -1,9 +1,8 @@
-"""对话式商家回答渲染器（v1.3）。
+"""对话式商家回答渲染器（v2.2 · 问什么答什么）。
 
 与四段审计版（agent_orchestrator.render_markdown）分离：
-- 商家可见正文：像真人客服/运营顾问一样先问好、先给结论、再用衔接语带出数据与理由，
-  只输出有数据、有必要的建议；专业名词附一句来自 Wiki 的通俗解释；
-  操作方式顺带一提；结尾猜测后续问题并征询是否要参加指引与风险提示。
+- 商家可见正文：第一句直接给结论/直答，按本题要求组织段落，不用固定标签与模板化话术；
+  只输出有数据、有必要的建议；专业名词最多 2 条短注释；操作入口仅在题面问入口时写一句。
 - 开发者 JSON：citations（wiki/sql/calc）、glossary（术语与 doc_id）、
   follow_up_offers、audit_markdown，全部保留可核验依据，但不在商家正文里出现溯源标签。
 """
@@ -1093,8 +1092,7 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
                 "\n3. 兜底：找不到入口或操作受阻，直接联系千牛人工客服 / 类目小二复核。"
                 "\n\n**风险提示**\n- 未核实的新玩法规则不要直接照搬历史经验，最终以平台实时口径为准。"
                 if guidance else
-                "\n\n您是不是想问：\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(sugg, 1)) +
-                "\n\n点一下我马上帮您查～ 也可以让我提供活动参加指引和风险提示。")
+                "\n\n当期口径尚未覆盖这类问法，建议先在千牛招商中心或找类目小二核对最新规则。")
         return {
             "markdown": main + tail,
             "glossary": [],
@@ -1172,16 +1170,12 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
 
     order = {s: i for i, s in enumerate(slots["scenes"])}
     blocks.sort(key=lambda b: order.get(b["scene"], 99))
-    uses_shop_data = any(b.get("shop_data") for b in blocks)
-    head = greeting(slots, uses_shop_data)
-    lines = [head if head.endswith(("。", "！")) else head + "。", ""]
-    # 先给结论；复合问题按场景加自然衔接词，不重复同样的标题
+    # 第一句直接给结论/直答；复合问题用自然过渡句，不加粗体标题、不套固定开场
+    lines = []
     for idx, b in enumerate(blocks):
-        prefix = "**先说结论**：" if idx == 0 else (
-            f"**{SCENE_LABEL.get(b.get('scene', ''), '另外')}**：" if b.get("scene") else "**另外**：")
-        lines.append(prefix + b["conclusion"])
+        lines.append(b["conclusion"] if idx == 0 else ("另外，" if idx == 1 else "还有，") + b["conclusion"])
     lines.append("")
-    # v2 · P1-8：结论 → 理由链 → 明细数据 → 建议，避免长表割裂理由链
+    # v2.2 · 结论 → 理由链 → 明细数据 → 建议，按本题要求组织段落
     for idx, b in enumerate(blocks):
         if idx > 0:
             lines.append("")
@@ -1192,17 +1186,20 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         lines += b["table"]
         lines += b["suggestions"]
 
-    # 术语解释：只针对本次正文实际出现的专业名词，释义逐字来自 Wiki
+    # 术语解释：最多 2 条短注释，仅解释正文出现的专业词，不设固定小节标题
     body_text = "\n".join(lines)
-    glossary = explain_terms(body_text)
+    glossary = explain_terms(body_text, max_terms=2)
     gloss_lines = render_glossary(glossary)
     if gloss_lines:
         lines += [""] + gloss_lines
 
-    # 操作方式顺带一提（长版最简操作/无障碍指引留到用户确认后再给）
-    ops = [b["operation"] for b in blocks if b["operation"]]
+    # 操作入口：仅当题面明确问入口/报名/设置，或命中 operation 子意图时写一句
+    raw_q = slots.get("raw_query", "")
+    ask_operation = bool({"operation"} & si) or bool(re.search(
+        r"(入口|怎么报名|如何报名|在哪(?:里)?(?:报名|设置|看|找)|怎么设置|操作步骤|报名步骤|怎么操作|在哪里报)", raw_q))
+    ops = [b["operation"] for b in blocks if b["operation"]] if ask_operation and not guidance else []
     if ops:
-        lines += ["", "操作上也简单：" + " ".join(dict.fromkeys(ops))]
+        lines += ["", " ".join(dict.fromkeys(ops))]
 
     offers = []
     for b in blocks:
@@ -1236,7 +1233,13 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         if fused.get("gap"):
             lines.append(f"- 知识缺口：{fused['gap']['gap_tag']} 当前未覆盖，已按脱敏方式上报，建议人工复核。")
     else:
-        lines += ["", "需要我给您提供活动参加指引和风险提示吗？您也可以直接点下面的问题继续问我："]
+        missing = slots.get("missing_slots") or []
+        strong_forecast = bool(re.search(
+            r"(增加多少曝光|曝光率|能带来多少|预计.{0,6}(流量|成交|订单|销量)|涨幅|增长多少|会.{0,4}多少单)", raw_q))
+        if missing:
+            lines += ["", "麻烦补充一下具体信息，我再按您店铺的实际数据帮您核对。"]
+        elif strong_forecast:
+            lines += ["", "平台不承诺事前流量或曝光增幅，我不能替您拍一个具体数字；上面给的是可核验的规则与保本边界。"]
 
     # 开发者依据（仅 JSON 可见，不进入商家回答正文）
     citations = {
