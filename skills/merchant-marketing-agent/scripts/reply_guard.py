@@ -49,7 +49,9 @@ def guard_reply(reply: str, slots: dict, plan: dict | None = None,
     # 纯参数算例虽不取店铺库，但允许输出算出的金额，不属于「纯规则题禁店铺数值」
     no_sql = bool(((slots.get("pure_rule") or slots.get("q1_topic")) and not slots.get("q1_mixed"))
                   or (plan.get("no_sql") and not plan.get("param_calc") and not slots.get("param_case")))
-    if no_sql:
+    # 纯规则算例（0元单分摊 / 参数算例）允许出现假设金额，不属于店铺经营数据
+    example_rule = bool({"zero_order_allocation", "param_calc"} & set(slots.get("sub_intents") or []))
+    if no_sql and not example_rule:
         for pat, label in SHOP_DATA_PATTERNS:
             if re.search(pat, text, re.I):
                 violations.append({"type": "rule_question_shop_data", "label": label, "pattern": pat})
@@ -67,7 +69,7 @@ def guard_reply(reply: str, slots: dict, plan: dict | None = None,
             keep.append(line)
     cleaned = "\n".join(keep).strip()
     # 纯规则题若剔除后仍残留店铺数值，或正文已被掏空，则降级为安全兜底
-    if no_sql and cleaned and any(re.search(p, cleaned, re.I) for p, _ in SHOP_DATA_PATTERNS):
+    if no_sql and not example_rule and cleaned and any(re.search(p, cleaned, re.I) for p, _ in SHOP_DATA_PATTERNS):
         cleaned = ""
     if len(cleaned) < 20:
         cleaned = ("您好！这个问题我按平台当期口径为您核对，暂不涉及您店铺的具体经营数据。"

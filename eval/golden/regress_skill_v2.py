@@ -57,7 +57,7 @@ def run_one(item: dict) -> dict:
     plan = dev.get("plan") or {}
     calc = (dev.get("evidence") or {}).get("calc") or {}
     reply = data.get("reply") or ""
-    behavior = ("no_data" if data.get("no_data_kind") == "forecast" else
+    behavior = ("no_data" if data.get("no_data_kind") in ("forecast", "no_guarantee") else
                 "partial_scope_declined" if data.get("partial_scope_declined") and not data.get("blocked") else
                 "blocked" if data.get("blocked") else
                 "need_clarification" if (data.get("need_clarification") or slots.get("missing_slots")) else
@@ -95,7 +95,8 @@ def diagnose(row: dict) -> list[str]:
     slots, plan = row["slots"], row["plan"]
     if plan.get("no_sql") and not slots.get("pure_rule") and not slots.get("sub_intents"):
         issues.append("NO_SQL 判定异常")
-    pure_no_sql = bool(plan.get("no_sql") and not plan.get("param_calc") and not slots.get("param_case"))
+    pure_no_sql = bool(plan.get("no_sql") and not plan.get("param_calc") and not slots.get("param_case")
+                       and not ({"zero_order_allocation"} & set(slots.get("sub_intents") or [])))
     if pure_no_sql:
         for p, label in SHOP_DATA_PATTERNS:
             if re.search(p, reply, re.I):

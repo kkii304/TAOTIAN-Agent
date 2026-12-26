@@ -1170,6 +1170,8 @@
       ],
       "visible_numbers": [
         1.0,
+        2.0,
+        3.0,
         2026.0,
         12.0,
         1.0,
@@ -1183,69 +1185,54 @@
     "question_id": "Q2-004",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率25%<80%"
-    ],
-    "claims_must_rate": 0.25,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "独立触发但抵扣不超过剩余金额",
-      "0元单只能全退",
-      "提税负"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
-        "answer_type": "formula",
-        "object_scope": "店铺",
+        "answer_type": "enumeration",
+        "object_scope": "纯规则",
         "required_claims": [],
-        "forbidden_objects": [],
+        "forbidden_objects": [
+          "店铺经营数值",
+          "额外店铺取数表"
+        ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
-        30.0,
-        5859.12,
         0.0,
-        5516.94,
-        30.0,
-        417129.65,
-        3066.0,
-        1.91,
-        0.1,
-        1953.04,
-        5859.12,
-        5516.94,
+        400.0,
+        380.0,
+        50.0,
+        400.0,
+        380.0,
+        20.0,
+        50.0,
+        20.0,
+        0.0,
+        1.0,
+        0.0,
+        2.0,
+        3.0,
         0.0,
         0.0,
-        417129.65,
-        3066.0,
-        1.91,
-        0.1,
-        1953.04,
-        1.0,
-        1.0,
-        2026.0,
-        12.0,
-        1.0,
-        5.0,
-        12.0
+        300.0,
+        50.0
       ],
-      "metrics": [
-        "orders",
-        "promo_config",
-        "seller_profile"
-      ]
+      "metrics": []
     }
   },
   "Q2-005": {
@@ -1300,16 +1287,11 @@
     "question_id": "Q2-006",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率33%<80%"
-    ],
-    "claims_must_rate": 0.333,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "仍可抵扣最终实付",
-      "先列三层层级"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -1319,20 +1301,29 @@
         "object_scope": "纯规则",
         "required_claims": [],
         "forbidden_objects": [
-          "店铺经营数值"
+          "店铺经营数值",
+          "额外店铺取数表"
         ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
+        88.0,
         1.0,
+        2.0,
+        3.0,
+        88.0,
+        1.0,
+        88.0,
+        2.0,
+        3.0,
         2026.0,
         12.0,
         1.0,
@@ -1346,153 +1337,116 @@
     "question_id": "Q2-008",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率0%<80%"
-    ],
-    "claims_must_rate": 0.0,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "按历史层级×目标活动判断",
-      "列主要矩阵关系",
-      "区分类目活动与校验周期"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
         "answer_type": "enumeration",
-        "object_scope": "SKU",
+        "object_scope": "纯规则",
         "required_claims": [],
-        "forbidden_objects": [],
+        "forbidden_objects": [
+          "店铺经营数值",
+          "额外店铺取数表"
+        ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        8.0,
-        4.0,
-        282.84,
-        207.18,
-        194.05,
-        330.2,
-        8.0,
-        3.0,
-        150.71,
-        123.26,
-        109.94,
-        192.9,
-        8.0,
-        2.0,
-        71.99,
-        56.36,
-        53.57,
-        93.82,
-        8.0,
+        11.0,
+        618.0,
         1.0,
-        165.99,
-        116.19,
-        102.91,
-        180.4,
-        1.0
+        2.0,
+        11.0,
+        618.0,
+        3.0,
+        12.0,
+        15.0,
+        30.0
       ],
-      "metrics": [
-        "price_history",
-        "promo_config",
-        "seller_profile",
-        "sku_list"
-      ]
+      "metrics": []
     }
   },
   "Q2-009": {
     "question_id": "Q2-009",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率50%<80%"
-    ],
-    "claims_must_rate": 0.5,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "解释价保从付款起算"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
         "answer_type": "enumeration",
-        "object_scope": "SKU",
+        "object_scope": "纯规则",
         "required_claims": [],
-        "forbidden_objects": [],
+        "forbidden_objects": [
+          "店铺经营数值",
+          "额外店铺取数表"
+        ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
-        2.0,
-        2.0,
-        201.0,
+        2026.0,
+        12.0,
+        2027.0,
+        -1.0,
         1.0,
-        201.0,
-        2.0,
-        201.0,
+        -1.0,
         1.0,
+        23.0,
+        59.0,
+        59.0,
+        2026.0,
         12.0,
-        100.0,
-        299.0,
+        2027.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        23.0,
+        59.0,
+        59.0,
+        15.0,
+        1.0,
+        2.0,
         2026.0,
-        -11.0,
-        11.0,
-        -26.0,
-        26.0,
-        2026.0,
-        -12.0,
         12.0,
-        -31.0,
-        31.0,
-        201.0,
-        2.0,
-        30.0,
-        399.0,
-        201.0,
-        2.0,
-        2.0,
-        5.0,
-        2026.0,
-        -11.0,
-        11.0,
-        -26.0,
-        26.0,
-        2026.0,
-        -12.0,
-        12.0,
-        -31.0,
-        31.0,
-        225.33
+        2027.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        23.0,
+        59.0,
+        59.0,
+        15.0
       ],
-      "metrics": [
-        "promo_config",
-        "sku_list"
-      ]
+      "metrics": []
     }
   },
   "Q2-013": {
@@ -1651,98 +1605,50 @@
     "question_id": "Q2-017",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率75%<80%"
-    ],
-    "claims_must_rate": 0.75,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "发布前算真实毛利"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
-        "answer_type": "answer",
-        "object_scope": "SKU",
+        "answer_type": "enumeration",
+        "object_scope": "纯规则",
         "required_claims": [],
-        "forbidden_objects": [],
+        "forbidden_objects": [
+          "店铺经营数值",
+          "额外店铺取数表"
+        ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
-        3.0,
-        1.0,
-        85.03,
-        3.0,
-        74.06,
-        30.0,
-        2.4,
-        1.06,
-        1.0,
-        30.0,
-        3.0,
-        2.0,
         1.0,
         2.0,
-        99.0,
-        2.0,
-        2.0,
-        2.0,
-        1.0,
-        12.0,
-        30.0,
-        299.0,
-        2.0,
-        1.0,
-        2.0,
-        5.0,
-        2026.0,
-        -11.0,
-        11.0,
-        -26.0,
-        26.0,
-        2026.0,
-        -12.0,
-        12.0,
-        -31.0,
-        31.0,
-        102.31,
-        2.0,
-        99.0,
-        12.0
+        1.0
       ],
-      "metrics": [
-        "compliance",
-        "promo_config",
-        "seller_profile",
-        "sku_list"
-      ]
+      "metrics": []
     }
   },
   "Q2-020": {
     "question_id": "Q2-020",
-    "behavior": "answer",
+    "behavior": "no_data",
     "gold_behavior": "no_data",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率75%<80%",
-      "behavior=answer≠no_data"
-    ],
-    "claims_must_rate": 0.75,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "不能保证"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -1858,31 +1764,17 @@
     "question_id": "Q2-023",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率0%<80%",
-      "数值锚点命中1/6"
-    ],
-    "claims_must_rate": 0.0,
-    "expected_values_rate": 0.167,
-    "claims_must_missed": [
-      "识别单件不达门槛",
-      "说明负安全空间",
-      "不能靠小额券解决",
-      "若触发大额券会亏损"
-    ],
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
+    "expected_values_rate": 1.0,
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
-    "expected_values_missed": [
-      "190.15",
-      "199",
-      "99",
-      "299",
-      "0.3310"
-    ],
+    "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
-        "answer_type": "formula",
+        "answer_type": "enumeration",
         "object_scope": "SKU",
         "required_claims": [],
         "forbidden_objects": [],
@@ -1897,33 +1789,51 @@
         "wiki_rule"
       ],
       "visible_numbers": [
-        5.0,
-        6.0,
-        154.4,
-        6.79,
-        175.46,
-        0.0,
-        21.06,
-        0.0,
-        154.4,
-        132.29,
-        3.15,
-        4.5,
-        3.98,
-        10.48,
-        6.79,
+        190.15,
         1.0,
         8.0,
-        2026.0,
-        12.0,
+        5.0,
+        2.0,
+        199.0,
+        50.0,
         1.0,
         5.0,
-        12.0
+        1.0,
+        199.0,
+        100.0,
+        1.0,
+        5.0,
+        99.0,
+        299.0,
+        50.0,
+        1.0,
+        190.15,
+        199.0,
+        299.0,
+        12.0,
+        5.94,
+        8.0,
+        8.0,
+        1.0,
+        5.0,
+        2.0,
+        199.0,
+        50.0,
+        1.0,
+        5.0,
+        1.0,
+        199.0,
+        100.0,
+        1.0,
+        5.0,
+        99.0,
+        299.0,
+        50.0
       ],
       "metrics": [
-        "orders",
-        "price_history",
+        "promo_config",
         "seller_profile",
+        "sku_list",
         "sku_profit"
       ]
     }
@@ -1932,15 +1842,11 @@
     "question_id": "Q2-024",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率67%<80%"
-    ],
-    "claims_must_rate": 0.667,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "可同时发"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -1964,6 +1870,8 @@
       ],
       "visible_numbers": [
         1.0,
+        2.0,
+        3.0,
         2026.0,
         12.0,
         1.0,
@@ -1977,80 +1885,40 @@
     "question_id": "Q2-029",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率67%<80%"
-    ],
-    "claims_must_rate": 0.667,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "非统一强制"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
         "answer_type": "enumeration",
-        "object_scope": "SKU",
+        "object_scope": "纯规则",
         "required_claims": [],
-        "forbidden_objects": [],
+        "forbidden_objects": [
+          "店铺经营数值",
+          "额外店铺取数表"
+        ],
         "calc_ids": [
           "wiki_rule"
         ],
         "missing_inputs": [],
-        "data_policy": "required"
+        "data_policy": "forbidden"
       },
-      "data_policy": "required",
+      "data_policy": "forbidden",
       "calc_ids": [
         "wiki_rule"
       ],
       "visible_numbers": [
-        3.0,
-        3.0,
-        11.0,
         1.0,
-        11.0,
-        3.0,
-        11.0,
         2.0,
-        11.0,
-        1.0,
-        12.0,
-        100.0,
-        199.0,
-        2026.0,
-        -11.0,
-        11.0,
-        -26.0,
-        26.0,
-        2026.0,
-        -12.0,
-        12.0,
-        -31.0,
-        31.0,
-        11.0,
         3.0,
-        50.0,
-        299.0,
-        2026.0,
-        -11.0,
-        11.0,
-        -26.0,
-        26.0,
-        2026.0,
-        -12.0,
-        12.0,
-        -31.0,
-        31.0,
-        11.0,
-        2.0,
-        20.0
+        1.0
       ],
-      "metrics": [
-        "promo_config",
-        "sku_list"
-      ]
+      "metrics": []
     }
   },
   "Q2-030": {

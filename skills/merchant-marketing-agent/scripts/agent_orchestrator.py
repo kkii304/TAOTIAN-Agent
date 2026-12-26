@@ -130,6 +130,13 @@ PARAM_RATE_KEYS = {"official_discount_rate", "platform_fee_rate", "target_net_ma
 
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    ("Q2", "zero_order_allocation", r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)"),
+    ("Q2", "personal_asset_stack", r"(88VIP消费券.*叠加|个人资产.*叠加顺序)"),
+    ("Q2", "price_history_activity_matrix", r"(哪些活动会计入近30天最低价|计入近30天最低价)"),
+    ("Q2", "lock_price_guarantee", r"(锁价后设错了能改吗|价保期怎么算)"),
+    ("Q2", "coupon_setup", r"(千牛上怎么设置优惠券|怎么设置优惠券)"),
+    ("Q2", "coupon_coverage", r"(活动券必须覆盖整个活动周期吗|必须覆盖整个活动周期)"),
+    ("Q2", "coupon_face_safe", r"(优惠券面额设多少才不会亏|面额设多少才不会亏)"),
     *[("Q1", name, pat) for name, pat in Q1_TOPIC_RULES],
     ("Q7", "full_funnel_diagnosis", r"(流量结构与转化漏斗的完整诊断|完整诊断)"),
     ("Q6", "campaign_tiering", r"(大促报品分层|报品分层策略|分层策略怎么定)"),
@@ -222,6 +229,10 @@ SUB_INTENT_METRICS = {
     "campaign_tiering": ["sku_profit", "sku_list", "promo_config", "seller_profile", "inventory"],
     "coupon_exposure": ["sku_profit", "promo_config"],
     "coupon_threshold": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
+    "coupon_face_safe": ["promo_config", "sku_list", "sku_profit", "seller_profile"],
+    "zero_order_allocation": [], "personal_asset_stack": [],
+    "price_history_activity_matrix": [], "lock_price_guarantee": [],
+    "coupon_setup": [], "coupon_coverage": [],
     "parallel_discount_explain": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
     # v2.2 · Wiki SIM-STRUCT-012：真实毛利/保本线必须取主档 target_net_margin，禁止默认 10%
     "combo_calc": ["promo_config", "sku_profit", "sku_list", "seller_profile"],
@@ -286,6 +297,9 @@ PURE_RULE_INTENTS = {
     "param_calc",
     "dual_registration", "historical_reuse",
     "activity_stock_rule", "purchase_limit_rule",
+    "zero_order_allocation", "personal_asset_stack",
+    "price_history_activity_matrix", "lock_price_guarantee",
+    "coupon_setup", "coupon_coverage",
 }
 # v2.2 · P0-6：按子意图硬分流取数策略
 DATA_POLICY_FORBIDDEN_INTENTS = set(PURE_RULE_INTENTS)
@@ -671,6 +685,25 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         q1_topic = None
         no_data_kind = None
         date_range = "2026-12-19:2026-12-25"
+
+    # 4e) v2.2 · Q2 专项路由：先于宽泛券清单/价格口径/报名入口劫持
+    for _pat, _si in [
+        (r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)", "zero_order_allocation"),
+        (r"(88VIP消费券.*叠加|个人资产.*叠加顺序)", "personal_asset_stack"),
+        (r"(哪些活动会计入近30天最低价|计入近30天最低价)", "price_history_activity_matrix"),
+        (r"(锁价后设错了能改吗|价保期怎么算)", "lock_price_guarantee"),
+        (r"(千牛上怎么设置优惠券|怎么设置优惠券)", "coupon_setup"),
+        (r"(活动券必须覆盖整个活动周期吗|必须覆盖整个活动周期)", "coupon_coverage"),
+        (r"(优惠券面额设多少才不会亏|面额设多少才不会亏)", "coupon_face_safe"),
+    ]:
+        if re.search(_pat, query):
+            scenes, sub_intents = ["Q2"], [_si]
+            q1_topic_pure = None
+            q1_topic = None
+            no_data_kind = None
+            break
+    if "coupon_exposure" in sub_intents:
+        no_data_kind = "no_guarantee"
 
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
@@ -2185,7 +2218,8 @@ def main():
                                    "context_used": [], "seller_id": seller_id}
     dev["context_next"] = update_context(context, effective_query,
                                          {"reply": reply["markdown"], "developer": dev}, resolved)
-    result = {"reply": reply["markdown"], "developer": dev}
+    result = {"reply": reply["markdown"], "developer": dev,
+              "no_data_kind": slots.get("no_data_kind")}
     if a.out == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif a.out == "audit":

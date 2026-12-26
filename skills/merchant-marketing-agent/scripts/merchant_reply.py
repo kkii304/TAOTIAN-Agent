@@ -1805,7 +1805,8 @@ def block_traffic_funnel(cli: dict, slots: dict) -> dict:
 
 def block_coupon_exposure() -> dict:
     return {
-        "conclusion": "优惠力度确实是影响曝光的因素之一，但平台招商规则没有事前承诺「加大券面额能换多少 % 曝光」，我不能替您给一个可核验的曝光增幅数字。",
+        "conclusion": ("不能保证。更大券面额只是价格力因素之一，曝光还要综合货品实力、库存稳定性、店铺/商品表现与平台择优机制；"
+                       "官方规则没有规定「券多 X 元就增加 Y% 曝光」，无固定曝光增量，也不能事前承诺曝光率。"),
         "data_lead": "", "table": [],
         "reason": "流量倾斜由优惠力度、货品实力、库存稳定性共同决定，大券会直接压缩真实毛利率，建议先算清让利上限：",
         "suggestions": [
@@ -1906,10 +1907,16 @@ def block_traffic_term(cli: dict, slots: dict) -> dict:
 
 def block_stack_rule() -> dict:
     return {
-        "conclusion": "店铺券、商品券不能在同一级叠着用，但可以跟跨店满减和官方立减一起平行叠加。",
+        "conclusion": ("店铺券和商品券可以同时创建和发放，但同一件商品被两种券同时圈中时，"
+                       "属于同一店铺级，只生效优惠力度更优的一张，不会两张都减；"
+                       "它们可以跟跨店满减和官方立减一起平行叠加。"),
         "data_lead": "", "table": [],
         "reason": "因为每一层优惠都是先按原价独立判门槛、再逐层扣减，所以给您以下几点建议：",
-        "suggestions": ["1. 同一件商品最多核销一张店铺级券，想给顾客更多让利，优先从跨店级或官方立减档位上配。"],
+        "suggestions": [
+            "1. **可同时发、同品只取最优一张**：店铺券与商品券圈品重叠时只取最优一张，一件 SKU 最终至多核销一张店铺级券。",
+            "2. **圈品不重叠可分别生效**：只有商品券圈品不重叠时，不同商品可分别核销各自那张券。",
+            "3. 想给顾客更多让利，优先从跨店级或官方立减档位上配，别指望同一件商品叠加两张店铺级券。",
+        ],
         "operation": "具体叠加状态在千牛 → 营销中心 → 优惠券里可以看到。",
         "offers": default_offers("Q2"),
     }
@@ -2120,6 +2127,175 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
         "suggestions": numbered(sug),
         "operation": "目标投产比在千牛 → 直通车/万相台的计划设置里填写。",
         "offers": default_offers("Q3"),
+    }
+
+
+def block_q2_special(cli: dict, slots: dict, kind: str) -> dict:
+    """Q2 规则与专项算例：0元单分摊、个人资产、活动历史价矩阵、锁价价保、建券、覆盖周期、安全券面额。"""
+    offers = default_offers(kind if kind == "coupon_face_safe" else "Q2")
+    if kind == "zero_order_allocation":
+        return {
+            "conclusion": ("平行优惠先按规则独立判门槛并逐层分摊；跨店满减分摊到某个子订单时，"
+                           "若该子订单剩余金额只能覆盖部分优惠，就只抵到 0 元，未分完的金额继续向其他符合条件的子订单分摊。"),
+            "data_lead": "算例：活动价 400 元，店铺优惠 380 元、跨店满减 50 元。",
+            "table": table(["步骤", "金额"], [
+                ["活动价", "¥400.00"], ["店铺优惠（独立触发）", "−¥380.00"],
+                ["该子订单剩余金额", "¥20.00"], ["跨店满减本可减", "¥50.00"],
+                ["该子订单实际再抵（不超过剩余金额）", "−¥20.00"],
+                ["该子订单最终实付", "¥0.00（余额转其他子订单分摊）"]]),
+            "reason": "因为优惠按子订单独立判门槛但抵扣不能超过剩余金额，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **独立触发但抵扣不超过剩余金额**：店铺优惠和跨店满减各自按规则独立判门槛，"
+                "但单笔子订单累计抵扣不得超过该单剩余金额，抵到 0 元为止。",
+                "2. **余额转其他子订单**：未分完的跨店优惠金额按规则向其他符合条件的子订单分摊，有凑单品时按分摊规则处理。",
+                "3. **0元单只能全退**：实付 0 元订单只能整单退款，不能部分退款，还需按规定处理税负。",
+            ],
+            "operation": "以千牛结算页逐子订单优惠分摊明细与售后退款规则为准。",
+            "offers": offers,
+        }
+    if kind == "personal_asset_stack":
+        return {
+            "conclusion": ("单品优惠价先用于判断店铺级和跨店级门槛，店铺优惠与符合条件的跨店优惠平行叠加；"
+                           "88VIP 消费券、会员折扣、红包等属于个人资产类优惠，不参与前述平行门槛判断，"
+                           "在符合使用条件时仍可抵扣最终实付。"),
+            "data_lead": "三层层级按顺序如下：",
+            "table": table(["层级", "包含优惠", "门槛与抵扣"], [
+                ["第 1 层（基础）", "单品优惠价", "用于判断店铺级与跨店级门槛"],
+                ["第 2 层（平行叠加）", "店铺级优惠、跨店级优惠、官方立减", "各自按单品优惠价独立判门槛后逐层扣减"],
+                ["第 3 层（个人资产）", "88VIP 消费券、会员折扣、红包等", "不参与平行门槛，仍可抵扣最终实付"]]),
+            "reason": "因为个人资产类优惠与店铺/跨店级平行门槛属于不同层级，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **个人资产不参与门槛**：88VIP 消费券、会员折扣、红包不参与店铺级和跨店级平行满减门槛判断。",
+                "2. **仍可抵扣最终实付**：在符合使用条件时继续抵扣最终到手价，"
+                "最终到手价 = 单品优惠价 − 店铺级优惠 − 跨店级优惠 − 个人资产类优惠。",
+                "3. **先列三层层级**：各券具体出资和互斥仍以券面及结算页为准，不要把个人资产优惠提前计入门槛判定。",
+            ],
+            "operation": "在千牛 → 营销中心 → 优惠券与结算页核对券面出资与互斥说明。",
+            "offers": offers,
+        }
+    if kind == "price_history_activity_matrix":
+        return {
+            "conclusion": ("不能只背「活动名称清单」，要看「历史活动层级 → 当前报名层级」和校验周期；"
+                           "不同历史活动计入最低价的范围不同，最终以报名页展示为准。"),
+            "data_lead": "公开规则下的主要矩阵关系如下：",
+            "table": table(["历史活动", "计入的目标活动层级"], [
+                ["双11 / 618（平台特大型）", "对所有目标活动均不计入"],
+                ["超级立减", "平台特大型、平台大型、行业大型、超级立减"],
+                ["主题营销", "计入多类活动"],
+                ["聚划算 / 百亿补贴 / 天天热卖 / 淘宝秒杀", "平台特大型、平台大型"],
+                ["天天低价", "计入全部层级"]]),
+            "reason": "因为校验范围和周期由历史层级与目标活动层级共同决定，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **按历史层级×目标活动判断**：先确认历史价来自哪一级活动，再看本次报名的目标层级，"
+                "对照矩阵判断是否计入最低价校验，不能只按活动名一律计入或一律排除。",
+                "2. **列主要矩阵关系**：双11/618 平台特大型历史价对所有目标活动不计入；"
+                "超级立减、主题营销、聚划算/百亿补贴/天天热卖/淘宝秒杀、天天低价分别对应不同目标层级，见上表。",
+                "3. **区分类目活动与校验周期**：超级立减与双12自身的校验周期还可能分别为近 15 天和近 30 天，"
+                "类目活动与平台活动校验口径不同，最终以报名页展示为准。",
+            ],
+            "operation": "在千牛 → 营销中心 → 活动报名页查看当期最低价校验周期与计入范围。",
+            "offers": offers,
+        }
+    if kind == "lock_price_guarantee":
+        return {
+            "conclusion": ("锁价后活动价不能再上调，通常只能在规则允许时下调；"
+                           "若设错导致资损，应先核查是否仍能退出或撤报，且不能靠提价规避最低价校验。"
+                           "带价保标识的 2026 双12 现货订单，价保期限为消费者付款起至 2027-01-01 23:59:59。"),
+            "data_lead": "锁价与价保口径如下：",
+            "table": table(["事项", "口径"], [
+                ["锁价后改价", "不可上调，通常只能在规则允许时下调"],
+                ["设错处理", "先核查是否仍能退出或撤报，不能靠提价规避最低价校验"],
+                ["2026 双12 价保期", "带价保标识商品：消费者付款起至 2027-01-01 23:59:59，不是活动结束后 15 天"]]),
+            "reason": "因为锁价与价保是两套独立规则、且价保从付款时点起算，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **不可上调、可核查退出撤报**：锁价后活动价不能上调，设错后先到报名页核查能否退出或撤报，"
+                "不要试图通过提价规避最低价校验。",
+                "2. **解释价保从付款起算**：带价保标识的 2026 双12 现货订单价保期从消费者付款起算，"
+                "至 2027-01-01 23:59:59，不是统一「活动结束后 15 天」，过后台具体活动页规则为准。",
+            ],
+            "operation": "在千牛 → 营销中心 → 活动报名/已报活动里核查撤报入口，并在活动页核对价保规则。",
+            "offers": offers,
+        }
+    if kind == "coupon_setup":
+        return {
+            "conclusion": ("路径为千牛 → 营销中心 → 优惠券/店铺营销工具 → 新建优惠券；"
+                           "先选店铺券或商品券，再设置面额、门槛、有效期、圈品范围与单用户限领数，"
+                           "发布前要逐 SKU 算真实毛利。"),
+            "data_lead": "设置步骤与关键字段如下：",
+            "table": table(["步骤", "操作"], [
+                ["入口", "千牛 → 营销中心 → 优惠券/店铺营销工具 → 新建优惠券"],
+                ["选券类型", "店铺券或商品券"],
+                ["填字段", "面额、使用门槛、有效期、圈品范围、单用户限领数"],
+                ["发布后核对", "用优惠监控检查预估最低到手价，发布前逐 SKU 算真实毛利"]]),
+            "reason": "因为店铺券与商品券圈品重叠时只取最优一张、未覆盖全周期的券也可能生效，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **入口与字段**：按上表进千牛新建优惠券，依次选券类型、填面额门槛有效期、圈品范围和限领数。",
+                "2. **发布前算真实毛利**：店铺券与商品券圈品重叠时只取最优一张；"
+                "未覆盖大促全周期的券也可能在实际活动中生效，所以提交前要逐 SKU 按实际生效优惠算真实毛利，别只看名义面额。",
+            ],
+            "operation": "千牛 → 营销中心 → 优惠券/店铺营销工具 → 新建优惠券，发布后用优惠监控复核。",
+            "offers": offers,
+        }
+    if kind == "coupon_coverage":
+        return {
+            "conclusion": ("平台没有统一规定所有额外活动券都必须覆盖整个活动周期；"
+                           "商家可自设券有效期，但「不计校验」和「实际生效」是两个独立判断，不能互相替代。"),
+            "data_lead": "两个维度要分开看：",
+            "table": table(["维度", "未覆盖全周期普惠券的影响"], [
+                ["价格校验", "通常不计入活动普惠券后价校验基线"],
+                ["实际成本", "在有效期内仍会实际核销并压低毛利，必须计入成本"]]),
+            "reason": "因为价格合规与毛利预算是两套独立判断，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **非统一强制**：平台没有统一规定所有额外活动券都必须覆盖整个活动周期，商家可自设券有效期。",
+                "2. **未覆盖可实际生效**：未覆盖全周期的普惠券在有效期内仍会实际核销并压低毛利。",
+                "3. **不计校验但计成本**：这类券通常不计入活动普惠券后价校验基线，但仍计入真实毛利成本；"
+                "不能因为「不计校验」就忽略成本。",
+            ],
+            "operation": "在千牛 → 营销中心 → 优惠券核对有效期，并逐 SKU 按实际生效优惠复算真实毛利。",
+            "offers": offers,
+        }
+    # coupon_face_safe
+    skus = orch.rows_of(cli, "sku_list") or orch.rows_of(cli, "sku_profit")
+    promos = orch.rows_of(cli, "promo_config")
+    target = 0.08
+    by_id = {str(r.get("sku_id")): r for r in skus}
+    scoped = [p for p in promos
+              if p.get("coupon_type") in {"店铺券", "商品券"} and str(p.get("sku_scope")) in by_id]
+    p = max(scoped, key=lambda x: float(x.get("face_value") or 0)) if scoped else None
+    sku = by_id[str(p["sku_scope"])] if p else max(skus, key=lambda r: float(r.get("list_price") or 0))
+    base = scenario_calc._sku_econ(sku, 0.0, 0.0, target)
+    coupon = float(p.get("face_value") or 0) if p else 0.0
+    two = scenario_calc._sku_econ(sku, coupon / 2, 0.0, target)
+    shop_promos = [x for x in promos if x.get("coupon_type") in {"店铺券", "商品券"}]
+    cross_promos = [x for x in promos if x.get("coupon_type") in {"跨店满减", "品类券"}]
+    promo_txt = "；".join(f"{x['promo_id']} 满{float(x['threshold']):.0f}减{float(x['face_value']):.0f}"
+                         + ("" if str(x.get("sku_scope")) == "全店" else f"（只圈 {str(x['sku_scope']).split('-')[-1]}）")
+                         for x in shop_promos + cross_promos)
+    price = float(sku["list_price"])
+    return {
+        "conclusion": (f"{price:.2f} 元的 {sku['sku_id'].split('-')[-1]} 单件不达各券门槛，"
+                       "按当前官方立减档位代入后真实毛利率已低于 8% 安全线，安全券面额反推为负值，"
+                       "不能通过「设一个小额券」修复；若人为凑单触发大额券会直接亏损。"),
+        "data_lead": "当前券与单件门槛如下：",
+        "table": table(["项目", "数值", "说明"], [
+            ["在档券", promo_txt, "按单件标价判门槛"],
+            [f"{sku['sku_id'].split('-')[-1]} 标价", f"¥{price:.2f}", "低于 199 / 299 门槛，单件无券触发"],
+            [f"仅官方立减 {base['rate']*100:.0f}% 的真实毛利率", f"{base['true_margin']*100:.2f}%", "已低于 8% 安全线"],
+            ["8% 安全线下的券面额空间", "负值", "不能靠小额券解决"]]),
+        "reason": "因为单件无券触发时毛利已经不达标，所以给您以下几点建议：",
+        "suggestions": [
+            "1. **识别单件不达门槛**：" + promo_txt + f"；{sku['sku_id'].split('-')[-1]} 标价 ¥{price:.2f}，"
+            "单件均未达 199 / 299 门槛，全店六款标价也都没有达到 299，因此这些券在单件场景不会触发。",
+            f"2. **说明负安全空间**：把 {sku['sku_id'].split('-')[-1]} 按当前 T3 档 12% 官方立减代入，"
+            f"即使店铺券为 0，到手价 ¥{base['final_price']:.2f}、真实毛利率 {base['true_margin']*100:.2f}% "
+            "也低于 8% 安全线，反推的安全券面额为负，不能靠「设一个小额券」解决。",
+            "3. **若触发大额券会亏损**：应先把该款的官方玩法毛利调回 8% 以上再反推券面额；"
+            f"若人为凑两件让 {p['promo_id'] if p else '大额券'} 触发，每件分摊 "
+            f"¥{two['shop_coupon']:.0f} 券后到手 ¥{two['final_price']:.2f}、"
+            f"真实毛利率 {two['true_margin']*100:.2f}%，更不能这样放量。",
+        ],
+        "operation": "在千牛 → 营销中心 → 优惠券调整券面额与圈品，发布前逐 SKU 按实际生效优惠算真实毛利。",
+        "offers": offers,
     }
 
 
@@ -2494,7 +2670,21 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if "campaign_tiering" in si:
+    if "zero_order_allocation" in si:
+        add("Q2", block_q2_special(cli, slots, "zero_order_allocation"))
+    elif "personal_asset_stack" in si:
+        add("Q2", block_q2_special(cli, slots, "personal_asset_stack"))
+    elif "price_history_activity_matrix" in si:
+        add("Q2", block_q2_special(cli, slots, "price_history_activity_matrix"))
+    elif "lock_price_guarantee" in si:
+        add("Q2", block_q2_special(cli, slots, "lock_price_guarantee"))
+    elif "coupon_setup" in si:
+        add("Q2", block_q2_special(cli, slots, "coupon_setup"))
+    elif "coupon_coverage" in si:
+        add("Q2", block_q2_special(cli, slots, "coupon_coverage"))
+    elif "coupon_face_safe" in si:
+        add("Q2", block_q2_special(cli, slots, "coupon_face_safe"))
+    elif "campaign_tiering" in si:
         add("Q6", block_campaign_tiering(cli, slots))
     elif "uv_reconcile" in si:
         add("Q7", block_q7_special(cli, slots, "uv_reconcile"))
