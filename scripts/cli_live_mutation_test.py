@@ -224,9 +224,9 @@ def main():
     ok = after.get("available") is True and int(rows_of(after)[0]["violation_points"]) == 12
     record("T15", "INSERT 违规记录后 CLI 立即取到新记录", "insert rsk_compliance S0001", ok,
            f"violation_points={rows_of(after)[0]['violation_points'] if rows_of(after) else '无'}")
-    rep = agent("双12活动怎么报名？我手机上千牛能直接报吗？", "S0001")["reply"]
+    rep = agent("按我店铺 S0001 的实际资质，这次双12报名有没有需要处理的违规风险项？", "S0001")["reply"]
     ok = "违规积分" in rep and "需要留意的风险项" in rep
-    record("T16", "Agent 报名回答立即识别新增风险项", "agent Q1 operation", ok,
+    record("T16", "Agent 准入核对回答立即识别新增风险项", "agent Q1 shop_score/admission", ok,
            f"含风险项={ '需要留意的风险项' in rep }")
     mutate("update", "rsk_compliance", {"violation_points": "3"}, {"seller_id": "S0001"})
     after = cli_read("compliance", "S0001")

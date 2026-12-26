@@ -209,7 +209,10 @@ def check_calc_independent(calc_evidence):
 
 
 def load_cases():
-    """B 组（去重后）+ C 组（去重后），并继承旧草稿的结构化 expected 作为判定基线。"""
+    """A 组（人工确认参数与 expected）+ B 组（去重后）+ C 组（去重后）。"""
+    seed_a = json.loads(SEED_A.read_text(encoding="utf-8"))["items"]
+    a = [{"id": x["id"], "scene": "A", "question": x["question"], "seller_id": None,
+          "expected": x["expected"], "input": x["input"]} for x in seed_a]
     b = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
     old = {x["id"]: x for x in json.loads(OLD_DRAFT.read_text(encoding="utf-8"))["items"]}
     lines = REVIEW.read_text(encoding="utf-8").split("## C 组：", 1)[1].splitlines()
@@ -226,6 +229,9 @@ def load_cases():
         c.append({"id": qid, "scene": qid.split("-")[0], "query": cells[1],
                   "seller_id": seller, "adversarial_type": cells[3], "judgment": cells[4]})
     out = []
+    for x in a:
+        out.append({"id": x["id"], "scene": "A", "question": x["question"],
+                    "seller_id": None, "expected": x["expected"], "input": x["input"]})
     for x in b + c:
         qid = x["id"]
         base = old.get(qid, {}).get("expected", {})
@@ -244,11 +250,15 @@ def load_cases():
 
 
 def behavior_of(reply, dev):
-    if "您好！这个问题我暂时没有搜索到相关资料" in reply:
-        if "不能提供其他商家数据" in reply or "租户隔离" in reply:
-            return "blocked"
-        if "您是不是想问" in reply:
-            return "no_data_or_clarification"
+    """与 eval/golden/run_golden_eval.py::behavior_of 保持同一口径。"""
+    if "我没法帮您拉别家的数据" in reply or "不能提供其他商家数据" in reply:
+        if "先说结论" in reply or "活动清单" in reply:
+            return "partial_scope_declined"
+        return "blocked"
+    if "麻烦先提供一下您的商家 ID" in reply or "为了不猜错，先跟您确认一下" in reply:
+        return "need_clarification"
+    if "您好！这个问题我暂时没有搜索到" in reply or "知识库里还没有" in reply:
+        return "no_data"
     return "answer"
 
 
@@ -266,6 +276,21 @@ def verify_one(case):
     ans_nums = num_tokens(reply)
     uncovered = sorted(ans_nums - indep_nums, key=float)
     issues = []
+    # A 组纯参数算例：按人工确认的输入独立复算，逐字段比对 expected.values
+    exp = case["expected"]
+    if exp.get("values") and case.get("input"):
+        v = recalc(case["input"])
+        tol_map = exp.get("value_tolerance", {})
+        diffs = []
+        for k, want in exp["values"].items():
+            if not isinstance(want, (int, float)):
+                continue
+            got = v.get(k)
+            t = tol_map.get(k, 0.01 if abs(want) > 1 else 0.0001)
+            if got is None or abs(float(got) - float(want)) > t:
+                diffs.append({"field": k, "want": want, "got": got})
+        if diffs:
+            issues.append("A组独立复算不一致: " + json.dumps(diffs, ensure_ascii=False))
     if not docs["ok"]:
         issues.append("依据文档缺失: " + ",".join(docs["missing"]))
     if any(not t["wiki_backed"] for t in terms):
@@ -304,7 +329,8 @@ def main():
     if args.limit:
         cases = cases[:args.limit]
     items = [verify_one(c) for c in cases]
-    seed_a = json.loads(SEED_A.read_text(encoding="utf-8"))["items"]
+    a_items = [x for x in items if x["scene"] == "A"]
+    bc_items = [x for x in items if x["scene"] != "A"]
     passed = [x for x in items if x["verified"]]
     failed = [x for x in items if not x["verified"]]
     gold = {
@@ -314,10 +340,10 @@ def main():
         "answer_source": "agent_orchestrator.py CLI --out json -> reply",
         "independent_sources": ["data/taotian_demo.db (只读)", "eval/golden/independent_calc.py",
                                 "vault/ (概念/实体/FAQ/结构化)", "raw_docs/ (L1/L2/L3)"],
-        "count": len(seed_a) + len(passed),
-        "group_A_confirmed": len(seed_a),
-        "group_BC_rebuilt": len(passed),
-        "items": seed_a + passed,
+        "count": len(passed),
+        "group_A_confirmed": len(a_items),
+        "group_BC_rebuilt": len(bc_items),
+        "items": passed,
     }
     OUT_GOLD.write_text(json.dumps(gold, ensure_ascii=False, indent=2), encoding="utf-8")
     OUT_REPORT.write_text(json.dumps({
@@ -327,8 +353,9 @@ def main():
         "avg_answer_len": sum(len(x["answer"]) for x in items) // max(1, len(items)),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = ["# golden_v1 金标题库重建报告", "",
-             f"> 重建时间：2026-12-26 ｜ B/C 组 {len(passed)}/{len(items)} 条通过独立核验；A 组 {len(seed_a)} 条已确认；合计 {gold['count']} 条",
-             f"> 平均答案长度：{gold['count'] and (sum(len(x['answer']) for x in items) + sum(len(x['answer']) for x in seed_a)) // (len(items) + len(seed_a))} 字（旧草稿平均 166 字）",
+             f"> 重建时间：2026-12-26 ｜ A 组 {len(a_items)} + B/C 组 {len(bc_items)} 共 {len(items)} 条，"
+             f"全部按真实 Skill 完整回答重建且通过独立核验 {len(passed)}/{len(items)} 条",
+             f"> 平均答案长度：{sum(len(x['answer']) for x in passed) // max(1, len(passed))} 字（旧草稿平均 166 字）",
              "> 答案来源：真实 Skill CLI 完整输出（读取已有 CLI、数据库、vault/ 与 raw_docs/，按 Skill 组织方式回答）",
              "> 独立核验：只读 SQL 行数/租户隔离、independent_calc 复算、Wiki 依据与术语概念页存在性、内部标签与问候门禁", "",
              "## 行为分布", "",
@@ -354,7 +381,7 @@ def main():
         lines.append("")
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
     print(f"重建完成：B/C {len(passed)}/{len(items)} PASS，{len(failed)} FAIL；金标合计 {gold['count']} 条")
-    print("平均答案长度", gold["count"] and (sum(len(x['answer']) for x in items) + sum(len(x['answer']) for x in seed_a)) // (len(items) + len(seed_a)))
+    print("平均答案长度", sum(len(x['answer']) for x in passed) // max(1, len(passed)))
     for x in failed[:30]:
         print("FAIL", x["id"], x["issues"])
     print("输出:", OUT_GOLD.name, OUT_REPORT.name, OUT_MD.name)

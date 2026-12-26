@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26 00:31:04",
-  "elapsed_sec": 30.5,
+  "generated_at": "2026-12-26 14:09:49",
+  "elapsed_sec": 55.3,
   "total": 27,
   "passed": 27,
   "failed": 0,
@@ -115,8 +115,8 @@
     },
     {
       "id": "T16",
-      "title": "Agent 报名回答立即识别新增风险项",
-      "action": "agent Q1 operation",
+      "title": "Agent 准入核对回答立即识别新增风险项",
+      "action": "agent Q1 shop_score/admission",
       "pass": true,
       "evidence": "含风险项=True"
     },

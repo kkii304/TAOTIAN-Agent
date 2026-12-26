@@ -69,8 +69,66 @@ ROUTES = {
                         "dau", "日活", "pv", "uv", "visit", "访问次数", "访问深度", "跳失率", "加购成本"]},
 }
 
+# Q1 专题操作/规则咨询：只按 Wiki 真实口径回答，不串店铺经营数据与资质核对
+Q1_TOPIC_RULES = [
+    ("q1_mobile_entry",
+     r"(手机|移动端|千牛\s*APP).{0,14}(报名|入口|怎么报)|找不到.{0,8}入口|入口.{0,10}找不到|手机端.*怎么弄"),
+    ("q1_product_flash", r"商品速爆|爆品成长|立即打爆|领取权益|以价换量"),
+    ("q1_installment", r"分期免息|免息签约|批量导入"),
+    ("q1_super_discount", r"超级立减.{0,20}(报名|建议价|设价|价格校验|怎么设)|建议价怎么设"),
+    ("q1_seckill", r"淘宝秒杀.{0,24}(星级|品退率|要求|报名|门槛)|秒杀报名"),
+    ("q1_subsidy", r"百亿补贴.{0,20}(报名|佣金|返佣|签约|操作)"),
+    ("q1_accessibility", r"语音播报|讲述人模式|无障碍|语音自动转文字|听筒播放|快捷短语"),
+    ("q1_bluestar", r"蓝星计划"),
+    ("q1_double12_entry", r"(双\s*12|双十二).{0,12}(怎么报名|入口在哪|在哪报名|报名流程)"),
+    ("q1_checklist", r"报名前.{0,20}(核对|准入指标|最低价|检查)"),
+]
+Q1_TOPIC_INTENTS = {name for name, _ in Q1_TOPIC_RULES}
+
+# 每个专题必须核验的权威原文（回答内容逐条取自这些文档，强制进入审计引用）
+Q1_TOPIC_SOURCE_DOCS = {
+    "q1_mobile_entry": ["RAW-L1-019", "RAW-L1-012", "RAW-L1-011", "RAW-L2-014", "RAW-L2-013"],
+    "q1_product_flash": ["RAW-L1-011"],
+    "q1_installment": ["RAW-L1-016"],
+    "q1_super_discount": ["RAW-L1-007", "SIM-OPS-002", "RAW-L1-002"],
+    "q1_seckill": ["RAW-L1-012"],
+    "q1_subsidy": ["RAW-L1-017"],
+    "q1_accessibility": ["RAW-L1-014", "RAW-L2-013", "RAW-L2-014", "RAW-L1-013"],
+    "q1_bluestar": ["RAW-L1-018"],
+    "q1_double12_entry": ["RAW-L1-020", "SIM-OPS-001", "RAW-L1-002"],
+    "q1_checklist": ["SIM-OPS-001", "RAW-L1-002", "SIM-GEN-017"],
+    "param_calc": ["RAW-L1-004", "SIM-GEN-001", "SIM-GEN-002", "SIM-THR-001"],
+}
+_TOPIC_DOC_CACHE = None
+
+
+def topic_source_hits(topic: str) -> list[dict]:
+    """按专题补齐实际引用的权威原文，保证商家回答的每条规则都有强制溯源。"""
+    global _TOPIC_DOC_CACHE
+    if not topic:
+        return []
+    if _TOPIC_DOC_CACHE is None:
+        from wiki_retrieve import load_docs
+        _TOPIC_DOC_CACHE = {d["doc_id"]: d for d in load_docs()}
+    return [{**d, "score": 0.0, "snippet": "", "expired": False}
+            for did in Q1_TOPIC_SOURCE_DOCS.get(topic, [])
+            if (d := _TOPIC_DOC_CACHE.get(did))]
+
+# 纯参数算例（商家自给全部算价参数，不涉及任何店铺经营数据，无需商家身份）
+PARAM_CASE_PATTERNS = {
+    "list_price": r"(?:标价|吊牌价)\s*(\d+(?:\.\d+)?)",
+    "cost_price": r"成本\s*(\d+(?:\.\d+)?)",
+    "official_discount_rate": r"(?:官方立减|只报)\s*(\d+(?:\.\d+)?)\s*%",
+    "platform_fee_rate": r"平台(?:服务)?费率?\s*(\d+(?:\.\d+)?)\s*%",
+    "fulfillment_cost": r"履约(?:成本|费)?\s*(\d+(?:\.\d+)?)",
+    "return_loss_per_order": r"退货损耗\s*(\d+(?:\.\d+)?)",
+    "target_net_margin": r"目标净利率\s*(\d+(?:\.\d+)?)\s*%",
+}
+PARAM_RATE_KEYS = {"official_discount_rate", "platform_fee_rate", "target_net_margin"}
+
 # 子意图规则：(scene, sub_intent, regex)；顺序即优先级，先匹配者胜出
 SUB_INTENT_RULES = [
+    *[("Q1", name, pat) for name, pat in Q1_TOPIC_RULES],
     ("Q7", "traffic_funnel", r"(漏斗|流量结构|流量涨了.{0,8}成交没涨|转化漏斗|完整诊断|流量.*成交.*定位)"),
     ("Q2", "coupon_exposure", r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)"),
     ("Q1", "coupon_policy",
@@ -136,6 +194,8 @@ SUB_INTENT_METRICS = {
     "gmv_diag": ["orders", "traffic", "sku_profit"],
     "shop_score": ["seller_profile", "compliance"],
     "rules_overview": [],
+    **{name: [] for name in Q1_TOPIC_INTENTS},
+    "param_calc": [],
     "admission": ["seller_profile", "compliance"],
     "reject_fix": ["seller_profile", "compliance", "promo_config"],
     "operation": ["seller_profile", "compliance"],
@@ -191,6 +251,27 @@ def run_cmd(cmd: list, timeout: int = 45):
         return {"ok": False, "error": f"{type(e).__name__}: {e}", "cmd": cmd}
 
 
+def parse_param_case(query: str) -> dict | None:
+    """识别商家自给全部参数的纯算例（如 A 组 10 条）；不含商家身份与店铺经营数据。"""
+    if not re.search(r"标价\s*\d+(?:\.\d+)?", query) or not re.search(r"成本\s*\d+(?:\.\d+)?", query):
+        return None
+    if re.search(r"我的店|本店|我店铺|我这个店|S\d{4}|SKU\d{2}|近\s*30\s*天", query, re.I):
+        return None
+    case = {}
+    for key, pat in PARAM_CASE_PATTERNS.items():
+        m = re.search(pat, query)
+        if not m:
+            return None
+        val = float(m.group(1))
+        case[key] = val / 100 if key in PARAM_RATE_KEYS else val
+    # 店铺券 / 跨店满减：显式金额或明确「不发/没有」→ 0；未提及则视为 0（纯参数题不读库）
+    m_shop = re.search(r"(?:店铺券|商品券)\s*(\d+(?:\.\d+)?)\s*元", query)
+    case["store_coupon"] = float(m_shop.group(1)) if m_shop else 0.0
+    m_cross = re.search(r"(?:跨店满减|满减)\s*(\d+(?:\.\d+)?)\s*元", query)
+    case["cross_store_discount"] = float(m_cross.group(1)) if m_cross else 0.0
+    return case
+
+
 def detect_sub_intents(query: str) -> list[str]:
     """按优先级识别子意图（同一 query 可含多个，如复合 query）。"""
     q = query.lower()
@@ -206,6 +287,9 @@ def detect_sub_intents(query: str) -> list[str]:
 def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> dict:
     """Step 1：槽位识别 + 复合 query 拆解 + 必填校验。"""
     q = query.lower()
+    param_case = parse_param_case(query)
+    q1_topic = next((name for name, pat in Q1_TOPIC_RULES if re.search(pat, query, re.I)), None)
+    q1_topic_pure = None
     scores = {}
     for scene, cfg in ROUTES.items():
         scores[scene] = sum(1 for kw in cfg["keywords"] if kw.lower() in q)
@@ -276,6 +360,14 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
             scenes.append("Q6")
         if "Q4" in scenes and "备货" not in query and "库存" not in query:
             scenes.remove("Q4")
+    # 4a) 纯参数算例：参数自给，直接按 Skill 算账口径回答，不追问身份、不取店铺库
+    if param_case:
+        scenes, sub_intents = ["Q3"], ["param_calc"]
+    # 4b) Q1 专题操作/规则咨询：只按 Wiki 口径回答，不串店铺资质与经营数据
+    elif q1_topic and not re.search(
+            r"(我店铺|我的店|本店|我这个店|我家|近\s*30\s*天|实际数据|帮我核对|看我|查我)", query):
+        scenes, sub_intents = ["Q1"], [q1_topic]
+        q1_topic_pure = q1_topic
 
     # 0b) 事前流量/曝光/增幅预测：不是规则缺口，而是无可核验依据，给「无资料 + 您是不是想问」
     # 排除「漏斗诊断 / 历史对比 / 券面额与曝光关系」等非预测问法，避免答非所问
@@ -293,7 +385,8 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
     unknown_new_activity = bool(re.search(r"平台新出的|新出的.{0,8}玩法|全新玩法|新上线.{0,6}玩法", query))
-    need_seller = (bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal
+    need_seller = ((bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal) \
+        and not param_case and not q1_topic_pure
     asks_other = [x for x in _query_seller_ids(query) if x != seller_id]
     other_shop_phrase = bool(re.search(
         r"(隔壁|别家|其他商家|另外一家|另一家|同行).{0,8}(数据|店铺|店|货|价格|销量|情况)", query))
@@ -303,7 +396,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         "sku_ids": sku_ids, "date_range": date_range or DEFAULT_DATE,
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other or other_shop_phrase),
         "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
-        "no_data_kind": no_data_kind,
+        "no_data_kind": no_data_kind, "param_case": param_case, "q1_topic": q1_topic_pure,
     }
     missing = []
     if no_data_kind == "forecast":
@@ -315,7 +408,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
     if seller_id and not re.fullmatch(r"S\d{4}", seller_id):
         missing.append("seller_id 格式非法（须为 S + 4 位数字）")
     soft_questions = []
-    if ("Q2" in scenes or "Q3" in scenes) and not re.search(r"\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*元", query):
+    if not param_case and ("Q2" in scenes or "Q3" in scenes) and not re.search(r"\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*元", query):
         if not ({"combo_calc", "coupon_list"} & set(sub_intents)):
             soft_questions.append("实配优惠参数（官方立减比例 / 店铺券面额；确认后重算，当前按 0 优惠给基础毛利基线）")
         else:
@@ -346,6 +439,15 @@ def build_plan(slots: dict) -> dict:
     tasks = []
     metrics = set()
     focus = set()
+    db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
+    # 纯参数算例 / Q1 专题规则咨询：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
+    if slots.get("param_case") or slots.get("q1_topic"):
+        sc = slots["primary_scene"]
+        tasks = [{"scene": sc, "scene_name": SCENE_MAP[sc], "wiki": True, "metrics": [],
+                  "calc": bool(slots.get("param_case"))}]
+        calls = ([["python", str(CALC), "--input", "<case.json>"]] if slots.get("param_case") else [])
+        return {"tasks": tasks, "metrics": [], "focus_metrics": [],
+                "sub_intents": slots["sub_intents"], "calls": calls}
     for scene in slots["scenes"]:
         cfg = ROUTES[scene]
         m = list(cfg["metrics"])
@@ -358,7 +460,6 @@ def build_plan(slots: dict) -> dict:
         focus.update(SUB_INTENT_METRICS.get(si, []))
     # 子意图依赖的 metric 必须真正进入取数计划（否则渲染层拿到空数据）
     metrics.update(focus)
-    db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
     calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
               "--date", slots["date_range"]] + db_args for x in sorted(metrics)]
     if CALC_SCENES & set(slots["scenes"]):
@@ -526,10 +627,12 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
     """Step 3：并行消费三路知识源。"""
     wiki_hits, cli, calc = {}, {}, {}
     jobs = []
+    # 专题操作/规则与纯参数算例需要完整召回对应官方白皮书与口径表，避免 top_k 过小漏掉原文依据
+    tk = max(top_k, 12) if (slots.get("q1_topic") or slots.get("param_case")) else top_k
     with ThreadPoolExecutor(max_workers=8) as pool:
         for task in plan["tasks"]:
             scene = task["scene"]
-            jobs.append(("wiki", scene, pool.submit(retrieve, rewritten, scene, None, top_k)))
+            jobs.append(("wiki", scene, pool.submit(retrieve, rewritten, scene, None, tk)))
         # CLI 严格按 plan["metrics"] 执行（含子意图 focus 依赖），与 --explain 展示的 calls 一致
         if slots["seller_id"]:
             for m in plan["metrics"]:
@@ -544,7 +647,10 @@ def execute(slots: dict, plan: dict, rewritten: str, top_k: int) -> dict:
             except Exception as e:
                 (wiki_hits if kind == "wiki" else cli)[key] = {"ok": False, "error": str(e)}
 
-    if slots["seller_id"] and (CALC_SCENES & set(slots["scenes"])):
+    if slots.get("param_case"):
+        calc = run_calc({"available": True, "case": slots["param_case"],
+                         "sku_id": "自含参数算例", "discount_source": "问题显式参数"})
+    elif slots["seller_id"] and (CALC_SCENES & set(slots["scenes"])):
         calc = run_calc(assemble_case(slots, cli))
     else:
         calc = {"available": False, "reason": "命中场景无需确定性计算或缺少商家身份"}
@@ -593,6 +699,13 @@ def fuse(slots: dict, evidence: dict) -> dict:
         conflicts.append(f"命中过期/待复核文档 {expired}：已降权，不作为当期规则依据")
 
     active_hits = [h for h in hits if not h["expired"]]
+    topic = (slots.get("q1_topic")
+             or ("param_calc" if slots["sub_intents"] == ["param_calc"] else None))
+    for d in topic_source_hits(topic):
+        if d["doc_id"] not in seen:
+            seen.add(d["doc_id"])
+            hits.append(d)
+            active_hits.append(d)
     coverage = query_coverage(slots["raw_query"], active_hits)
     gap = None
     raw_q = slots["raw_query"]

@@ -2,11 +2,11 @@
   "version": "1.3",
   "summary": {
     "recall3": {
-      "skill": 0.4135,
+      "skill": 0.426,
       "baseline": 0.2562
     },
     "mrr": {
-      "skill": 0.4167,
+      "skill": 0.425,
       "baseline": 0.2146
     },
     "expanded_recall3": {
@@ -22,7 +22,7 @@
       "baseline": 0.0079
     },
     "sql_correct": {
-      "skill": 1.0,
+      "skill": 0.8925,
       "baseline": 0.0
     },
     "value_exact": {
@@ -34,7 +34,7 @@
       "baseline": 0.0
     },
     "fact_correct": {
-      "skill": 1.0,
+      "skill": 0.9677,
       "baseline": 0.5914
     },
     "cite_acc": {
@@ -97,10 +97,10 @@
         "ENT-METRIC-PPHJ"
       ],
       "skill": {
-        "fact": 1.0,
+        "fact": 0.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -138,7 +138,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -164,8 +164,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q1-004",
-        "FAQ-Q1-004",
-        "FAQ-Q1-004"
+        "SIM-OPS-002",
+        "RAW-L1-007"
       ],
       "baseline_top3": [
         "ENT-ACT-SLJ",
@@ -176,7 +176,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -211,10 +211,10 @@
         "ENT-ACT-SPB"
       ],
       "skill": {
-        "fact": 1.0,
+        "fact": 0.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -240,8 +240,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "FAQ-Q1-006",
-        "FAQ-Q1-006",
-        "RAW-L1-012"
+        "RAW-L1-012",
+        "ENT-ACT-TBMS"
       ],
       "baseline_top3": [
         "RAW-L1-012",
@@ -252,7 +252,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -287,10 +287,10 @@
         "RAW-L1-016"
       ],
       "skill": {
-        "fact": 1.0,
+        "fact": 0.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -328,7 +328,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -366,7 +366,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -392,8 +392,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "RAW-L1-018",
-        "RAW-L1-018",
-        "FAQ-Q1-009"
+        "FAQ-Q1-009",
+        "RAW-L1-015"
       ],
       "baseline_top3": [
         "RAW-L1-015",
@@ -404,7 +404,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,
@@ -430,8 +430,8 @@
       "adversarial_type": null,
       "skill_top3": [
         "RAW-L1-020",
-        "RAW-L1-020",
-        "FAQ-Q1-010"
+        "FAQ-Q1-010",
+        "FAQ-Q1-001"
       ],
       "baseline_top3": [
         "FAQ-Q1-001",
@@ -442,7 +442,7 @@
         "fact": 1.0,
         "cite": 1.0,
         "hallucination": 0.0,
-        "sql": 1.0,
+        "sql": 0.0,
         "value": null,
         "sparse": 1.0,
         "developer_trace": 1.0,

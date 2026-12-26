@@ -1,11 +1,14 @@
 {
-  "total": 148,
-  "passed": 148,
+  "total": 158,
+  "passed": 158,
   "failed": 0,
   "failed_items": [],
   "behavior_dist": {
-    "answer": 142,
-    "no_data_or_clarification": 6
+    "answer": 141,
+    "no_data": 9,
+    "blocked": 5,
+    "need_clarification": 2,
+    "partial_scope_declined": 1
   },
-  "avg_answer_len": 818
+  "avg_answer_len": 842
 }

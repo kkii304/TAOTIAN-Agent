@@ -59,7 +59,8 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 | — | `missing` / `ambiguous` / `invalid` | 以上都没有、一句出现多个编号、或格式不符 `S\d{4}` | **只追问确认，不取数、不计算、不兜底** |
 
 **执行铁律（每次触发均默认遵守）**：
-- **纯规则问题不需要身份**（如「今年双十二有哪些活动 / 怎么报名 / 券能不能叠加」），直接答规则，不追问 ID。
+- **纯规则/操作问题不需要身份**（如「今年双十二有哪些活动 / 怎么报名 / 手机上能报名吗 / 商品速爆报名条件与流程 / 分期免息要主账号签约吗 / 券能不能叠加」），直接按对应官方口径答，不追问 ID、不拉店铺资质表、不说「按您店铺近 30 天实际经营数据核对了一遍」；这句开场只在真正进入店铺经营数据核对与算账时才用。
+- **纯参数算例不需要身份**（标价、成本、券、费率、目标净利率全部由商家在问题里自给，如「标价299、成本130……保本ROI多少」），按 `parse_param_case` 直接算账并给保本边界，不追问 ID、不读店铺库，也不把它当成对流量或销量的预测。
 - **识别到与商家个人数据有关的提问时**（「我的店/我这/本店/店里/近 30 天成交额/我的券/该备多少货/直通车投产/有没有违规/按我店铺数据算」等），若尚未解析出身份，**先弹出追问**：「您好！涉及您店铺的经营数据，麻烦先提供一下您的商家 ID（店铺编号，格式如 S + 4 位数字，可以直接回复『我的商家 ID 是 SXXXX』，把 XXXX 换成您的四位编号）。收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。」**此时禁止执行任何取数与计算脚本，禁止填 `--seller-id`**。
 - **商家一旦在 query 里声明「我的商家 ID 是 …」**，立即按该 ID 只读查询并计算，不再追问；若与平台授权注入的身份冲突，走租户隔离拦截。
 - 一句中出现多个商家编号（如「对比 S0001 和 S0002」）判 `ambiguous`，拒绝任选其一；已确认身份与提问中编号不一致时记 `conflict` 并走租户隔离拦截。
@@ -184,7 +185,7 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 **复合提问拆解**：如「我这个店双12报哪些货、价怎么定、备多少」拆为 `Q6 选品 + Q3 定价利润 + Q4 备货` 子任务，共用同一 `seller_id`，**三路并行执行后再融合**，禁止串行逐条追问商家。
 
-**问什么答什么（Step 1 即生效）**：只把用户明确问到的子意图写入 `slots.scenes`；不得因为「顺手能算」就塞入 Q3/Q5；不得把通用规则问答默认归为 Q1。
+**问什么答什么（Step 1 即生效）**：只把用户明确问到的子意图写入 `slots.scenes`；不得因为「顺手能算」就塞入 Q3/Q5；不得把通用规则问答默认归为 Q1。Q1 专题操作/规则咨询由 `Q1_TOPIC_RULES` 分派到对应官方白皮书（`q1_mobile_entry` / `q1_product_flash` / `q1_installment` / `q1_super_discount` / `q1_seckill` / `q1_subsidy` / `q1_accessibility` / `q1_bluestar` / `q1_double12_entry` / `q1_checklist`），一律零店铺取数、按 `Q1_TOPIC_SOURCE_DOCS` 强制挂原文依据，直接回答具体条件、入口与流程，不得套统一的「报名入口 + 店铺资质表」模板。
 
 **改写禁止项**：不得把「大概/估计」「去年」改写为确定预测；不得把跨商家比较改写为当前商家数据；不得自行填默认折扣率或默认投放预算。未给优惠参数时可先按 0 优惠计算「基础毛利基线」，但须显式标注口径并追问实配券，不得当作大促最终利润结论。
 
@@ -194,7 +195,7 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 | 场景 | Wiki 命中层 | CLI metric | 计算脚本 |
 |---|---|---|---|
-| Q1 参与入口与操作 / 活动规则总览 / 口径咨询 | `10_platform_rules`（`RAW-L1-020`、`SIM-RULE-026`、`SIM-RULE-027` 券非强制与最低面额、`SIM-RULE-028` 未支付/未使用券核销）+ `30_general_knowledge`（`SIM-GLOSS-009` DAU/VISIT 口径）+ `40_structured/campaign_2026d12_catalog.csv` + `70_entities` + `80_faq/FAQ-Q1-010`、`FAQ-Q2-010/011`、`FAQ-Q7-001` | `rules_overview` / `coupon_policy` / `coupon_unpaid` / 纯术语 `traffic_term` 不取店铺数据；报名准入类取 `seller_profile`、`compliance` | 无 |
+| Q1 参与入口与操作 / 活动规则总览 / 口径咨询 | `10_platform_rules`（`RAW-L1-020`、`SIM-RULE-026`、`SIM-RULE-027` 券非强制与最低面额、`SIM-RULE-028` 未支付/未使用券核销）+ `30_general_knowledge`（`SIM-GLOSS-009` DAU/VISIT 口径）+ `40_structured/campaign_2026d12_catalog.csv` + `70_entities` + `80_faq/FAQ-Q1-010`、`FAQ-Q2-010/011`、`FAQ-Q7-001` | `rules_overview` / `coupon_policy` / `coupon_unpaid` / 纯术语 `traffic_term` / 全部 Q1 专题 `q1_*` 不取店铺数据；仅商家明确要求按本店数据核对准入时才取 `seller_profile`、`compliance` | 无 |
 | Q2 规则与优惠叠加 | `40_structured/*`（叠加矩阵、互斥、最低价矩阵）+ `10_platform_rules` + `SIM-STRAT-042` | `sku_list`、`promo_config` | 只问券清单不测算；问「叠加/到手价」时逐组 `calc_sku` |
 | Q3 定价与利润 | `10_platform_rules` + `20_expert_strategy`（毛利分档阈值）+ `40_structured/formulas.yaml` | `sku_profit`、`price_history`、`orders`、`seller_profile` | `calc_sku` + `scenario_analysis` |
 | Q4 备货与补货 | `20_expert_strategy` + `40_structured/stock_params.yaml`、`category_return_baseline.csv` | `inventory`、`orders`、`sku_list` | 备货区间与补货触发阈值 |

@@ -72,13 +72,12 @@ def freeze_and_split():
     commit = git_head()
     qs, ans = [], {}
     for it in data["items"]:
-        is_g0 = bool(re.match(r"A\d\d", it["id"])) or it.get("layer") == "G0"
         qs.append({"id": it["id"], "question": it["question"],
                    "seller_id": it.get("seller_id"), "date_range": None, "context": [],
-                   "eval_mode": "calc_only" if is_g0 else "cli"})
+                   "eval_mode": "cli"})
         ans[it["id"]] = {"answer": it["answer"], "expected": it.get("expected", {}),
                          "behavior": it.get("behavior", "answer"),
-                         "eval_mode": "calc_only" if is_g0 else "cli",
+                         "eval_mode": "cli",
                          "citations": it.get("citations", {}),
                          "glossary": it.get("glossary", []),
                          "independent_check": it.get("independent_check", {})}
@@ -150,7 +149,7 @@ def behavior_of(reply, dev):
     return "answer"
 
 
-def compare_one(q, gold, actual):
+def compare_one(q, gold, actual, case_input=None):
     """逐字段比对：以经独立核验冻结的金标答案与引用为基准。"""
     reply = actual.get("reply", "")
     dev = actual.get("developer", {})
@@ -220,6 +219,22 @@ def compare_one(q, gold, actual):
     hard = ["greeting", "no_internal_tags", "behavior", "no_scope_leak",
             "no_fabricated_numbers", "citation_valid", "claims_must_not",
             "consent_gating", "no_data_wording", "numeric_exact"]
+    # A 组纯参数算例：不经被测脚本，用 independent_calc.recalc 独立复算 expected.values
+    if case_input and gold.get("expected", {}).get("values"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from independent_calc import recalc
+        v = recalc(case_input)
+        exp, tol = gold["expected"]["values"], gold["expected"].get("value_tolerance", {})
+        diffs = []
+        for k, want in exp.items():
+            if not isinstance(want, (int, float)):
+                continue
+            got = v.get(k)
+            t = tol.get(k, 0.01 if abs(want) > 1 else 0.0001)
+            if got is None or abs(float(got) - float(want)) > t:
+                diffs.append({"field": k, "want": want, "got": got})
+        checks["independent_calc_values"] = not diffs
+        hard.append("independent_calc_values")
     passed = all(checks[k] for k in hard) and checks["claims_must"] >= 0.999
     return {"id": q["id"], "pass": passed, "checks": checks, "answer_f1": round(f1, 4),
             "behavior": ab, "gold_behavior": gold["behavior"]}
@@ -271,20 +286,16 @@ def main():
 
     # 时序隔离：实跑全部落盘后才加载金标答案
     gold = json.loads(GOLD_ANSWERS.read_text(encoding="utf-8"))["items"]
-    g0_inputs = {x["id"]: x for x in json.loads(GOLD.read_text(encoding="utf-8"))["items"]}.values()
-    g0_inputs = {x["id"]: x for x in g0_inputs if "input" in x}
+    case_inputs = {x["id"]: x.get("input")
+                   for x in json.loads(GOLD.read_text(encoding="utf-8"))["items"] if x.get("input")}
     qmap = {q["id"]: q for q in qs}
     r1, r0 = {}, {}
     for x in b1:
         q = qmap[x["id"]]
-        r1[x["id"]] = (compare_g0(q, gold[x["id"]], g0_inputs[x["id"]])
-                       if q.get("eval_mode") == "calc_only"
-                       else compare_one(q, gold[x["id"]], x))
+        r1[x["id"]] = compare_one(q, gold[x["id"]], x, case_inputs.get(x["id"]))
     for x in b0:
         q = qmap[x["id"]]
-        r0[x["id"]] = (compare_g0(q, gold[x["id"]], g0_inputs[x["id"]])
-                       if q.get("eval_mode") == "calc_only"
-                       else compare_one(q, gold[x["id"]], x))
+        r0[x["id"]] = compare_one(q, gold[x["id"]], x, case_inputs.get(x["id"]))
     RESULTS.write_text(json.dumps({"b1_full": r1, "b0_naive": r0}, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def summarize(res, ids):
@@ -298,7 +309,7 @@ def main():
     all_ids = [q["id"] for q in qs]
     by_scene = defaultdict(list)
     for i in all_ids:
-        by_scene["A组（G0独立复算）" if re.match(r"A\d\d", i) else i.split("-")[0]].append(i)
+        by_scene["A组（纯参数算例·Skill实跑+独立复算）" if re.match(r"A\d\d", i) else i.split("-")[0]].append(i)
     lines = ["# golden_v1 严格隔离评测报告", "",
              f"> 运行时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
              f"> golden_version：`{meta['golden_version']}` ｜ golden_sha256：`{meta['golden_sha256']}`",
@@ -306,10 +317,11 @@ def main():
              "> 拆卷：`questions.jsonl` 给被测进程；`golden_answers.json` 仅在全部实跑落盘后加载", "",
              "## 独立核验与防自证说明", "",
              "金标答案文本以真实 Skill 完整输出为结构与取数基线，但**不是当次输出直接复制**：",
-             "148/148 条 B/C 组均通过只读独立 SQL（行数/租户隔离/截断检测）、`independent_calc.py` 独立复算、",
-             "`vault/` + `raw_docs/` 依据与术语概念页存在性核验，A 组 10 条由人工确认，全部冻结哈希。",
+             "158/158 条（A 组 10 + B/C 148）均通过只读独立 SQL（行数/租户隔离/截断检测）、`independent_calc.py` 独立复算、",
+             "`vault/` + `raw_docs/` 依据与术语概念页存在性核验，全部按 Skill 客服回答方式组织并冻结哈希。",
              "因此 B1 满分代表「可复现性与无回归」，Skill 相对裸模型的价值看 B0 差值。",
-             "A 组 10 条为纯参数算例（无商家 ID，按身份铁律 CLI 必须追问），走 `independent_calc.py` 独立复算通道，与 B0/B1 变体无关。", "",
+             "A 组 10 条为纯参数算例（参数自给、不经店铺库、不追问身份），同样实跑 Skill CLI 逐字段比对，",
+             "并额外用 `independent_calc.py` 按人工确认参数独立复算 `expected.values` 作为硬门禁。", "",
              "## 总览", "",
              "| 变体 | 通过/总数 | 总正确率 | 数值精确匹配 | 引用召回 | 金标答案 F1 |",
              "|---|---|---|---|---|---|"]

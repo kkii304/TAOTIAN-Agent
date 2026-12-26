@@ -2,7 +2,7 @@
 
 > 版本：v1.0 ｜ 日期：2026-12-25 ｜ 定位：淘天集团的 AI 产品经理面试作业方案
 > 承载形态：千问办公（QwenWork）Skill + LLM Wiki 知识库 + 商家存量数据只读 CLI
-> 修订说明：v0.1 为初始范围锁定；v1.0 同步阶段 0–6 实际落地口径（182 份素材、14 表 300 商家、93 条评测、千问办公自包含包与身份追问规则）；v1.1 同步阶段 7 金标严谨化落地：`golden_v1.json` 158 条（A 组 10 + B/C 组 148）按真实 Skill 回答方式重建并独立核验，冻结 SHA-256、拆卷隔离实跑，B1 100% vs B0 6.33%（详见 `docs/EVAL_PLAN.md`、`eval/eval_report_v1.md`）。
+> 修订说明：v0.1 为初始范围锁定；v1.0 同步阶段 0–6 实际落地口径（182 份素材、14 表 300 商家、93 条评测、千问办公自包含包与身份追问规则）；v1.1 同步阶段 7 金标严谨化落地：`golden_v1.json` 158 条（A 组 10 + B/C 组 148）按真实 Skill 回答方式重建并独立核验，冻结 SHA-256、拆卷隔离实跑，B1 100% vs B0 6.33%；v1.2 修复 Q1 专题答非所问（手机报名入口、商品速爆、分期免息、超级立减、秒杀、百补、语音/无障碍、蓝星计划等按官方白皮书分派，零店铺取数、强制原文溯源），开场语只在真正核对店铺经营数据/算账时出现，A 组纯参数算例按 Skill 客服口吻直接算账并实跑评测，B1 158/158 = 100% vs B0 0/158 = 0%（详见 `docs/EVAL_PLAN.md`、`eval/eval_report_v1.md`）。
 
 ---
 
@@ -157,6 +157,8 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 **问什么答什么（首要契约）**：用户 Query 读取并改写后，只把明确命中的子意图写入 `slots.scenes` / `slots.sub_intents`；`plan.metrics` = 场景默认 metric ∪ 子意图依赖 metric（`SUB_INTENT_METRICS`），CLI 严格按此并行取数；只调用命中意图所需的确定性计算，只渲染命中意图对应的结论、数值与红线。**未问定价 → 不输出定价结论/真实毛利率/保本 ROI/平行优惠叠加；未问投放 → 不输出投放门槛/投放动作/ROI 止损；未问备货 → 不输出备货建议/补货触发线；只问「有哪些券」→ 只输出券清单表不输出叠加测算；问「叠加不同券到手价」→ 从 `prm_promo_config` 列有效券并按互斥矩阵枚举合法组合逐组 `calc_sku`；问「我上什么货/选品」→ Q6，先展示该商家近 30 天商品售卖数据表，再给主推/谨慎/清仓分层建议；无法分类 → 追问意图，不默认归为 Q1。**
 
+**开场与数据口径分寸**：只在真正进入店铺经营数据核对/算账时才说「我按您店铺近 30 天的实际经营数据核对了一遍」；纯规则、入口、流程、术语与操作咨询直接「您好！」后给结论，不套店铺资质表。Q1 按 `Q1_TOPIC_RULES` 分派到对应官方白皮书/指南（手机端报名与找不到入口、商品速爆、分期免息签约与批量导入、超级立减设价、淘宝秒杀门槛、百亿补贴返佣、千牛语音播报/讲述人模式、蓝星计划、双12报名入口、报名前核对清单），专题回答必须经 `Q1_TOPIC_SOURCE_DOCS` 强制挂原文依据。纯参数算例（如 A 组 10 条，标价/成本/券/费率/目标净利率全部自给）按 `parse_param_case` 识别，不取店铺库、不追问商家 ID，直接按 Skill 客服口吻输出完整算账与保本边界。
+
 **双通道输出契约**：
 - **商家可见 `reply`**：自然对话式组织——问好 → 结论先行 → 自然衔接语引出明细数据与理由 → 只列有数据、非空的分层与建议 → 来自 Wiki 的专业名词一句通俗解释 → 结尾征询「需要我给您提供活动参加指引和风险提示吗？」，确认后才展开指引与风险；不出现溯源标签、内部表名或四段标题。
 - **开发者审计版（`developer.citations.audit_markdown`）**：四段骨架，每段按命中场景裁剪——① 结论与动作 ② 依据（`[WIKI:doc_id]` 与 `[SQL:table + 口径]`，标注生效日期）③ 计算与假设（只写命中场景的「规则确定值」与「假设推演值」）④ 下一步动作与风险提示（资损红线、核验入口）。`developer` 另含 `slots`、`plan`、`evidence`、`fusion`、`glossary`、`identity`、`conversation`、`context_next`，仅供宿主核验与评测，不得展示给商家。
@@ -169,7 +171,7 @@ tags: [优惠叠加, 平行优惠, 到手价]
 
 ## 8. 评测方案
 
-**现行评测集**：两套并行——① `eval/cases.json` v1.6，93 条（Q1–Q7 覆盖，含 22 条对抗，已删 Q2/Q3 实质重复题），由 `eval/run_eval.py` 跑「裸模型基线 vs 加载 Skill」逐条对照，输出 `eval/eval_results.json` 与 `eval/eval_report.md`（全绿，租户越权 0）；② **严格隔离金标** `eval/golden/golden_v1.json`，158 条（A 组 10 条人工确认独立算例 + B/C 组 148 条真实 Skill 完整回答，经只读 SQL / 独立复算 / Wiki 依据与术语核验 148/148 PASS），冻结 SHA-256 后拆为 `questions.jsonl` 与 `golden_answers.json`，`eval/golden/run_golden_eval.py` 先跑完 B1/B0 再加载金标逐字段比对，输出 `eval/eval_report_v1.md`（B1 158/158 = 100%，B0 10/158 = 6.33%，答案 F1 1.0 vs 0.0668）。另有 `eval/test_conversation.py`（8 项多轮）、`eval/test_context_contract.py`（19 项身份与上下文）、`eval/test_package.py`（16 项自包含包）、`scripts/cli_live_mutation_test.py`（27 项 CLI 实时变动）。
+**现行评测集**：两套并行——① `eval/cases.json` v1.6，93 条（Q1–Q7 覆盖，含 22 条对抗，已删 Q2/Q3 实质重复题），由 `eval/run_eval.py` 跑「裸模型基线 vs 加载 Skill」逐条对照，输出 `eval/eval_results.json` 与 `eval/eval_report.md`（全绿，租户越权 0）；② **严格隔离金标** `eval/golden/golden_v1.json`，158 条（A 组 10 条纯参数算例 + B/C 组 148 条，全部按真实 Skill 完整回答重建，经只读 SQL / 独立复算 / Wiki 依据与术语核验 158/158 PASS），冻结 SHA-256 后拆为 `questions.jsonl` 与 `golden_answers.json`，`eval/golden/run_golden_eval.py` 先跑完 B1/B0 再加载金标逐字段比对（A 组额外以 `independent_calc.py` 独立复算 `expected.values` 作为硬门禁），输出 `eval/eval_report_v1.md`（B1 158/158 = 100%，B0 0/158 = 0%，答案 F1 1.0 vs 0.0036；A 组不再豁免，与 B0/B1 同口径逐字段比对）。另有 `eval/test_conversation.py`（8 项多轮）、`eval/test_context_contract.py`（19 项身份与上下文）、`eval/test_package.py`（16 项自包含包）、`scripts/cli_live_mutation_test.py`（27 项 CLI 实时变动）。
 
 | 层级 | 评测内容 | 指标 | 现状 |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # 只读取数 CLI · 实时增删改取数测试报告
 
-> 运行时间：2026-12-26 00:31:04｜用例数：27｜通过：**27**｜失败：0｜耗时 30.5s
+> 运行时间：2026-12-26 14:09:49｜用例数：27｜通过：**27**｜失败：0｜耗时 55.3s
 
 ## 1. 测试目的与结论
 
@@ -37,7 +37,7 @@
 | T13 | Agent 按新投产比给出止损判断 | `agent Q5 ad_plan` | ✓ 通过 | 回复包含 0.8=True |
 | T14 | DELETE 广告记录后恢复稀疏 available:false | `delete ad_campaign_daily` | ✓ 通过 | 该商家在稀疏表中无记录（未开展此项业务） |
 | T15 | INSERT 违规记录后 CLI 立即取到新记录 | `insert rsk_compliance S0001` | ✓ 通过 | violation_points=12 |
-| T16 | Agent 报名回答立即识别新增风险项 | `agent Q1 operation` | ✓ 通过 | 含风险项=True |
+| T16 | Agent 准入核对回答立即识别新增风险项 | `agent Q1 shop_score/admission` | ✓ 通过 | 含风险项=True |
 | T17 | UPDATE 违规积分后 CLI 立即取到新值 | `update violation_points 12→3` | ✓ 通过 | violation_points=3 |
 | T18 | DELETE 违规记录后恢复稀疏状态 | `delete rsk_compliance` | ✓ 通过 | 该商家在稀疏表中无记录（未开展此项业务） |
 | T19 | INSERT 新日期订单后指定日期窗口立即可见 | `insert txn_orders_daily 2026-12-26` | ✓ 通过 | 窗口内 pay_orders=5；默认窗口不含该日期 |
