@@ -976,7 +976,7 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
         sl = th.get("stop_loss_roi")
         sug.append(f"2. 按目标净利率 {th.get('target_net_margin', 0.10)*100:.0f}% 和这个毛利结构，"
                    f"可承受投放费率约 {th['affordable_ad_rate']*100:.2f}%，保本 ROI 是 {be}"
-                   + (f"，止损参考线 {sl}" if sl else "") +
+                   + (f"，止损参考线 {sl:.2f}" if sl else "") +
                    f"（每投 1 元广告至少带来 ¥{be} 成交才不亏），建议按止损参考线设止损。")
     else:
         sug.append("2. 这个价已经没有正毛利空间可覆盖目标净利率，保本 ROI 不可达，不建议叠加付费投放。")
