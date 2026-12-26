@@ -18,6 +18,7 @@ SCRIPTS = [
     "agent_orchestrator.py", "context_resolver.py", "wiki_retrieve.py",
     "wiki_glossary.py", "merchant_reply.py", "mysql_cli.py",
     "phase3_schema.py", "pricing_calc.py",
+    "metric_semantics.py", "reply_guard.py",
 ]
 
 # 打包副本中的路径补丁：指向 Skill 自身的 assets/ 目录

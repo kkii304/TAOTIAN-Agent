@@ -5,6 +5,7 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 
 # merchant-marketing-agent · 淘天商家营销专家 Skill
 
+> **版本：v2.0**（基于第一轮 100 题 v2 语义盲评迭代；基线标签 `skill-v1.0-round1-baseline`）
 > **使用方式**：本 Skill 由千问办公自动无感触发，商家只需正常提问，不必知道 Skill 名称、无需选菜单或输入命令。
 > **分工铁律**：RAG 出规则与口径，脚本出数值，大模型只做理解、编排与解释。
 > **输出铁律**：问什么答什么；未命中的意图一律不取数、不计算、不输出；展示给商家的是自然对话，依据与溯源只留在内部 JSON 字段。
@@ -55,6 +56,7 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 | 2 | `user_query`（显式声明） | 商家本轮说「我的商家 ID 是 S0002」「店铺编号：S0002」「我是 S0002」，或写「我的商家 ID 是 0002」 | **自动采用该 ID 取数**；优先级高于会话旧身份，支持主动换店；**此时才传 `--seller-id`** |
 | 3 | `context` | 本会话上一轮已确认过身份 | `--context-json` 中的 `seller_id`，传给下一轮沿用 |
 | 4 | `user_query`（独立编号） | 提问中独立出现唯一 `S\d{4}`（自动排除 `S0001-SKU04` 这类 SKU 前缀） | 自动采用该 ID |
+| 4b | `user_query_sku_prefix`（v2 新增） | 题面给出唯一 `S\d{4}-SKU\d{2}` 且无独立商家编号冲突，如「S0001-SKU04 报 12% 立减会亏吗」 | 从题面 SKU 前缀反推所属商家 ID；这是题面明确给出的信息，**不是默认绑定 S0001**；多个不同店铺前缀判 `ambiguous`；与平台注入/会话身份冲突时拦截 |
 | 5 | `skill_binding` | 仅显式配置环境变量 `TAOTIAN_SELLER_ID` 或显式指定绑定文件时生效 | 默认关闭，不读取包内任何绑定文件 |
 | — | `missing` / `ambiguous` / `invalid` | 以上都没有、一句出现多个编号、或格式不符 `S\d{4}` | **只追问确认，不取数、不计算、不兜底** |
 
@@ -76,6 +78,9 @@ description: 淘天（淘宝/天猫）商家营销专家 Skill，由千问办公
 | 按需读 | `references/query_routing.md` | Step 1–2 做槽位补全、提问改写与意图路由时 | 7 类意图（Q1–Q7）槽位表、改写规则、路由矩阵、追问话术 |
 | 按需读 | `references/output_template.md` | Step 5 生成商家回答时 | 对话式组织顺序、术语释义与依据分离契约、无资料话术、四段审计模板 |
 | 按需读 | `references/conflict_and_safety.md` | 遇规则冲突、过期文档、稀疏表、缺口或安全边界时 | 裁决优先级、时效降权、只读与租户红线、缺口脱敏上报契约 |
+| 按需读 | `references/metric_dictionary.md` | 涉及店铺级指标、流量口径或跨表数值时 | 14 表粒度/可加性/不可算清单/跨表冲突组/真实毛利口径 |
+| 按需执行 | `scripts/metric_semantics.py` | 渲染店铺级数值或检测口径冲突时 | 口径守卫：店铺去重 UV、DAU 按日 MAX、事件可加性、跨表冲突双数披露 |
+| 按需执行 | `scripts/reply_guard.py` | 生成商家可见 `reply` 的出口 | 输出门禁：拦截内部标签/编号/表名、纯规则题越权店铺数值、SKU 行合计表述 |
 | 按需执行 | `scripts/wiki_retrieve.py` | 需要平台规则、专家阈值、操作 SOP 或术语时 | Wiki 混合检索（结构化整表优先、层级配额、过期降权） |
 | 按需执行 | `scripts/wiki_glossary.py` | 商家回答需解释专业名词时 | 从概念页与策略 Wiki 逐字抽取释义及 `doc_id` |
 | 按需执行 | `scripts/context_resolver.py` | 传入 `--context-json` 或需要解析商家身份时 | 纯函数：追问消解、身份优先级判定、下一轮锚点抽取 |
@@ -98,10 +103,13 @@ merchant-marketing-agent/
 ├── references/
 │   ├── query_routing.md
 │   ├── output_template.md
-│   └── conflict_and_safety.md
+│   ├── conflict_and_safety.md
+│   └── metric_dictionary.md       # 指标口径字典（v2）
 ├── scripts/
 │   ├── agent_orchestrator.py      # 唯一端到端入口
 │   ├── context_resolver.py        # 对话上下文与身份解析（纯函数、无状态）
+│   ├── metric_semantics.py        # 指标语义与口径守卫（v2）
+│   ├── reply_guard.py             # 商家可见输出门禁（v2）
 │   ├── wiki_retrieve.py
 │   ├── wiki_glossary.py
 │   ├── merchant_reply.py
@@ -205,7 +213,7 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 
 **路由判定原则**：「我的店/我的货/我这个 SKU」→ 必走 CLI；「能不能/怎么报/规则是什么」→ 必走 Wiki；「亏不亏/定多少/投多少」→ 必走计算脚本；「上什么货/选品/卖什么」→ Q6，先出商品历史售卖数据表再给分层建议；「有哪些券/叠加到手价」→ Q2，先从 `prm_promo_config` 列券再枚举组合。
 
-**取数白名单**：`plan.metrics` = 场景默认 metric ∪ 子意图依赖 metric（`SUB_INTENT_METRICS`），CLI 严格按 `plan.metrics` 并行取数，与 `--explain` 的调用计划一致；子意图依赖的 metric 缺失时禁止渲染对应结论。
+**取数白名单（v2 · NO_SQL 硬门禁）**：纯规则/口径/参数算例题 `plan.no_sql = true`、`plan.metrics = []`，**一律不提交任何 CLI 取数任务，即使题面已给出商家 ID**；其余场景 `plan.metrics` 严格由 `SUB_INTENT_METRICS` 精确并集决定（不再并入 `ROUTES` 场景超集），CLI 严格按 `plan.metrics` 并行取数，与 `--explain` 的调用计划一致；子意图依赖的 metric 缺失时禁止渲染对应结论。
 
 ### Step 3 · 并行知识消费
 
@@ -235,6 +243,13 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 ### Step 5 · 生成个性化输出（商家对话 + 内部依据）
 
 **双通道铁律**：`merchant_reply.py` 生成商家可见的自然对话；`developer.citations` 与 `developer.citations.audit_markdown` 保存全部依据。**商家正文不得出现 `[WIKI:doc_id]` / `[SQL:table]` / `[CALC:rule]`、依据表、裁决说明、内部表名或「## 1. 结论与动作」等四段标题**。
+
+**v2 出口门禁与口径铁律**：
+- 所有 `reply` 必须经过 `scripts/reply_guard.py` 校验，命中内部标签/文档编号/实现信息/表名，或纯规则题出现店铺经营数值时，自动剔除违规行或降级兜底，`violations` 仅写入 `developer.citations.guard_report`。
+- 店铺去重 UV 只取 `mch_sellers.shop_uv_30d`；`trf_traffic_daily` 的 UV/PV/VISIT/公私域 UV 为 SKU×日粒度，禁止跨行相加；DAU 按日取 MAX 不可 SUM；店铺 PV、访问深度、跳出率、公私域占比在现有粒度下声明不可算。
+- 真实毛利必须扣除已生效优惠（含已锁定券与官方立减档位）；0 优惠基线只可作中间说明，不得用于主推、控券或投放结论。
+- 多 SKU / 多券 / 多日期题必须逐项列全，并给出反向边界（最多加券、最低降价、投放天花板）；缺目标净利率、流量系数、复核周期等参数时禁止自设单点常数。
+- 跨表冲突（逐日现金 vs 主档现金、广告表 vs 订单表 TACOS、日表 DAU vs 主档 DAU、订单 GMV vs 主档 GMV）须双数都报并先统一口径，不得任选其一。
 
 **对话组织顺序**：
 1. 先问好并按是否用到店铺数据自然承接（用到店铺数据：`您好！我按您店铺近 30 天的实际经营数据核对了一遍`；纯规则总览：`您好！我帮您把平台规则和当期口径核对了一遍`）
@@ -296,7 +311,8 @@ python <skill_root>/scripts/agent_orchestrator.py --query "<提问>" --out audit
 4. **禁止编造规则**：无 `[WIKI:doc_id]` 支撑的平台条款一律拒答或标注待人工复核
 5. **禁止补 0 推断**：稀疏表 `available:false` 时跳过该路结论，不生成「0 消耗 / 0 转化」
 6. **禁止伪预测**：不输出流量/CTR/CVR/曝光增幅单点预测，只给保本门槛与显式假设下的三档情景
-7. **依据不裸露**：`[WIKI:]`/`[SQL:]`/`[CALC:]`、内部表名、审计四段不得进入商家正文
+7. **依据不裸露**：`[WIKI:]`/`[SQL:]`/`[CALC:]`、内部文档编号、内部表名、审计四段、实现说明不得进入商家正文（由 `reply_guard.py` 出口强制拦截）
+8. **口径不串位**：店铺级去重指标与 SKU 行指标不得混用；0 优惠基线不得冒充券后真实毛利；跨表口径冲突必须双数披露
 
 ---
 

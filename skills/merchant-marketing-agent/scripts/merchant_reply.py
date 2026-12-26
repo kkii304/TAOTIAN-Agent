@@ -1156,15 +1156,15 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
             f"**{SCENE_LABEL.get(b.get('scene', ''), '另外')}**：" if b.get("scene") else "**另外**：")
         lines.append(prefix + b["conclusion"])
     lines.append("")
+    # v2 · P1-8：结论 → 理由链 → 明细数据 → 建议，避免长表割裂理由链
     for idx, b in enumerate(blocks):
         if idx > 0:
             lines.append("")
+        if b["reason"]:
+            lines.append(b["reason"])
         if b["data_lead"]:
             lines.append(b["data_lead"])
         lines += b["table"]
-        if b["reason"]:
-            lines.append("")
-            lines.append(b["reason"])
         lines += b["suggestions"]
 
     # 术语解释：只针对本次正文实际出现的专业名词，释义逐字来自 Wiki
