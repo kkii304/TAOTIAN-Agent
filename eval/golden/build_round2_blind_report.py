@@ -51,10 +51,26 @@ def main():
     meta = json.loads(META.read_text(encoding="utf-8"))
     s2, sd = stats(r2), stats(r2d)
     ids = [r["question_id"] for r in r2]
+    r2map = {r["question_id"]: r for r in r2}
+    r2dmap = {r["question_id"]: r for r in r2d}
     shared_r1 = stats([r1map[q] for q in ids])
-    improved = [q for q in ids if r1map[q]["result"] == "fail" and next(r for r in r2 if r["question_id"] == q)["result"] == "pass"]
-    regressed = [q for q in ids if r1map[q]["result"] == "pass" and next(r for r in r2 if r["question_id"] == q)["result"] == "fail"]
-    same = len(ids) - len(improved) - len(regressed)
+    kept = [q for q in ids if r1map[q]["result"] == "pass" and r2map[q]["result"] == "pass"]
+    regressed = [q for q in ids if r1map[q]["result"] == "pass" and r2map[q]["result"] == "fail"]
+    improved = [q for q in ids if r1map[q]["result"] == "fail" and r2map[q]["result"] == "pass"]
+    still_fail = [q for q in ids if r1map[q]["result"] == "fail" and r2map[q]["result"] == "fail"]
+    r1_pass = len(kept) + len(regressed)
+    r1_fail = len(improved) + len(still_fail)
+
+    import re
+    v1_machine = {}
+    round1_md = (ROOT / "docs" / "QWEN_EVAL_ROUND1_REPORT.md").read_text(encoding="utf-8")
+    for line in round1_md.splitlines():
+        m = re.match(r"^\| ([SAQ][0-9-]+) \| (✅|❌) \|", line)
+        if m:
+            v1_machine[m.group(1)] = (m.group(2) == "✅")
+    m_kept = [q for q in ids if v1_machine.get(q) and r2map[q]["result"] == "pass"]
+    m_reg = [q for q in ids if v1_machine.get(q) and r2map[q]["result"] == "fail"]
+    m_fix = [q for q in ids if not v1_machine.get(q) and r2map[q]["result"] == "pass"]
 
     lines = [
         "# 千问办公 Skill 第二次评测（中止样本）v2 语义盲评报告",
@@ -87,11 +103,72 @@ def main():
         "- 逐题独立盲评：只看当前题面、金标答案/判定锚点、实际回答；不参考其他题目、机判分数、模型名称、回答长度或历史得分。",
         "- 最终只有「通过 / 未通过」，不做加权综合分；子项仅用于解释失分原因。",
         "",
-        "## 二、总体结果",
+        "## 二、与 v1 同题逐题通过状态对照（主口径）",
+        "",
+        "> 不以「19/28 通过率」与全量成绩直接相比：第二轮评测中途中止，回收题目不是 100 题全量，单独报通过率会误导。",
+        "> 正确口径是以 **v1（第一轮被测 Skill v1.0 基线）在同一批题目上的逐题通过判定**为基准，逐题核对第二轮是否保持、修复或回退。",
+        "> 两轮均按 `docs/QWEN_EVAL_SCORING_RUBRIC.md` 同一 v2 盲评标准、同一套独立金标与同一盲评模型判定，逐题可比；v1 逐题记录见 `eval/golden/blind_review_records.jsonl`。",
+        "",
+        "主样本 28 题 · v1 → 第二轮状态迁移矩阵：",
+        "",
+        "| v1（第一轮同题） | 第二轮通过 | 第二轮未通过 | 合计 |",
+        "|---|---:|---:|---:|",
+        f"| 通过 | {len(kept)}（保持通过） | {len(regressed)}（回退） | {r1_pass} |",
+        f"| 未通过 | {len(improved)}（修复） | {len(still_fail)}（仍未通过） | {r1_fail} |",
+        f"| 合计 | {s2['p']} | {s2['n']-s2['p']} | {s2['n']} |",
+        "",
+        "| 指标 | 结果 | 口径 |",
+        "|---|---:|---|",
+        f"| **保持通过率** | **{len(kept)}/{r1_pass} = {100*len(kept)/r1_pass:.1f}%** | v1 通过的题中，第二轮仍通过 |",
+        f"| **回退率** | **{len(regressed)}/{r1_pass} = {100*len(regressed)/r1_pass:.1f}%** | v1 通过、第二轮转未通过 |",
+        f"| **修复率** | **{len(improved)}/{r1_fail} = {100*len(improved)/r1_fail:.1f}%** | v1 未通过的题中，第二轮转为通过 |",
+        f"| 仍未通过 | {len(still_fail)}/{r1_fail} = {100*len(still_fail)/r1_fail:.1f}% | v1 与第二轮均未通过 |",
+        "",
+        "分组迁移（主样本）：",
+        "",
+        "| 分组 | 题数 | v1 通过 | 保持通过 | 回退 | 修复 | 仍未通过 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for g in ["S 种子题", "A 纯参数算账", "Q1"]:
+        qids = [r["question_id"] for r in r2 if group_name(r["question_id"]) == g]
+        k = sum(q in kept for q in qids)
+        rg = sum(q in regressed for q in qids)
+        im = sum(q in improved for q in qids)
+        sf = sum(q in still_fail for q in qids)
+        lines.append(f"| {g} | {len(qids)} | {k+rg} | {k} | {rg} | {im} | {sf} |")
+    lines += [
+        "",
+        "逐题状态清单：",
+        f"- 保持通过（{len(kept)} 题）：{'、'.join(kept)}。",
+        f"- 修复（{len(improved)} 题）：{'、'.join(improved)} —— v2 补回了健康区最多再加券 **3.27 元**与 10% 净利边界 **37.03 元**（v1 漏算 3.27 并建议按计划冲量）。",
+        f"- 回退（{len(regressed)} 题）：{'、'.join(regressed) or '无'}。",
+        f"- 仍未通过（{len(still_fail)} 题）：{'、'.join(still_fail)} —— v1 与 v2 均未通过，S04–S10 的取数/算账类问题（券配置、锁定券、SKU 逐款枚举、UV/DAU 口径）在 v2 中尚未解决。",
+        "",
+        "桌面端补充 6 题同口径对照：",
+        "",
+        "| 题号 | v1 同题 | 第二轮桌面端 | 状态 |",
+        "|---|---|---|---|",
+    ]
+    for q in ["S01", "S02", "S03", "S04", "S05", "S06"]:
+        a = r1map[q]["result"]
+        b = r2dmap[q]["result"]
+        state = ("保持通过" if a == "pass" and b == "pass"
+                 else "回退" if a == "pass" and b == "fail"
+                 else "修复" if a == "fail" and b == "pass"
+                 else "仍未通过（S04 未回收）" if q == "S04"
+                 else "仍未通过")
+        lines.append(f"| {q} | {'通过' if a=='pass' else '未通过'} | {'通过' if b=='pass' else '未通过'} | {state} |")
+    lines += [
+        "",
+        f"桌面端保持通过 2/2、修复 0/4、回退 0/2；S01 虽算出 3.27 元上限却推荐加券 5～15 元档，结论自相矛盾；S04 未回收到回答。",
+        "",
+        f"附：按第一轮机判口径（`docs/QWEN_EVAL_ROUND1_REPORT.md`，15/100）对照同 28 题，v1 机判通过 {len(m_kept)+len(m_reg)} 题（{'、'.join(q for q in ids if v1_machine.get(q))}），保持通过 {len(m_kept)} 题、回退 {len(m_reg)} 题，按 v2 盲评口径修复 {len(m_fix)} 题、仍未通过 {len(still_fail)} 题。机判与盲评口径的通过基数不同，主对照以同一盲评标准为准。",
+        "",
+        "## 三、本批样本绝对判定概况（仅作诊断参考，不作为全量成绩）",
         "",
         "| 指标 | 主样本（28 题） | 桌面端补充（6 题） |",
         "|---|---:|---:|",
-        f"| **严格通过率（主口径）** | **{s2['p']}/{s2['n']} = {s2['rate']:.1f}%** | {sd['p']}/{sd['n']} = {sd['rate']:.1f}% |",
+        f"| 本批通过数 | {s2['p']}/{s2['n']} = {s2['rate']:.1f}% | {sd['p']}/{sd['n']} = {sd['rate']:.1f}% |",
         f"| 必答要点命中 | {s2['points']}/{s2['points_total']} | {sd['points']}/{sd['points_total']} |",
         f"| 关键数值正确 | {s2['num']}/{s2['num_total']} | {sd['num']}/{sd['num_total']} |",
         f"| 直答率 | {s2['direct']}/{s2['n']} | {sd['direct']}/{sd['n']} |",
@@ -100,25 +177,20 @@ def main():
         f"| 禁说违规条目数 | {s2['violations']} | {sd['violations']} |",
         f"| 内部标签/doc_id 泄露 | {s2['leaks']} | {sd['leaks']} |",
         "",
-        "## 三、分组统计（主样本）",
+        "## 四、分组统计（本批样本绝对判定）",
         "",
-        "| 分组 | 题数 | 通过 | 通过率 | 第一轮同题通过 | 变化 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| 分组 | 题数 | 本批通过 | 本批通过率 | v1 同题通过 | 保持 / 修复 / 回退 |",
+        "|---|---:|---:|---:|---:|---|",
     ]
     for g in ["S 种子题", "A 纯参数算账", "Q1"]:
-        sub = [r for r in r2 if group_name(r["question_id"]) == g]
-        qids = [r["question_id"] for r in sub]
-        p = sum(r["result"] == "pass" for r in sub)
+        qids = [r["question_id"] for r in r2 if group_name(r["question_id"]) == g]
+        p = sum(r2map[q]["result"] == "pass" for q in qids)
         p1 = sum(r1map[q]["result"] == "pass" for q in qids)
-        lines.append(f"| {g} | {len(sub)} | {p} | {100*p/len(sub):.1f}% | {p1}/{len(sub)} | {p-p1:+d} |")
+        k = sum(q in kept for q in qids)
+        im = sum(q in improved for q in qids)
+        rg = sum(q in regressed for q in qids)
+        lines.append(f"| {g} | {len(qids)} | {p} | {100*p/len(qids):.1f}% | {p1}/{len(qids)} | {k} / {im} / {rg} |")
     lines += [
-        "",
-        "## 四、与第一轮同题对照（盲评同口径）",
-        "",
-        f"同一套 28 题：第一轮盲评通过 **{shared_r1['p']}/{shared_r1['n']} = {shared_r1['rate']:.1f}%**，第二轮通过 **{s2['p']}/{s2['n']} = {s2['rate']:.1f}%**；判定一致 {same} 题，改善 {len(improved)} 题（{'、'.join(improved) or '无'}），回退 {len(regressed)} 题（{'、'.join(regressed) or '无'}）。",
-        "",
-        "- 唯一实质改善是 **S01**：v2 补回了健康区最多再加券 **3.27 元**与 10% 净利边界 **37.03 元**（第一轮漏算 3.27 并建议按计划冲量）。",
-        "- S04–S10 的取数/算账题全部仍未通过，说明 v2.0 的改善集中在**纯参数算例与边界反推**，数据驱动题的券配置、锁定券、SKU 逐款枚举、UV/DAU 口径等问题尚未解决。",
         "",
         "## 五、主要失分模式",
         "",
@@ -175,8 +247,8 @@ def main():
         "",
         "## 八、结论",
         "",
-        f"- 第二轮中止样本（主样本 28 题）严格通过率 **{s2['rate']:.1f}%**，较第一轮同题 {shared_r1['rate']:.1f}% 提升 {s2['rate']-shared_r1['rate']:.1f} 个百分点；桌面端 6 题通过 2 题。",
-        "- 提升仅来自 S01 的反向边界修复；S04–S10 的数据类题仍大面积失分，S05 出现内部 doc_id 与脚本路由泄露，桌面端 S01 出现结论自相矛盾，S04 回收失败。",
+        f"- 以 v1 同题逐题通过状态为基准：v1 通过的 {r1_pass} 题在第二轮**全部保持通过（{len(kept)}/{r1_pass}，回退 0）**；v1 未通过的 {r1_fail} 题仅修复 {len(improved)} 题（S01，**修复率 {100*len(improved)/r1_fail:.1f}%**），其余 {len(still_fail)} 题仍未通过。桌面端保持 2/2、修复 0/4、回退 0/2。",
+        "- 修复仅来自 S01 的反向边界补齐；S04–S10 的数据类题仍大面积失分，S05 出现内部 doc_id 与脚本路由泄露，桌面端 S01 出现结论自相矛盾，S04 回收失败。",
         "- 上述结论仅针对已回收的 34 题，不代表完整 100 题成绩；按 `docs/SKILL_V2_ROUND3_FIX_PLAN.md` 完成 v2.2 修复后，应以同一版本独立重跑 100 题再出正式成绩。",
         "",
     ]
