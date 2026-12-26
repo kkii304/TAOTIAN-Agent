@@ -187,6 +187,7 @@ SUB_INTENT_RULES = [
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|广告|预算|投多少|止损|acos|tacos|投流|计划|广告钱|广告费)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款|这几款|各自赚不赚钱|广告费最多能花多少|卖得怎么样)"),
+    ("Q6", "official_category_scope", r"(同品类|同类别|整个类目|类目一起生效|单款排除|跟着一起打官方立减|报名.*数量上限|定向.*低毛利)"),
     ("Q7", "customer", r"(复购|CLV|ARPU|ARPPU|RFM|老客|新客|会员|客户)"),
     ("Q7", "cashflow", r"(现金流|回款|账期|结算|资金|钱够不够)"),
     ("Q7", "compliance", r"(违规|积分|处罚|异常商品|整改|风控)"),
@@ -212,7 +213,7 @@ SUB_INTENT_METRICS = {
     "price_reverse": ["sku_profit", "seller_profile"],
     "breakeven": ["sku_profit", "seller_profile"],
     "profit_calc": ["sku_profit", "orders", "seller_profile", "price_history"],
-    "stock_table": ["inventory", "sku_list"],
+    "stock_table": ["inventory", "sku_list", "seller_profile", "promo_config"],
     "stock_advice": ["inventory", "orders", "sku_list"],
     "live": ["live_daily", "sku_profit"],
     "material": ["content_daily", "traffic"],
@@ -220,6 +221,7 @@ SUB_INTENT_METRICS = {
     "traffic_term": ["traffic", "seller_profile", "orders", "ad_daily"],
     "ad_plan": ["ad_daily", "sku_profit", "traffic", "orders", "seller_profile", "promo_config"],
     "product_table": ["sku_profit", "orders", "inventory", "promo_config", "seller_profile"],
+    "official_category_scope": ["sku_profit", "promo_config", "seller_profile", "inventory"],
     "customer": ["customer_summary", "orders"],
     "cashflow": ["cashflow", "seller_profile", "ad_daily"],
     "compliance": ["compliance", "seller_profile"],
@@ -584,6 +586,15 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         no_data_kind = "forecast"
         scenes, sub_intents = [], []
 
+    # 4c) v2.2 · 同类别官方立减生效范围：规则答复 + 全组逐款排查，必须取店铺数据
+    if re.search(r"(同品类|同类别|整个类目|类目一起生效|单款排除|跟着一起打官方立减|"
+                 r"报名不是有数量上限|同品类里卖不动|定向.*低毛利)", query, re.I):
+        scenes = ["Q6"]
+        sub_intents = ["official_category_scope"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
     personal = bool(PERSONAL_DATA_RE.search(query))
@@ -758,8 +769,8 @@ def rows_of(cli: dict, metric: str) -> list[dict]:
 
 
 def date_bounds(slots: dict) -> tuple[str, str]:
-    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})", slots["date_range"] or "")
-    return m.group(1), m.group(2) if m else ("2026-11-26", "2026-12-25")
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})", (slots.get("date_range") or ""))
+    return (m.group(1), m.group(2)) if m else ("2026-11-26", "2026-12-25")
 
 
 def valid_promos(cli: dict, slots: dict) -> tuple[list[dict], list[dict]]:
@@ -1419,21 +1430,44 @@ def build_business_tables(cli: dict, sub_intents: list[str]) -> list[str]:
     return lines
 
 
-def product_items(cli: dict) -> list[dict]:
-    """Q6 商品分层明细（供审计版与对话版共用，避免口径分叉）。"""
+def product_items(cli: dict, slots: dict | None = None) -> list[dict]:
+    """Q6 商品分层明细（供审计版与对话版共用，避免口径分叉）。
+
+    v2.2 · Wiki 口径 SIM-STRUCT-010/012：真实毛利率必须按实际生效优惠（锁定券、
+    达门槛券、SKU 官方立减档位）计算，禁止用 0 优惠基线充当券后真实毛利。
+    """
     rows = rows_of(cli, "sku_profit") or rows_of(cli, "sku_list")
+    profile = next(iter(rows_of(cli, "seller_profile")), {})
+    tnm = float(profile["target_net_margin"]) if profile.get("target_net_margin") not in (None, "") else None
+    slots = slots or {"raw_query": "", "sku_ids": [], "date_range": "2026-11-26:2026-12-25"}
+    ad = rows_of(cli, "ad_daily")
+    roi_by_sku: dict[str, list[float]] = {}
+    for r in ad:
+        if r.get("roi_effective") is not None and r.get("sku_id"):
+            roi_by_sku.setdefault(str(r["sku_id"]), []).append(float(r["roi_effective"]))
+    total_sales = sum(int(r.get("sku_sales_30d") or 0) for r in rows)
+    total_gmv = sum(float(r.get("sku_gmv_30d") or 0) for r in rows)
     items = []
     for r in rows:
+        eff = effective_promos_for_sku(cli, slots, r)
         case = {"list_price": r.get("list_price"), "cost_price": r.get("cost_price"),
                 "platform_fee_rate": r.get("platform_fee_rate", 0.03),
                 "fulfillment_cost": r.get("fulfillment_cost", 4.5),
-                "return_loss_per_order": r.get("return_loss_per_order", 3.0)}
+                "return_loss_per_order": r.get("return_loss_per_order", 3.0),
+                "store_coupon": eff["store_coupon"],
+                "cross_store_discount": eff["cross_store_discount"],
+                "official_discount_rate": eff["official_discount_rate"]}
+        if tnm is not None:
+            case["target_net_margin"] = tnm
         p = calc_sku(case)
         margin = p["unit_economics"]["true_gross_margin"] if "unit_economics" in p else None
+        th = p.get("ad_thresholds") or {}
+        final_price = (p.get("stack_breakdown") or {}).get("final_price")
         sales = int(r.get("sku_sales_30d") or 0)
         gmv = float(r.get("sku_gmv_30d") or 0)
         stock = int(r.get("stock_available") or 0)
         turnover = float(r.get("turnover_days") or 0)
+        refund = float(r.get("refund_rate_30d") or 0)
         slow = bool(r.get("is_slow_moving")) or turnover > 60 or (sales == 0 and stock > 0)
         new = bool(r.get("is_new_sku"))
         if slow:
@@ -1442,21 +1476,42 @@ def product_items(cli: dict) -> list[dict]:
             tier = "新品测试"
         elif margin is not None and margin < 0.08:
             tier = "引流慎用"
-        elif margin is not None and margin >= 0.25 and sales > 0:
+        elif margin is not None and margin < (tnm if tnm is not None else 0.15):
+            tier = "谨慎"
+        elif margin is not None and sales > 0:
             tier = "主推"
         else:
             tier = "谨慎"
+        roi_list = roi_by_sku.get(str(r.get("sku_id")), [])
         items.append({"sku_id": r.get("sku_id", "—"), "category": str(r.get("category", "—")).replace("|", "／"),
                       "list_price": float(r.get("list_price") or 0), "cost_price": float(r.get("cost_price") or 0),
-                      "sales": sales, "gmv": gmv, "margin": margin, "stock": stock,
-                      "turnover": turnover, "tier": tier})
+                      "final_price": final_price, "sales": sales, "gmv": gmv, "margin": margin,
+                      "platform_fee_rate": float(r.get("platform_fee_rate") or 0.03),
+                      "fulfillment_cost": float(r.get("fulfillment_cost") or 4.5),
+                      "return_loss_per_order": float(r.get("return_loss_per_order") or 3.0),
+                      "stock": stock, "activity_stock": int(r.get("activity_stock") or 0),
+                      "turnover": turnover, "refund_rate": refund,
+                      "ctr_30d": float(r.get("ctr_30d") or 0), "cvr_30d": float(r.get("cvr_30d") or 0),
+                      "cart_rate_30d": float(r.get("cart_rate_30d") or 0),
+                      "is_slow_moving": slow, "is_new_sku": new,
+                      "discount_tier": str(r.get("discount_tier") or ""),
+                      "locked_promos": eff["locked_promos"], "candidate_promos": eff["candidate_promos"],
+                      "store_coupon": eff["store_coupon"], "cross_store_discount": eff["cross_store_discount"],
+                      "official_discount_rate": eff["official_discount_rate"],
+                      "be_roi": th.get("breakeven_roi"), "stop_loss_roi": th.get("stop_loss_roi"),
+                      "affordable_ad_rate": th.get("affordable_ad_rate"),
+                      "roi_effective": round(sum(roi_list) / len(roi_list), 2) if roi_list else None,
+                      "target_net_margin": tnm,
+                      "sales_share": sales / total_sales if total_sales else 0,
+                      "gmv_share": gmv / total_gmv if total_gmv else 0,
+                      "tier": tier})
     items.sort(key=lambda x: -x["gmv"])
     return items
 
 
-def build_product_table(cli: dict) -> tuple[list[str], list[str]]:
+def build_product_table(cli: dict, slots: dict | None = None) -> tuple[list[str], list[str]]:
     """Q6 专用：先展示该商家近 30 天商品历史售卖数据表，再给分层上货建议。"""
-    items = product_items(cli)
+    items = product_items(cli, slots)
     if not items:
         return ["- 未取到该商家商品数据，无法给出上货建议，请确认 `seller_id`。"], []
     table = ["### 近 30 天商品售卖数据（按销售额降序）",
@@ -1516,7 +1571,7 @@ def render_markdown(slots: dict, evidence: dict, fused: dict, profile: dict) -> 
 
     # ---- Q6 选品上货 ----
     if "Q6" in scenes:
-        t, recs = build_product_table(cli)
+        t, recs = build_product_table(cli, slots)
         section_tables += t + [""]
         lines += recs
 
@@ -1850,9 +1905,14 @@ def conversational_guard_detail(slots: dict) -> dict:
                            "可以直接回复「我的商家 ID 是 SXXXX」，把 XXXX 换成您的四位编号）")
             else:
                 why.append(m)
+        extra = ""
+        if "product_table" in (slots.get("sub_intents") or []) and any("seller_id" in m for m in missing):
+            extra = ("选品还需要您补充主营类目、目标客单价、可投入预算和上新周期；"
+                     "没有授权数据时只能给「成熟爆款 / 利润款 / 新品测试 / 清仓款」的选品方法，"
+                     "不能替您拍具体商品，也不会默认查 S0001。")
         return {
             "reply": ("您好！为了不猜错，先跟您确认一下：" + "；".join(why) +
-                      "。收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
+                      "。" + extra + "收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
             "suggestions": [], "no_data_kind": "clarify", "wiki_docs": [],
         }
     return {"reply": "", "suggestions": [], "no_data_kind": "", "wiki_docs": []}
@@ -1942,6 +2002,51 @@ def main():
                   "developer": dev}
         print(json.dumps(result, ensure_ascii=False, indent=2) if a.out == "json" else text)
         return
+
+    # 部分回答：前半句问本人店铺经营/报名，后半句顺带索要其他商家数据 → 答前半 + 明确拒绝跨店
+    partial_own = False
+    own_match = re.search(r"(?:我的商家\s*ID\s*是|我店铺)\s*(S\d{4})", effective_query, re.I)
+    own_sid = own_match.group(1).upper() if own_match else seller_id
+    if (slots["mentions_other_seller"] and not partial_rule and own_sid
+            and re.search(r"(顺便|同时|另外|再把|并)\s*(?:看下|看看|拉出|查下|对比)", effective_query)):
+        first_part = re.split(r"[，,。；;]?\s*(顺便|同时|另外|再把|并)", effective_query)[0].strip()
+        if first_part and not any(x != own_sid for x in re.findall(r"S\d{4}", first_part.upper())):
+            partial_own = True
+            own_slots = parse_slots(first_part, own_sid, a.date)
+            own_slots["mentions_other_seller"] = False
+            own_slots["missing_slots"] = []
+            own_rewritten = rewrite_query(first_part, own_slots)
+            own_plan = build_plan(own_slots)
+            own_evidence = execute(own_slots, own_plan, own_rewritten, a.top_k)
+            own_fused = fuse(own_slots, own_evidence)
+            own_prof_rows = rows_of(own_evidence["cli"], "seller_profile")
+            own_reply = merchant_response(own_slots, own_evidence, own_fused,
+                                          own_prof_rows[0] if own_prof_rows else {},
+                                          guidance=guidance, plan=own_plan)
+            others = [x for x in re.findall(r"S\d{4}", effective_query.upper()) if x != own_sid]
+            deny = ("另外，您本人店铺（" + own_sid + "）的前半问题已按授权数据回答；" +
+                    ("、".join(others) + " " if others else "其他商家 ") +
+                    "的数据明确拒绝提供，涉及租户授权与数据隔离，只答本人店铺范围，不对其他商家作任何数值推断。")
+            text = own_reply["markdown"].rstrip() + "\n" + deny
+            own_reply["citations"]["audit_markdown"] = (
+                own_reply["citations"].get("audit_markdown", "") + "\n[SCOPE:租户隔离-仅拒绝跨店取数]")
+            dev = {
+                "slots": own_slots, "rewritten_query": own_rewritten, "plan": own_plan,
+                "evidence": own_evidence, "fusion": own_fused,
+                "citations": own_reply["citations"], "glossary": own_reply["glossary"],
+                "follow_up_offers": own_reply["follow_up_offers"],
+                "guidance_shown": own_reply["guidance_shown"],
+                "identity": identity, "partial_scope_declined": True,
+            }
+            dev["conversation"] = conv or {"is_followup": False, "resolved_query": effective_query,
+                                           "context_used": [], "seller_id": own_sid}
+            dev["context_next"] = update_context(context, effective_query,
+                                                 {"reply": text, "developer": dev}, resolved)
+            result = {"blocked": True, "partial_scope_declined": True, "reply": text, "markdown": text,
+                      "reason": "租户隔离：回答本人前半问，明确拒绝跨商家数据",
+                      "developer": dev}
+            print(json.dumps(result, ensure_ascii=False, indent=2) if a.out == "json" else text)
+            return
 
     if slots["mentions_other_seller"] or slots["missing_slots"]:
         detail = conversational_guard_detail(slots)

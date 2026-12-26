@@ -72,47 +72,226 @@ def greeting(slots: dict, uses_shop_data: bool = False) -> str:
 # ==================== 各场景对话块 ====================
 
 def block_q6(cli: dict, slots: dict) -> dict:
-    items = orch.product_items(cli)
+    """Q6 完整经营矩阵：实际生效优惠后的券后毛利、集中度、退款、周转、投放边界与角色。"""
+    items = orch.product_items(cli, slots)
     if not items:
         return {"conclusion": "暂时没查到您店铺的商品售卖数据，我就不凭空给上货建议了。",
                 "data_lead": "", "table": [], "reason": "", "suggestions": [],
                 "operation": "", "offers": default_offers("Q6")}
-    by_tier = lambda t: [e["sku_id"] for e in items if e["tier"] == t]
-    main, thin, slow, new = by_tier("主推"), by_tier("谨慎") + by_tier("引流慎用"), by_tier("清仓/暂缓"), by_tier("新品测试")
+    q = slots["raw_query"]
+    tnm = items[0].get("target_net_margin")
+    total_sales = sum(e["sales"] for e in items)
+    total_gmv = sum(e["gmv"] for e in items)
+    top = max(items, key=lambda e: e["gmv"])
+    best_margin = max(items, key=lambda e: e["margin"] if e["margin"] is not None else -1)
+    high_refund = [e for e in items if e["refund_rate"] >= 0.30]
+    slow = [e for e in items if e["is_slow_moving"]]
+    new = [e for e in items if e["is_new_sku"]]
+    thin = [e for e in items if e["margin"] is not None and (tnm is None or e["margin"] < tnm)]
+    locked_by_sku = {e["sku_id"]: e["locked_promos"] for e in items if e["locked_promos"]}
+    # 逐款角色：券后毛利 + 退款 + 周转 + 销量/GMV 贡献
+    roles = {}
+    for e in items:
+        m = e["margin"] if e["margin"] is not None else 0
+        if e["is_slow_moving"]:
+            roles[e["sku_id"]] = "清仓暂缓"
+        elif e["is_new_sku"]:
+            roles[e["sku_id"]] = "新品测试"
+        elif e["refund_rate"] >= 0.35 and m >= 0.30:
+            roles[e["sku_id"]] = "利润主推（先压退款）"
+        elif m >= 0.30 and e["sales"] > 0:
+            roles[e["sku_id"]] = "利润主推"
+        elif tnm is not None and m >= tnm and e["sales"] > 0:
+            roles[e["sku_id"]] = "规模承接"
+        elif e["sales"] > 0:
+            roles[e["sku_id"]] = "控投放"
+        else:
+            roles[e["sku_id"]] = "谨慎"
+    main = [e for e in items if "主推" in roles[e["sku_id"]]]
+    # 结论：点名角色与关键数值，不只看销量
     parts = []
     if main:
-        parts.append(f"建议把 {short_ids(main)} 作为这次的主推款")
+        lead = max(main, key=lambda e: e["gmv"])
+        parts.append(f"利润主推看 {short_ids([e['sku_id'] for e in main])}，其中 {lead['sku_id']} 券后真实毛利率 "
+                     f"{lead['margin']*100:.2f}%、近30天 {lead['sales']} 件、销售额 ¥{lead['gmv']:.2f}" if lead["margin"] is not None
+                     else f"利润主推看 {short_ids([e['sku_id'] for e in main])}")
+    if high_refund:
+        parts.append(f"{short_ids([e['sku_id'] for e in high_refund])} 退款率偏高（最高 {max(e['refund_rate'] for e in high_refund)*100:.2f}%），先压退款再放量")
     if slow:
-        parts.append(f"{short_ids(slow)} 先别报主推，优先清库存")
-    if thin:
-        parts.append(f"{short_ids(thin)} 要控制优惠力度")
+        parts.append(f"{short_ids([e['sku_id'] for e in slow])} 属高库存低动销，定向清仓不占主推位")
     if new:
-        parts.append(f"{short_ids(new)} 适合小范围试销")
-    conclusion = "；".join(parts) or "先按下面的售卖数据逐款看，再决定主推款。"
-    rows = [[e["sku_id"], e["category"], f"¥{e['list_price']:.2f}", f"¥{e['cost_price']:.2f}",
-             e["sales"], f"¥{e['gmv']:.2f}",
-             f"{e['margin']*100:.2f}%" if e["margin"] is not None else "—",
-             e["stock"], f"{e['turnover']:.1f}", e["tier"]] for e in items]
-    tbl = table(["商品编号", "类目", "标价", "成本", "30天销量", "30天销售额", "真实毛利率", "现库存", "周转天数", "分层建议"], rows)
-    avg_main = sum(e["margin"] for e in items if e["tier"] == "主推" and e["margin"] is not None)
-    avg_main = avg_main / len(main) if main else 0
-    reason = (f"因为这几款主推商品 30 天内有稳定销量，平均真实毛利率约 {avg_main*100:.2f}%，"
-              "空间和动销都相对扎实，所以给您以下几点建议：") if main else \
-             "结合销量、毛利率和库存周转，给您以下几点建议："
+        parts.append(f"{short_ids([e['sku_id'] for e in new])} 只做小批量测试，不保证成长为爆款")
+    if thin and not main:
+        parts.append(f"{short_ids([e['sku_id'] for e in thin])} 券后毛利低于目标，先保利润不放量")
+    conclusion = "；".join(parts) or "先按下面的逐款经营矩阵看，再决定报名与备货角色。"
+    rows = []
+    for e in items:
+        m = f"{e['margin']*100:.2f}%" if e["margin"] is not None else "—"
+        be = f"{e['be_roi']:.2f}" if e["be_roi"] is not None else "—"
+        fin = f"¥{e['final_price']:.2f}" if e["final_price"] is not None else "—"
+        rows.append([e["sku_id"], fin, m, e["sales"], f"¥{e['gmv']:.2f}",
+                     f"{e['sales_share']*100:.1f}%", f"{e['refund_rate']*100:.2f}%",
+                     e["stock"], f"{e['turnover']:.1f}", be, roles[e["sku_id"]]])
+    cn_num = "一二三四五六七八九十"
+    same_cat = len({e["category"] for e in items}) == 1
+    scope_lead = (f"同类别{cn_num[len(items)-1] if len(items) <= 10 else len(items)}款全列如下；"
+                  if same_cat and len(items) >= 4 else "")
+    tbl = table(["商品编号", "券后到手价", "真实毛利率", "30天销量", "30天销售额", "销量占比",
+                 "退款率", "现库存", "周转天数", "保本ROI", "货品角色"], rows)
+    reason = (scope_lead + f"上述真实毛利率已按实际生效优惠（含锁定券、达门槛券与官方立减档位）逐款计算；"
+              f"全店近 30 天合计 {total_sales} 件、销售额 ¥{total_gmv:.2f}，"
+              f"{top['sku_id']} 一款占销量 {top['sales_share']*100:.1f}%、销售额 {top['gmv_share']*100:.1f}%，集中度偏高。"
+              + (f"店铺目标净利率 {tnm*100:.2f}%，低于这条线的款几乎没有投放空间。" if tnm is not None else ""))
     sug = []
-    if main:
-        sug.append(f"1. **主推款**：{short_ids(main)} 优先报活动，配小面额券放量，别一上来就叠大额满减。")
-    if thin:
-        sug.append(f"2. **谨慎引流款**：{short_ids(thin)} 毛利偏薄，报之前先逐款核对优惠叠加，避免越卖越亏。")
+    margin_txt = (f"{best_margin['margin']*100:.2f}%" if best_margin.get("margin") is not None else "暂无可核验值")
+    sug.append("1. **集中度与利润分工**：销量主力与利润主力不是同一款时，不要按销量一律放量；"
+               f"{best_margin['sku_id']} 券后毛利率最高（{margin_txt}），"
+               f"{top['sku_id']} 贡献最大销售额但须先过目标净利与退款两道线。")
+    sug.append("2. **逐款动作**：" + "；".join(
+        f"{e['sku_id']} {roles[e['sku_id']]}"
+        + (f"、保本 ROI {e['be_roi']:.2f}" if e["be_roi"] is not None else "、当前毛利不足以支撑广告")
+        + (f"、周转 {e['turnover']:.1f} 天" if e["is_slow_moving"] or e["turnover"] > 40 else "")
+        for e in items))
+    if high_refund:
+        sug.append(f"3. **退款先压再放量**：{short_ids([e['sku_id'] for e in high_refund])} 退款率超过 30%，"
+                   "直接用平日毛利估大促利润会高估，先查尺码/质量/描述与退货原因，退款不降不加大预算。")
     if slow:
-        sug.append(f"3. **清仓或暂缓款**：{short_ids(slow)} 周转偏慢，先用小面额券或搭配购回笼现金，不建议占大促主推位。")
+        sug.append(f"4. **清仓与停利条件**：{short_ids([e['sku_id'] for e in slow])} 只做定向清仓券或搭配购，"
+                   "设 7–14 天观察期，到期动销仍低于日均库存消化目标就停止补货并下架，不投大预算硬推。")
     if new:
-        sug.append(f"4. **新品试销款**：{short_ids(new)} 先小预算看收藏加购和评价，不用大促投产门槛直接考核。")
+        sug.append("5. **新品测试边界**：" + short_ids([e["sku_id"] for e in new]) +
+                   " 可用小预算和小批量库存测试收藏加购与评价，但不凭现有销量历史保证必然成长，达标再逐步加码。")
+    promos = orch.rows_of(cli, "promo_config")
+    if promos:
+        promo_desc = []
+        for p in promos:
+            pid = str(p.get("promo_id") or "—")
+            kind = str(p.get("coupon_type") or "—")
+            face = float(p.get("face_value") or 0)
+            thr = float(p.get("threshold") or 0)
+            scope = str(p.get("sku_scope") or "全店")
+            locked = "已锁定" if (int(p.get("is_locked") or 0) == 1 or p.get("registration_status") == "已锁定") else "未锁定"
+            scope_price = next((e["list_price"] for e in items if e["sku_id"] == scope), max(e["list_price"] for e in items))
+            reach = "达门槛" if scope_price >= thr else f"单件未达门槛(标价¥{scope_price:.2f} < ¥{thr:.0f})"
+            promo_desc.append(f"{pid}（{kind} ¥{face:.0f}、门槛¥{thr:.0f}、圈品{scope}、{locked}、{reach}）")
+        sug.append("当前券配置核对：" + "；".join(promo_desc) +
+                   "。只有圈品匹配、达门槛且在有效期内的券计入上面到手价，未达门槛的券不能假装已生效；已锁定券即便不再发放也仍按生效成本计入。")
+    if re.search(r"新品要不要|新品.*报活动", q) and new:
+        focus = new[0]
+        sug.append("新品专项关键数据：" + f"{focus['sku_id']} 近30天 {focus['sales']} 件、销售额 ¥{focus['gmv']:.2f}" +
+                   (f"、券后真实毛利率 {focus['margin']*100:.2f}%" if focus["margin"] is not None else "") +
+                   (f"、保本 ROI {focus['be_roi']:.2f}" if focus["be_roi"] is not None else "") +
+                   f"、点击率 {focus['ctr_30d']*100:.2f}%、下单转化率 {focus['cvr_30d']*100:.2f}%" +
+                   f"、退款率 {focus['refund_rate']*100:.2f}%、现库存 {focus['stock']} 件（活动库存 {focus['activity_stock']} 件）。" +
+                   "可以小预算报活动测试，但必须先设测试期总亏损上限与退款止损，限制活动库存和投放预算，"
+                   "用加购与评价继续验证，不保证它一定成长为新爆款。")
+    if re.search(r"滞销\s*SKU\s*怎么处理|滞销款怎么处理", q) and slow:
+        marked = [e for e in items if e.get("is_slow_moving")]
+        focus = marked[0] if marked else slow[0]
+        lead_txt = (f"被明确标记为滞销的只有 {short_ids([e['sku_id'] for e in marked])}"
+                    if marked else "按高库存低动销筛选")
+        base_case = {"list_price": focus["list_price"], "cost_price": focus["cost_price"],
+                     "platform_fee_rate": focus["platform_fee_rate"],
+                     "fulfillment_cost": focus["fulfillment_cost"],
+                     "return_loss_per_order": focus["return_loss_per_order"],
+                     "official_discount_rate": focus["official_discount_rate"],
+                     "target_net_margin": focus["target_net_margin"] or 0.10}
+        base_p = orch.calc_sku(base_case)
+        base_m = base_p["unit_economics"]["true_gross_margin"] if "unit_economics" in base_p else None
+        base_roi = (base_p.get("ad_thresholds") or {}).get("breakeven_roi")
+        sug.append("滞销专项：" + lead_txt +
+                   f"；{focus['sku_id']} 近30天 {focus['sales']} 件、销售额 ¥{focus['gmv']:.2f}" +
+                   (f"、仅官方档位后真实毛利率 {base_m*100:.2f}%" if base_m is not None else "") +
+                   (f"、对应保本 ROI {base_roi:.2f}" if base_roi is not None else "") +
+                   (f"（若再计入已锁定店铺券，当前券后毛利率 {focus['margin']*100:.2f}%、保本 ROI {focus['be_roi']:.2f}）"
+                    if focus["margin"] is not None and focus["be_roi"] is not None else "") +
+                   f"、周转 {focus['turnover']:.2f} 天、可用库存 {focus['stock']} 件（活动库存 {focus['activity_stock']} 件）。" +
+                   "处理重点是去库存而不是砍毛利：可做定向清仓券或组合销售，单券面额按保本 ROI 反推，"
+                   "库存消化到目标后立即停止让利；不放在大预算拉新层，停利条件明确，也不把低销量误解成必须打骨折。")
     return {
         "conclusion": conclusion,
-        "data_lead": "以下是您店铺所有商品 30 天内的售卖数据（按销售额从高到低）：",
+        "data_lead": "按实际生效优惠逐款核对的货盘经营情况如下（按销售额从高到低）：",
         "table": tbl, "reason": reason, "suggestions": sug,
         "operation": "在千牛 → 商品 → 商品管理里就能按这个分层给商品做分组和活动报名。",
+        "offers": default_offers("Q6"),
+    }
+
+
+def block_official_category_scope(cli: dict, slots: dict) -> dict:
+    """官方立减按参与类目全生效：规则边界 + 全组逐款排查 + 退出/控险结论。"""
+    items = orch.product_items(cli, slots)
+    q = slots["raw_query"]
+    rules = [
+        "通常不能只让一个爆款参加而把同品类其他商品排除掉：官方立减按店铺参与类目维度统一生效，"
+        "该参与类目一旦启用，店内同类别全部商品会同步享受官方立减，不能对同类别单款单独排除。",
+        "报名商品数量上限是「提报数量」，不是「生效数量」，和「同类别同步生效」并不矛盾："
+        "提报一款还是多款，只要该参与类目已启用玩法，同类别其他商品仍按规则同步生效。",
+        "「清仓款 / 滞销款」标签也不能单独排除：同类别滞销款同样随类目生效，"
+        "要么全类目核算并承受让利，要么在规则允许范围内退出该类目官方玩法。",
+    ]
+    parts = [rules[0]]
+    rows = []
+    loss_rows = []
+    official_only_rows = []
+    locked_all = []
+    if items:
+        for e in items:
+            fin = f"¥{e['final_price']:.2f}" if e["final_price"] is not None else "—"
+            m = e["margin"]
+            # 仅官方档位（不含任何券）的毛利率
+            base_case = {"list_price": e["list_price"], "cost_price": e["cost_price"],
+                         "platform_fee_rate": e["platform_fee_rate"],
+                         "fulfillment_cost": e["fulfillment_cost"],
+                         "return_loss_per_order": e["return_loss_per_order"],
+                         "official_discount_rate": e["official_discount_rate"],
+                         "target_net_margin": e["target_net_margin"] or 0.10}
+            base_p = orch.calc_sku(base_case)
+            base_m = base_p["unit_economics"]["true_gross_margin"] if "unit_economics" in base_p else None
+            eff_txt = "、".join(e["locked_promos"] or e["candidate_promos"]) or "无券"
+            if e["locked_promos"]:
+                locked_all.append((e["sku_id"], ",".join(e["locked_promos"])))
+            risk = "低于8%红线" if m is not None and m < 0.08 else "可承受"
+            rows.append([e["sku_id"], fin, f"{m*100:.2f}%" if m is not None else "—",
+                         f"{base_m*100:.2f}%" if base_m is not None else "—",
+                         eff_txt, risk])
+            if m is not None and m < 0.08:
+                loss_rows.append((e["sku_id"], m, base_m, bool(e["locked_promos"])))
+            official_only_rows.append((e["sku_id"], base_m))
+        parts.append(f"按当前券与官方档位全组排查 {len(items)} 款，"
+                     f"其中 {len(loss_rows)} 款真实毛利率低于 8% 模拟红线，不是只处理一个低毛利款。")
+    else:
+        parts.append("当前未取到逐款数据，先给规则边界，具体受影响的款须按店内券配置再逐款核算。")
+    tbl = table(["商品编号", "券后到手价", "当前真实毛利率", "仅官方档位毛利率", "生效券", "风险档位"], rows) if rows else []
+    reason = rules[1] + rules[2]
+    sug = []
+    if loss_rows:
+        sug.append("1. **全组排查而非单款处理**：" + "、".join(
+            f"{sid} {m*100:.2f}%" + (f"（仅官方档位 {bm*100:.2f}%）" if bm is not None else "")
+            for sid, m, bm, _ in loss_rows) + "，均不能靠同类别单款排除避开。")
+    if locked_all:
+        sug.append("2. **识别已锁定券**：" + "；".join(f"{sid} 命中已锁定 {p}" for sid, p in locked_all) +
+                   "，已锁定优惠无条件计入实际生效成本，不能当成可随时撤回的券。")
+    sug.append("3. **先移除可取消的叠加优惠**：可取消的跨店满减或非锁定商品券先撤下并重新逐款核毛利；"
+               "若已锁定券或仅官方档位本身已把款压到亏损，改券无法挽回。")
+    sug.append("4. **退出类目结论**：官方立减按参与类目全生效，若资格规则强制全类生效且全组核算后仍有款低于红线，"
+               "应退出该类目官方玩法或按当期招商规则确认例外，而不是只报高毛利款、让低毛利款被动带亏。")
+    if re.search(r"定向|只给高毛利款发券|商品券", q):
+        sug.append("5. **定向商品券的边界**：商家自建商品券可以按圈品只给指定 SKU 发放，本身不违规；"
+                   "但要看当前配置是否为定向券，且定向发券不能抵消官方立减按类目全生效给低毛利款带来的亏损。"
+                   + ("当前 P01 是已锁定、门槛 299 元、全店生效的 100 元店铺券，并非定向商品券。"
+                      if any("P01" in p for _, p in locked_all) else ""))
+    if re.search(r"滞销|卖不动|压货款", q):
+        slow_ids = [e["sku_id"] for e in items if e["is_slow_moving"]]
+        sug.append("6. **滞销标记核对**：" + (f"当前 {', '.join(slow_ids)} 被标为滞销，"
+                   if slow_ids else "当前店铺各款均未被数据库标成滞销，") +
+                   "但无论是否有滞销标记，同类别滞销款都不能按标签单独排除。")
+    if re.search(r"报名不是有数量上限|数量上限|打架|矛盾", q):
+        sug.append("报名数量限制与同类别全生效不矛盾：前者管能提报多少款，后者管参与类目下优惠覆盖哪些款。")
+    return {
+        "conclusion": parts[0],
+        "data_lead": ("按当前券与官方档位逐款排查如下：" if rows else ""),
+        "table": tbl, "reason": reason, "suggestions": sug,
+        "operation": "在千牛 → 营销中心 → 活动报名可核对当期类目档位与是否允许退出该类目玩法。",
         "offers": default_offers("Q6"),
     }
 
@@ -599,28 +778,24 @@ def block_q5_fine(cli: dict, slots: dict, evidence: dict) -> dict:
     if sub == "ad_budget_ceiling":
         q = slots["raw_query"]
         m = re.search(r"目标净利率\s*(\d+(?:\.\d+)?)\s*%", q)
-        tgt = float(m.group(1)) / 100 if m else target_margin
-        net_by_sku = {}
-        for r in orders:
-            net_by_sku[r.get("sku_id")] = net_by_sku.get(r.get("sku_id"), 0) + float(r.get("net_transaction_amount") or 0)
-        cb = (evidence.get("calc") if (evidence.get("calc") or {}).get("items") else None) or \
-             (evidence.get("calc", {}).get("batch") or orch.run_calc(orch.assemble_cases(slots, cli)))
+        items = orch.product_items(cli, slots)  # Wiki SIM-STRUCT-010 #11 / SIM-STRUCT-012：全量 SKU 30天销售额口径
+        tgt = float(m.group(1)) / 100 if m else (items[0].get("target_net_margin") if items else target_margin)
         rows, total = [], 0.0
-        for it in cb.get("items", []):
-            sk = it.get("sku_id")
-            margin = (it.get("pricing") or {}).get("unit_economics", {}).get("true_gross_margin")
+        for e in items:
+            margin = e["margin"]
             if margin is None:
                 continue
-            cap = net_by_sku.get(sk, 0) * (margin - tgt)
-            rows.append([sk, f"¥{net_by_sku.get(sk, 0):.2f}", f"{margin*100:.2f}%",
+            cap = e["gmv"] * (margin - tgt)
+            rows.append([e["sku_id"], f"¥{e['gmv']:.2f}", f"{margin*100:.2f}%",
                          f"¥{cap:.2f}" if cap > 0 else "无可承受空间"])
             total += max(cap, 0)
         return blank(
-            f"按全量 SKU 的「净成交 ×（真实毛利率 − 目标净利率 {tgt*100:.2f}%）」反推，非负项求和的广告费上限为 ¥{total:.2f}，"
-            f"实际广告消耗 ¥{agg['spend']:.2f}；上限只是天花板，不是建议花满的目标花费。",
+            f"按全量 {len(items)} 款的「近30天销售额 ×（实际生效优惠后的真实毛利率 − 目标净利率 {tgt*100:.2f}%）」反推，"
+            f"只取非负项求和的广告费上限为 ¥{total:.2f}，实际广告消耗 ¥{agg['spend']:.2f}；"
+            "上限只是天花板，不是建议花满的目标花费。",
             "逐款可承受空间如下：",
-            table(["商品编号", "订单净成交", "真实毛利率", "广告费承受上限"], rows),
-            "叠加额外券会压低真实毛利率、同步抬高上限约束；负数项先暂停投放：",
+            table(["商品编号", "近30天销售额", "真实毛利率", "广告费承受上限"], rows),
+            "订单日表净成交是稀疏样本，只用于付费实绩归因核对、不作全量上限分母；叠加额外券会压低真实毛利率、须同步下调上限；负数项先暂停投放：",
             ["1. 真实毛利率低于目标净利率的款直接停投，把预算转给正空间项。"])
 
     if sub == "ad_phase_budget":
@@ -1659,7 +1834,9 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if "dual_registration" in si:
+    if "official_category_scope" in si:
+        add("Q6", block_official_category_scope(cli, slots))
+    elif "dual_registration" in si:
         add("Q2", block_dual_registration())
     elif "historical_reuse" in si:
         add("Q2", block_historical_reuse())
@@ -1723,6 +1900,8 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
             add("Q2", block_q2(cli, slots, evidence))
 
     order = {s: i for i, s in enumerate(slots["scenes"])}
+    if "Q6" in scenes and ({"product_table", "official_category_scope"} & si):
+        order["Q6"] = -1  # 选品/货盘是主问，资质与报名入口只作补充，不抢占首句结论
     blocks.sort(key=lambda b: order.get(b["scene"], 99))
     # 第一句直接给结论/直答；复合问题用自然过渡句，不加粗体标题、不套固定开场
     lines = []

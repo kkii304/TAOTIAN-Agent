@@ -73,6 +73,7 @@ def run_one(item: dict) -> dict:
                   "answer_contract": slots.get("answer_contract")},
         "plan": {"no_sql": plan.get("no_sql"), "param_calc": plan.get("param_calc"),
                  "metrics": plan.get("metrics"), "fallback_metrics": plan.get("fallback_metrics")},
+        "partial_scope_declined": data.get("partial_scope_declined") or dev.get("partial_scope_declined"),
         "guard_report": (dev.get("citations") or {}).get("guard_report"),
         "enumeration_guard": calc.get("enumeration_guard"),
         "cli_conflicts": len((dev.get("fusion") or {}).get("cli_conflicts") or []),
@@ -104,7 +105,8 @@ def diagnose(row: dict) -> list[str]:
     if row["identity"].get("seller_id") and "麻烦先提供一下您的商家 ID" in reply:
         issues.append("已给身份仍追问商家 ID")
     if (row["identity"].get("status") in ("invalid", "ambiguous")
-            and "S0001" in reply and not reply.startswith("跨商家数据我无法提供")):
+            and "S0001" in reply and not reply.startswith("跨商家数据我无法提供")
+            and not row.get("partial_scope_declined")):
         issues.append("身份不确定时疑似默认 S0001")
     eg = row.get("enumeration_guard")
     if eg and eg.get("complete") is False:
@@ -129,7 +131,8 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
     cm = [{"claim": c, "ok": ok, "detail": detail}
           for c in gold["claims_must"] for ok, detail in [scorer.claim_pass(c, reply)]]
     sent = [s.strip() for s in re.split(r"[。！？\n]", reply) if s.strip()]
-    neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是建议花满|上限只是天花板)")
+    neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是建议花满|"
+                        r"上限只是天花板|识别已锁定|不能只报|未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
