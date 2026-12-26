@@ -221,7 +221,10 @@ def block_q3(cli: dict, slots: dict, evidence: dict) -> dict:
         sug.append(f"1. 目前每卖一单还能留下 ¥{ue['unit_gross_profit']:.2f}，可以按这个空间决定券还能不能再让一点。")
     if "breakeven" in slots["sub_intents"] or "投放费率" in slots["raw_query"] or "目标净利率" in slots["raw_query"]:
         if th["breakeven_roi"]:
-            sug.append(f"2. 按这个毛利结构，可承受投放费率约 {th['affordable_ad_rate']*100:.2f}%，对应的保本 ROI 是 {th['breakeven_roi']}（每投 1 元广告至少带来 ¥{th['breakeven_roi']} 成交才不亏）。")
+            sl = th.get("stop_loss_roi")
+            sug.append(f"2. 按这个毛利结构，可承受投放费率约 {th['affordable_ad_rate']*100:.2f}%，对应的保本 ROI 是 {th['breakeven_roi']}"
+                       + (f"，加安全边际后的止损参考线 {sl}" if sl else "") +
+                       f"（每投 1 元广告至少带来 ¥{th['breakeven_roi']} 成交才不亏）。")
         else:
             sug.append("2. 这个价已经没有正毛利空间，保本 ROI 不可达，不建议再叠加付费投放。")
     if th.get("breakeven_orders") is not None or "保本单量" in slots["raw_query"]:
