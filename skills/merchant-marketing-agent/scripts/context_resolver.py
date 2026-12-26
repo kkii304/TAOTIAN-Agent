@@ -149,6 +149,15 @@ def _query_seller_ids(query: str) -> list[str]:
     return [m.upper() for m in SELLER_FIND_RE.findall(cleaned)]
 
 
+def _sku_prefix_seller_ids(query: str) -> list[str]:
+    """v2 · P0-5：题面唯一 SKU 编号前缀可反推所属商家（不是默认绑定）。
+
+    仅当题面没有独立商家编号、没有显式声明且无多个不同店铺前缀时生效；
+    若与平台注入或会话已确认身份不一致，仍按冲突拦截，绝不跨店取数。
+    """
+    return [m[:5].upper() for m in SKU_RE.findall(query or "")]
+
+
 def _declared_seller_ids(query: str) -> list[str]:
     """提取商家显式声明的店铺编号（「我的商家ID是 S0002」等）。
 
@@ -184,6 +193,7 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
     conflict = None
     declared = _declared_seller_ids(query)
     plain = _query_seller_ids(query)
+    sku_prefix_ids = _sku_prefix_seller_ids(query)
     explicit_declaration = bool(DECLARATION_RE.search(SKU_RE.sub("", query or "")))
 
     def accept(candidate: str | None, source: str) -> dict | None:
@@ -204,11 +214,11 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
     if host_seller_id:
         res = accept(host_seller_id, "platform_injected")
         if res:
-            q_ids = set(declared or plain)
+            q_ids = set(declared or plain or sku_prefix_ids)
             if q_ids and q_ids != {res["seller_id"]}:
                 conflict = f"query 中提到的商家编号与平台注入身份不一致（{sorted(q_ids)}）"
                 res["conflict"] = conflict
-            checked.append(f"user_query: {sorted(declared or plain) or '未提供'}")
+            checked.append(f"user_query: {sorted(q_ids) or '未提供'}")
             return res
 
     # 2) 商家本轮显式声明身份优先于会话上下文，支持主动换店
@@ -241,6 +251,15 @@ def resolve_seller_id(query: str, *, host_seller_id: str | None = None,
                 "explicit_declaration": explicit_declaration}
     if plain:
         return accept(plain[0], "user_query")
+
+    # 4b) 唯一 SKU 编号前缀反推：题面给出了 S0001-SKU04，即已明确指向 S0001，不是默认绑定
+    if sku_prefix_ids:
+        checked.append(f"user_query_sku_prefix: {sorted(set(sku_prefix_ids))}")
+        if len(set(sku_prefix_ids)) > 1:
+            return {"seller_id": None, "source": "none", "status": "ambiguous",
+                    "checked": checked, "conflict": "题面出现多个店铺的 SKU 编号，禁止跨店对比",
+                    "explicit_declaration": explicit_declaration}
+        return accept(sku_prefix_ids[0], "user_query_sku_prefix")
 
     # 5) 仅显式配置环境变量/显式指定绑定文件才生效；默认一律不绑定
     explicit_binding = None

@@ -153,7 +153,9 @@ SUB_INTENT_RULES = [
     ("Q5", "live", r"(直播|GPM|PCU|场次)"),
     ("Q5", "material", r"(素材|疲劳|短视频|内容素材)"),
     ("Q7", "traffic_term",
-     r"(DAU|日活|(?<![a-z])pv(?![a-z])|(?<![a-z])uv(?![a-z])|(?<![a-z])visit(?![a-z])|访问次数|访问深度|跳失率|加购成本|流量指标|pv和uv)"),
+     r"(DAU|日活|(?<![a-z])pv(?![a-z])|(?<![a-z])uv(?![a-z])|(?<![a-z])visit(?![a-z])|"
+     r"访问次数|访问深度|跳失率|跳出率|浏览量|访客数|加购成本|加购率|流量指标|"
+     r"pv和uv|pv÷uv|uv价值|公私域|公域|私域)"),
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|预算|投多少|止损|acos|tacos|投流|计划)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款)"),
@@ -184,14 +186,14 @@ SUB_INTENT_METRICS = {
     "stock_advice": ["inventory", "orders", "sku_list"],
     "live": ["live_daily", "sku_profit"],
     "material": ["content_daily", "traffic"],
-    "traffic_diag": ["traffic", "ad_daily"],
-    "traffic_term": ["traffic"],
-    "ad_plan": ["ad_daily", "sku_profit", "traffic", "content_daily", "cashflow"],
-    "product_table": ["sku_profit", "orders", "inventory"],
+    "traffic_diag": ["traffic", "orders", "seller_profile", "ad_daily"],
+    "traffic_term": ["traffic", "seller_profile", "orders", "ad_daily"],
+    "ad_plan": ["ad_daily", "sku_profit", "traffic", "orders", "seller_profile", "promo_config"],
+    "product_table": ["sku_profit", "orders", "inventory", "promo_config", "seller_profile"],
     "customer": ["customer_summary", "orders"],
-    "cashflow": ["cashflow", "ad_daily"],
+    "cashflow": ["cashflow", "seller_profile", "ad_daily"],
     "compliance": ["compliance", "seller_profile"],
-    "gmv_diag": ["orders", "traffic", "sku_profit"],
+    "gmv_diag": ["orders", "seller_profile"],
     "shop_score": ["seller_profile", "compliance"],
     "rules_overview": [],
     **{name: [] for name in Q1_TOPIC_INTENTS},
@@ -200,6 +202,29 @@ SUB_INTENT_METRICS = {
     "reject_fix": ["seller_profile", "compliance", "promo_config"],
     "operation": ["seller_profile", "compliance"],
 }
+
+# v2 · P0-3：纯规则/口径类子意图一律零店铺取数（NO_SQL 硬门禁）
+PURE_RULE_INTENTS = {
+    *Q1_TOPIC_INTENTS,
+    "rules_overview", "coupon_policy", "coupon_unpaid",
+    "stack_rule", "coupon_exposure", "price_term", "price_strategy",
+    "traffic_term", "traffic_funnel",
+    "param_calc",
+}
+# 个人经营数据信号词：命中才允许进入店铺取数
+PERSONAL_DATA_RE = re.compile(
+    r"(我的店|我这|我这个|本店|我家|我直通车|我店|店里|店铺数据|经营数据|"
+    r"按我|帮我查|查我|给我列|实际数据|实数|近\s*30\s*天|最近|上周|"
+    r"当前库存|在档|已锁定|我有没有违规|我的券|我的资质)", re.I)
+# v2 · P0-3：纯规则问法 vs 需要算账/取数的分析问法
+RULE_QUESTION_RE = re.compile(
+    r"(是不是|能不能|可不可以|是否|怎么设置|怎么配置|怎么算|怎么分摊|怎么计入|怎么核销|"
+    r"规则是什么|有什么(?:区别|要求|限制)|区别是什么|路径|字段|入口|互斥|计入|算不算|"
+    r"不强制|非强制|可参考|不能|不可|不矛盾|区分|要不要|策略|分摊|核销|起算|起止|"
+    r"消费券|88VIP|价保|限购)", re.I)
+NUMERIC_ANALYSIS_RE = re.compile(
+    r"(到手价|多少钱|亏不亏|会亏|毛利|保本|ROI|备多少|投多少|预算|列一下|逐款|"
+    r"各款|数据|多少单|几件|库存有多少|现金余额|体验分是多少|响应率是多少)", re.I)
 
 ACTIVITIES = ["双12狂欢节", "双12", "双 12", "双十二", "双旦礼遇季", "超级立减", "天天满减",
               "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
@@ -309,9 +334,16 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         scenes = ["Q1"]
         sub_intents = ["coupon_policy"] if "coupon_policy" in sub_intents else ["coupon_unpaid"]
     # 0d) PV/UV/VISIT/DAU 纯术语口径题不取数、不追问身份
-    elif "traffic_term" in sub_intents and not re.search(
-            r"(我店|我的|本店|我这|近\s*30\s*天|最近|上周|实际|是多少|怎么样)", query):
+    elif "traffic_term" in sub_intents and not PERSONAL_DATA_RE.search(query) and not re.search(
+            r"(是多少|各是多少|比值|能看出|怎么算|UV价值|CVR|加购率)", query, re.I):
         scenes = ["Q1"]
+        sub_intents = ["traffic_term"]
+    # 0e) v2 · P0-1：店铺流量指标（浏览量/访客数/UV价值/DAU/公私域/加购率）归 Q7，
+    #     禁止被 Q5 的「流量/访客」关键词劫持到投放复盘
+    elif "traffic_term" in sub_intents and (
+            PERSONAL_DATA_RE.search(query) or re.search(r"(是多少|各是多少|比值|能看出|UV价值|CVR|加购率)", query, re.I)) \
+            and not re.search(r"(直通车|预算|ROI|投产|投多少|加预算|投放|止损|投放天花板|广告计划|素材疲劳)", query, re.I):
+        scenes = ["Q7"]
         sub_intents = ["traffic_term"]
     # 0a) 「介绍活动规则 / 一共有哪些活动」是纯规则总览，不串店铺算价与明细
     #     但「往年规则还能用吗 / 怎么叠加」属于过期裁决或叠加规则，不走总览
@@ -383,10 +415,16 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
 
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
-    personal = any(w in query for w in ["我的店", "我这", "我这个", "本店", "我家", "我直通车"])
+    personal = bool(PERSONAL_DATA_RE.search(query))
+    # v2 · P0-3：纯规则题即使题面带了商家 ID，也不得取店铺经营数据
+    pure_rule = bool(
+        not personal and not param_case and not q1_topic_pure
+        and ((sub_intents and set(sub_intents) <= PURE_RULE_INTENTS)
+             or (RULE_QUESTION_RE.search(query) and not NUMERIC_ANALYSIS_RE.search(query)))
+    )
     unknown_new_activity = bool(re.search(r"平台新出的|新出的.{0,8}玩法|全新玩法|新上线.{0,6}玩法", query))
     need_seller = ((bool(REQUIRED_SELLER_SCENES & set(scenes)) and not unknown_new_activity) or personal) \
-        and not param_case and not q1_topic_pure
+        and not param_case and not q1_topic_pure and not pure_rule
     asks_other = [x for x in _query_seller_ids(query) if x != seller_id]
     other_shop_phrase = bool(re.search(
         r"(隔壁|别家|其他商家|另外一家|另一家|同行).{0,8}(数据|店铺|店|货|价格|销量|情况)", query))
@@ -397,6 +435,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other or other_shop_phrase),
         "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
         "no_data_kind": no_data_kind, "param_case": param_case, "q1_topic": q1_topic_pure,
+        "pure_rule": pure_rule,
     }
     missing = []
     if no_data_kind == "forecast":
@@ -435,43 +474,45 @@ def rewrite_query(query: str, slots: dict) -> str:
 
 
 def build_plan(slots: dict) -> dict:
-    """Step 2：意图路由 -> 每个子任务的并行调用计划。"""
+    """Step 2：意图路由 -> 每个子任务的并行调用计划。
+
+    v2 · P0-3：NO_SQL 硬门禁——纯规则/口径/参数算例一律零店铺取数；
+    一般分支按 SUB_INTENT_METRICS 精确白名单取数，不再并入 ROUTES 场景超集。
+    """
     tasks = []
     metrics = set()
     focus = set()
     db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
-    # 纯参数算例 / Q1 专题规则咨询：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
-    if slots.get("param_case") or slots.get("q1_topic"):
-        sc = slots["primary_scene"]
+    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic"))
+    # 纯参数算例 / Q1 专题规则咨询 / 纯规则题：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
+    if no_sql or slots.get("param_case"):
+        sc = slots["primary_scene"] if slots["primary_scene"] in SCENE_MAP else "Q1"
         tasks = [{"scene": sc, "scene_name": SCENE_MAP[sc], "wiki": True, "metrics": [],
-                  "calc": bool(slots.get("param_case"))}]
+                  "calc": False}]
         calls = ([["python", str(CALC), "--input", "<case.json>"]] if slots.get("param_case") else [])
-        return {"tasks": tasks, "metrics": [], "focus_metrics": [],
+        return {"tasks": tasks, "metrics": [], "focus_metrics": [], "no_sql": True,
                 "sub_intents": slots["sub_intents"], "calls": calls}
     for scene in slots["scenes"]:
         cfg = ROUTES[scene]
-        m = list(cfg["metrics"])
-        if scene == "Q5" and "直播" in slots["raw_query"] and "live_daily" not in m:
+        m = []
+        if scene == "Q5" and "直播" in slots["raw_query"]:
             m.append("live_daily")
-        metrics.update(m)
         tasks.append({"scene": scene, "scene_name": SCENE_MAP[scene],
-                      "wiki": True, "metrics": m, "calc": cfg["calc"]})
+                      "wiki": True, "metrics": m, "calc": bool(cfg["calc"] and (CALC_SCENES & set(slots["scenes"])))})
     for si in slots["sub_intents"]:
         focus.update(SUB_INTENT_METRICS.get(si, []))
-    # 子意图依赖的 metric 必须真正进入取数计划（否则渲染层拿到空数据）
+    # v2：只按子意图精确白名单取数；仅当完全没有子意图登记时才回退场景默认
+    fallback = not focus
+    if fallback:
+        for scene in slots["scenes"]:
+            metrics.update(ROUTES[scene]["metrics"])
     metrics.update(focus)
     calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", x,
               "--date", slots["date_range"]] + db_args for x in sorted(metrics)]
     if CALC_SCENES & set(slots["scenes"]):
         calls.append(["python", str(CALC), "--input", "<case.json>"])
-    # 纯流量术语/DAU 题只取 traffic，避免串台经营与风控数据
-    if set(slots["sub_intents"]) == {"traffic_term"}:
-        metrics, focus = {"traffic"}, {"traffic"}
-        tasks = [{"scene": "Q7", "scene_name": SCENE_MAP["Q7"], "wiki": True,
-                  "metrics": ["traffic"], "calc": False}]
-        calls = [["python", str(CLI), "--seller-id", slots["seller_id"], "--metric", "traffic",
-                  "--date", slots["date_range"]] + db_args]
     return {"tasks": tasks, "metrics": sorted(metrics), "focus_metrics": sorted(focus),
+            "no_sql": False, "fallback_metrics": fallback,
             "sub_intents": slots["sub_intents"], "calls": calls}
 
 
@@ -765,6 +806,15 @@ def fuse(slots: dict, evidence: dict) -> dict:
         conflicts.append("同时命中 L1 官方规则与 L3 模拟专家经验：按 L1 > L2 > L3 裁决，L3 阈值仅作策略参考")
     if expired:
         conflicts.append(f"命中过期/待复核文档 {expired}：已降权，不作为当期规则依据")
+    # v2 · P1-7：跨表同名指标口径冲突，必须双数披露，不得任选其一
+    try:
+        import metric_semantics as ms
+        cli_conflicts = ms.conflict_report(evidence.get("cli", {}))
+    except Exception:
+        cli_conflicts = []
+    for c in cli_conflicts:
+        conflicts.append(f"跨表口径冲突[{c['group']}]：{c['labels'][0]}={c['values'][0]}，"
+                         f"{c['labels'][1]}={c['values'][1]}；{c['notice']}")
 
     active_hits = [h for h in hits if not h["expired"]]
     topic = (slots.get("q1_topic")
@@ -802,13 +852,14 @@ def fuse(slots: dict, evidence: dict) -> dict:
             "reported_at": datetime.now().strftime("%Y-%m-%d"),
         }
     return {"hits": hits, "active_hits": active_hits, "query_coverage": coverage,
-            "sparse_skipped": sparse_skipped,
+            "sparse_skipped": sparse_skipped, "cli_conflicts": cli_conflicts,
             "cli_errors": cli_errors, "conflicts": conflicts, "gap": gap,
             "citations": {"wiki": [h["doc_id"] for h in active_hits],
                           "sql": sorted({s["table"] for s in sparse_skipped} |
                                         {v["data"]["source_tables"][0] for v in evidence["cli"].values()
                                          if v.get("ok") and v["data"].get("available")}),
-                          "calc": ["pricing_calc.run_case"] if "stack_breakdown" in evidence["calc"].get("pricing", {}) else []}}
+                          "calc": ["pricing_calc.run_case"] if ("stack_breakdown" in evidence["calc"].get("pricing", {})
+                                                               or "enumeration_guard" in evidence["calc"]) else []}}
 
 
 # ==================== 子意图明细表构建 ====================
@@ -1483,10 +1534,16 @@ def report_gap(gap: dict) -> str:
 
 
 def merchant_response(slots: dict, evidence: dict, fused: dict, profile: dict,
-                      guidance: bool = False) -> dict:
-    """对话式商家回答入口（v1.3）；四段审计版见 render_markdown。"""
+                      guidance: bool = False, plan: dict | None = None) -> dict:
+    """对话式商家回答入口（v2.0）；出口强制过 reply_guard 输出门禁。"""
     from merchant_reply import build_merchant_reply
-    return build_merchant_reply(slots, evidence, fused, profile, guidance=guidance)
+    from reply_guard import guard_reply
+    res = build_merchant_reply(slots, evidence, fused, profile, guidance=guidance)
+    g = guard_reply(res["markdown"], slots, plan or {}, evidence)
+    res["markdown"] = g["clean_reply"]
+    res["citations"]["guard_report"] = {
+        "ok": g["ok"], "blocked": g["blocked"], "violations": g["violations"]}
+    return res
 
 
 def conversational_guard_detail(slots: dict) -> dict:
@@ -1601,7 +1658,8 @@ def main():
         rule_fused = fuse(rule_slots, rule_evidence)
         rule_prof_rows = rows_of(rule_evidence["cli"], "seller_profile")
         rule_reply = merchant_response(rule_slots, rule_evidence, rule_fused,
-                                       rule_prof_rows[0] if rule_prof_rows else {}, guidance=guidance)
+                                       rule_prof_rows[0] if rule_prof_rows else {},
+                                       guidance=guidance, plan=rule_plan)
         deny = ("另外，关于您提到的其他商家数据，按租户隔离要求不能提供其他商家数据，"
                 "也不能替您推测，我只能在您本人店铺范围内帮您核对与算账。")
         anchor = "需要我给您提供活动参加指引和风险提示吗？"
@@ -1664,7 +1722,7 @@ def main():
     fused = fuse(slots, evidence)
     profile_rows = rows_of(evidence["cli"], "seller_profile")
     profile = profile_rows[0] if profile_rows else {}
-    reply = merchant_response(slots, evidence, fused, profile, guidance=guidance)
+    reply = merchant_response(slots, evidence, fused, profile, guidance=guidance, plan=plan)
     dev = {
         "slots": slots, "rewritten_query": rewritten, "plan": plan,
         "evidence": evidence, "fusion": fused,
