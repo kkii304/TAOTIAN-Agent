@@ -1,7 +1,7 @@
 """生成可直接放入千问办公 ~/.qwenworkcn/skills/ 的自包含 Skill 包。
 
 用法：python scripts/package_skill.py
-产出：dist/merchant-marketing-agent/ 与 dist/merchant-marketing-agent.zip
+产出：dist/merchant-marketing-agent-v3/ 与 dist/merchant-marketing-agent-v3.zip
 """
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "skills" / "merchant-marketing-agent"
-DIST = ROOT / "dist" / "merchant-marketing-agent"
-ZIP = ROOT / "dist" / "merchant-marketing-agent.zip"
+SRC = ROOT / "skills" / "merchant-marketing-agent-v3"
+DIST = ROOT / "dist" / "merchant-marketing-agent-v3"
+ZIP = ROOT / "dist" / "merchant-marketing-agent-v3.zip"
 
 SCRIPTS = [
     "agent_orchestrator.py", "context_resolver.py", "wiki_retrieve.py",

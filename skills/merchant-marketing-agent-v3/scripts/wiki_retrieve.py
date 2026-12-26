@@ -6,8 +6,8 @@
 - L1 > L2 > L3 加权；expired 文档降权并显式标记，不得作为当期依据。
 
 用法：
-  python skills/merchant-marketing-agent/scripts/wiki_retrieve.py --query "官方立减和店铺券能叠加吗" --scene Q2
-  python skills/merchant-marketing-agent/scripts/wiki_retrieve.py --query "备货" --layer 20_expert_strategy --format text
+  python skills/merchant-marketing-agent-v3/scripts/wiki_retrieve.py --query "官方立减和店铺券能叠加吗" --scene Q2
+  python skills/merchant-marketing-agent-v3/scripts/wiki_retrieve.py --query "备货" --layer 20_expert_strategy --format text
 """
 import argparse
 import json

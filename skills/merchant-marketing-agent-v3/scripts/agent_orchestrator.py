@@ -2251,6 +2251,7 @@ def main():
     profile = profile_rows[0] if profile_rows else {}
     reply = merchant_response(slots, evidence, fused, profile, guidance=guidance, plan=plan)
     dev = {
+        "skill_name": "merchant-marketing-agent-v3", "skill_version": "v3.0",
         "slots": slots, "rewritten_query": rewritten, "plan": plan,
         "evidence": evidence, "fusion": fused,
         "citations": reply["citations"], "glossary": reply["glossary"],

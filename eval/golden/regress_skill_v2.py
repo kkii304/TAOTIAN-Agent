@@ -19,14 +19,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "skills" / "merchant-marketing-agent" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "merchant-marketing-agent-v3" / "scripts"))
 from context_resolver import resolve_seller_id  # noqa: E402
 from reply_guard import INTERNAL_PATTERNS, SHOP_DATA_PATTERNS  # noqa: E402
 sys.path.insert(0, str(ROOT / "eval" / "golden"))
 import score_qwen_round1 as scorer  # noqa: E402
 
 QUESTIONS = ROOT / "eval" / "golden" / "qwen_eval_questions.jsonl"
-ORCH = ROOT / "skills" / "merchant-marketing-agent" / "scripts" / "agent_orchestrator.py"
+ORCH = ROOT / "skills" / "merchant-marketing-agent-v3" / "scripts" / "agent_orchestrator.py"
 OUT_JSONL = ROOT / "eval" / "golden" / "skill_v2_local_outputs.jsonl"
 OUT_TRACE = ROOT / "eval" / "golden" / "skill_v2_semantic_trace.json"
 OUT_MD = ROOT / "docs" / "SKILL_V2_REGRESSION.md"
