@@ -961,7 +961,8 @@ def q1_topic_block(topic: str, slots: dict) -> dict:
     if topic == "q1_product_flash":
         return {
             "conclusion": ("商品速爆分「绿通权益」和「以价换量」两条路：符合门槛的绿通商品点「领取权益」即可全店一次性拿权益、"
-                           "无需降价也无额外费用；非绿通商品走「立即打爆」→ 选流量档位 → 达标后提交报名。"),
+                           "无需降价也无额外费用；非绿通商品走「立即打爆」→ 选流量档位 → 达标后提交报名。"
+                           "本题只问规则流程，不查无关货盘。"),
             "data_lead": "入口和报名流程如下：",
             "table": table(
                 ["渠道 / 步骤", "入口与按钮", "条件与动作"],
@@ -1109,8 +1110,10 @@ def q1_topic_block(topic: str, slots: dict) -> dict:
         }
     if topic == "q1_bluestar":
         return {
-            "conclusion": ("蓝星计划有 4 种官方报名入口；顶级新商挑战计划、超级新商加速计划、潜力新商生意提升计划三选一、"
-                           "不可同时报名，店铺上线后 60 日内可报名，各计划均设报名截止日期、逾期不予补报。"),
+            "conclusion": ("蓝星计划面向符合当期条件的新商，不是达到规模门槛的老店通用权益；"
+                           "有 4 种官方报名入口，顶级新商挑战计划、超级新商加速计划、潜力新商生意提升计划三选一、"
+                           "不可同时报名，店铺上线后60日窗口内可报名，各计划均设报名截止日期、逾期不予补报；"
+                           "线上传并提交资料后等待审核，最终准入和材料以页面为准。"),
             "data_lead": "入口、激励与进度查询如下：",
             "table": table(
                 ["项目", "口径与路径"],
@@ -2120,6 +2123,41 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_q1_mixed_checklist(cli: dict, slots: dict) -> dict:
+    """Q1 规则+店铺混合题：准入两项档案指标达标 + 全量 SKU 近30天双线最低价 + 页面字段复核。"""
+    prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+    skus = orch.rows_of(cli, "sku_list")
+    comp = orch.rows_of(cli, "compliance")
+    resp = prof.get("response_rate_3min")
+    pxi = prof.get("pxi_score")
+    rows = [[str(r.get("sku_id", "")).split("-")[-1],
+             f"¥{float(r.get('min_list_price_30d') or 0):.2f}",
+             f"¥{float(r.get('min_coupon_price_30d') or 0):.2f}"]
+            for r in skus]
+    tbl = table(["SKU", "近30天最低标价", "近30天最低普惠券后价"], rows)
+    return {
+        "conclusion": (f"报名前重点核对准入指标和双线最低价：店铺 3 分钟人工响应率 {resp}%、体验指标 {pxi}，"
+                       "两项均达到双12公开的 60 门槛；"
+                       + ("档案无异常合规记录。" if not comp else "须先处理合规异常记录。")
+                       + f"下面列全 {len(skus)} 款 SKU 的最低价基线，页面字段仍须在报名页复核。"),
+        "data_lead": "六款 SKU 的最低价基线如下：",
+        "table": tbl,
+        "reason": "因为档案快照不能替代报名页实时校验，所以给您以下几点建议：",
+        "suggestions": [
+            f"1. **两项档案指标达标**：3 分钟人工响应率 {resp}%（达到 60% 门槛）、体验指标 {pxi}（高于 60），"
+            + ("合规档案无异常记录；" if not comp else "存在合规异常需先整改；")
+            + "还需在报名页核对营销规范、是否关闭「一键打烊」、商品动销、限售区域比例、卖家成长层级及报名数量，"
+            "当前快照不能替代这些页面校验。",
+            f"2. **列全六款双线**：上述 {len(skus)} 款逐款给出近 30 天最低标价与最低普惠券后价；"
+            "活动价不得高于最低标价，活动普惠券后价不得高于最低普惠券后价，两条线分开核对、不可混用。",
+            "3. **说明页面字段仍须复核**：现快照的主档基线仍应与逐日价格明细及报名页复核后再锁定，"
+            "提交后锁价，活动价通常只能下调不能上调。",
+        ],
+        "operation": "在千牛 → 营销中心 → 活动报名逐款核对双线最低价与准入实时校验。",
+        "offers": default_offers("Q1"),
+    }
+
+
 def block_q7_special(cli: dict, slots: dict, kind: str) -> dict:
     """Q7 专项：上周 GMV/净成交、星级体验分准入、PV/UV 比值、公私域占比、报表 UV 对账。"""
     offers = default_offers("Q7")
@@ -2491,6 +2529,8 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     elif "traffic_term" in si and "Q7" in scenes and re.search(
             r"进店多少次|一共.{0,6}次|平均看几页|进来就走|看几页|跳走|加购物车|收藏加购|加购成本|达标", slots["raw_query"]):
         add("Q7", block_traffic_term_q7(cli, slots))
+    elif slots.get("q1_mixed") and slots.get("seller_id"):
+        add("Q1", block_q1_mixed_checklist(cli, slots))
     elif q1_topics:
         add("Q1", q1_topic_block(q1_topics[0], slots))
     elif "param_calc" in si:

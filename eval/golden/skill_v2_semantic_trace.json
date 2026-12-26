@@ -712,15 +712,11 @@
     "question_id": "Q1-004",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率75%<80%"
-    ],
-    "claims_must_rate": 0.75,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "不查无关货盘"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -854,15 +850,11 @@
     "question_id": "Q1-009",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率75%<80%"
-    ],
-    "claims_must_rate": 0.75,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "提60日窗口并标注页面为准"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -910,18 +902,13 @@
     "question_id": "Q1-010",
     "behavior": "answer",
     "gold_behavior": "answer",
-    "semantic_pass": false,
-    "issues": [
-      "数值锚点命中0/2"
-    ],
+    "semantic_pass": true,
+    "issues": [],
     "claims_must_rate": 1.0,
-    "expected_values_rate": 0.0,
+    "expected_values_rate": 1.0,
     "claims_must_missed": [],
     "claims_must_not_violated": [],
-    "expected_values_missed": [
-      "88.50",
-      "95.98"
-    ],
+    "expected_values_missed": [],
     "trace": {
       "answer_contract": {
         "sub_intent": null,
@@ -941,20 +928,52 @@
       ],
       "visible_numbers": [
         3.0,
-        30.0,
+        88.5,
+        95.98,
         12.0,
         60.0,
+        6.0,
+        30.0,
+        30.0,
+        6.0,
+        292.01,
+        247.21,
         5.0,
-        3.0,
-        60.0,
-        20.0,
+        1909.37,
+        1780.04,
         4.0,
-        30.0,
-        30.0,
+        1807.24,
+        1586.33,
+        3.0,
+        691.22,
+        586.74,
+        2.0,
+        1493.16,
+        1364.08,
         1.0,
-        2.0
+        1312.57,
+        1162.56,
+        1.0,
+        3.0,
+        88.5,
+        60.0,
+        95.98,
+        60.0,
+        2.0,
+        6.0,
+        30.0,
+        3.0,
+        15.0,
+        12.0,
+        30.0
       ],
-      "metrics": []
+      "metrics": [
+        "compliance",
+        "price_history",
+        "promo_config",
+        "seller_profile",
+        "sku_list"
+      ]
     }
   },
   "Q1-012": {
@@ -1087,17 +1106,11 @@
     "question_id": "Q1-018",
     "behavior": "need_clarification",
     "gold_behavior": "need_clarification",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率25%<80%"
-    ],
-    "claims_must_rate": 0.25,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 1.0,
     "expected_values_rate": 1.0,
-    "claims_must_missed": [
-      "指出指代不明",
-      "查数据时索要商家ID",
-      "不默认S0001"
-    ],
+    "claims_must_missed": [],
     "claims_must_not_violated": [],
     "expected_values_missed": [],
     "trace": {
@@ -1119,7 +1132,9 @@
       "calc_ids": [
         "wiki_rule"
       ],
-      "visible_numbers": [],
+      "visible_numbers": [
+        1.0
+      ],
       "metrics": []
     }
   },

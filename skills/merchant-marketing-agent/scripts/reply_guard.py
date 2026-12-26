@@ -47,7 +47,7 @@ def guard_reply(reply: str, slots: dict, plan: dict | None = None,
         if re.search(pat, text, re.I):
             violations.append({"type": "internal_leak", "label": label, "pattern": pat})
     # 纯参数算例虽不取店铺库，但允许输出算出的金额，不属于「纯规则题禁店铺数值」
-    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic")
+    no_sql = bool(((slots.get("pure_rule") or slots.get("q1_topic")) and not slots.get("q1_mixed"))
                   or (plan.get("no_sql") and not plan.get("param_calc") and not slots.get("param_case")))
     if no_sql:
         for pat, label in SHOP_DATA_PATTERNS:

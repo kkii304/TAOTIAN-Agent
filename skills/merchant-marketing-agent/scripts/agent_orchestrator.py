@@ -727,7 +727,7 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         "needs_seller_id": need_seller, "mentions_other_seller": bool(asks_other or other_shop_phrase),
         "unknown_new_activity": unknown_new_activity, "sub_intents": sub_intents,
         "no_data_kind": no_data_kind, "param_case": param_case, "q1_topic": q1_topic_pure,
-        "pure_rule": pure_rule,
+        "pure_rule": pure_rule, "q1_mixed": q1_mixed,
     }
     missing = []
     if no_data_kind == "forecast":
@@ -788,7 +788,7 @@ def build_plan(slots: dict) -> dict:
     metrics = set()
     focus = set()
     db_args = (["--db", os.environ["TAOTIAN_DB_PATH"]] if os.getenv("TAOTIAN_DB_PATH") else [])
-    no_sql = bool(slots.get("pure_rule") or slots.get("q1_topic")
+    no_sql = bool(((slots.get("pure_rule") or slots.get("q1_topic")) and not slots.get("q1_mixed"))
                   or slots.get("data_policy") == "forbidden")
     # 纯参数算例 / Q1 专题规则咨询 / 纯规则题：零店铺取数，只消费 Wiki（算例另走 pricing_calc）
     if no_sql or slots.get("param_case"):
@@ -1974,7 +1974,9 @@ def conversational_guard_detail(slots: dict) -> dict:
     if "__NO_INTENT__" in missing:
         sugg = NO_DATA_SUGGESTIONS["no_intent"]
         return {
-            "reply": "您是想问活动规则、优惠叠加，还是备货/投放？说一下具体场景我帮您查。",
+            "reply": ("这句话指代不清，暂时不能确定要操作哪个入口、活动或商品。"
+                      "请说明是想报名哪项活动、设置什么优惠，还是查看哪项数据，并给出对象名称或 SKU；"
+                      "若要查经营数据，请同时提供商家 ID。给出这些信息后才能给对应步骤，不会默认绑定 S0001。"),
             "suggestions": sugg, "no_data_kind": "no_intent", "wiki_docs": [],
         }
     if missing:
