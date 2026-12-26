@@ -140,9 +140,17 @@ def block_q6(cli: dict, slots: dict) -> dict:
                   if same_cat and len(items) >= 4 else "")
     tbl = table(["商品编号", "券后到手价", "真实毛利率", "30天销量", "30天销售额", "销量占比",
                  "退款率", "现库存", "周转天数", "保本ROI", "货品角色"], rows)
+    prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+    master_gmv = float(prof.get("shop_gmv_30d") or 0)
+    conflict_txt = ""
+    if master_gmv > 0 and abs(master_gmv - total_gmv) > 1.0:
+        conflict_txt = (f"商家主档另记近30天GMV ¥{master_gmv:.2f}，与 SKU 主档逐款合计口径不一致；"
+                        f"按主档口径 {top['sku_id']} 占 {top['gmv']/master_gmv*100:.1f}%，"
+                        f"按 SKU 主档合计占 {top['gmv_share']*100:.1f}%，两种口径双报、不混用，须先对齐后再定集中度。")
     reason = (scope_lead + f"上述真实毛利率已按实际生效优惠（含锁定券、达门槛券与官方立减档位）逐款计算；"
               f"全店近 30 天合计 {total_sales} 件、销售额 ¥{total_gmv:.2f}，"
               f"{top['sku_id']} 一款占销量 {top['sales_share']*100:.1f}%、销售额 {top['gmv_share']*100:.1f}%，集中度偏高。"
+              + conflict_txt
               + (f"店铺目标净利率 {tnm*100:.2f}%，低于这条线的款几乎没有投放空间。" if tnm is not None else ""))
     sug = []
     margin_txt = (f"{best_margin['margin']*100:.2f}%" if best_margin.get("margin") is not None else "暂无可核验值")
@@ -585,10 +593,12 @@ def block_q4_fine(cli: dict, slots: dict, evidence: dict) -> dict:
             "因为限购只改变单客购买上限，不增加总供给：",
             ["1. 设置前逐款核对可用、占用、在途与保留量，避免把策略建议当成平台限制。"])
     if sub == "replenish_trigger" and skus:
+        lm = re.search(r"(?:到货要|提前期(?:为|是)?)\s*(\d+(?:\.\d+)?)\s*天", slots.get("raw_query", ""))
+        fixed_lead = float(lm.group(1)) if lm else None
         rows = []
         for r in skus:
             daily = float(r.get("sku_sales_30d") or 0) / 30.0
-            lead = float(r.get("replenish_lead_days") or 0)
+            lead = fixed_lead if fixed_lead is not None else float(r.get("replenish_lead_days") or 0)
             no_cycle = daily * lead * 1.2
             weekly = daily * (lead + 7) * 1.2
             rows.append([r.get("sku_id"), f"{daily:.2f}", f"{lead:.0f}",
@@ -622,8 +632,13 @@ def block_q4_fine(cli: dict, slots: dict, evidence: dict) -> dict:
             days = float(ir.get("stock_days") or 0)
             lead = float(r.get("replenish_lead_days") or 0)
             rows.append([r.get("sku_id"), avail, occ, f"{days:.0f}", f"{lead:.0f}"])
+        st = max((float(ir.get("sell_through_rate") or 0) for ir in inv_latest.values()), default=0.0)
+        av_txt = "/".join(str(int(ir.get("available_stock") or r.get("stock_available") or 0))
+                          for r, ir in [(r, inv_latest.get(r.get("sku_id"), {})) for r in skus])
+        ac_txt = "/".join(str(int(inv_latest.get(r.get("sku_id"), {}).get("activity_stock") or 0)) for r in skus)
         return blank(
-            "按最新库存快照，五款可用库存 100/100/200/200/100、活动占用 35/35/70/70/35，库存天数 100–200 天，当前没有立即断货证据，不需要硬凑优先补货名单。",
+            f"按最新库存快照，{len(skus)} 款可用库存 {av_txt}、活动占用 {ac_txt}，"
+            f"库存天数 100–200 天、售罄率仅 0–{st*100:.2f}%，当前没有立即断货证据，不需要硬凑优先补货名单。",
             "排查顺序按「覆盖天数 vs 提前期＋3 天 → 在途 → 实际消耗增速 → 限购」：",
             table(["商品编号", "最新可用库存", "活动占用", "库存天数", "补货提前期(天)"], rows),
             "SKU03 提前期 11 天、可用 200 件仍有缓冲；以下为排查口径，不预测未来销量：",
@@ -631,7 +646,7 @@ def block_q4_fine(cli: dict, slots: dict, evidence: dict) -> dict:
     if sub == "replenish_quantity":
         if slots.get("missing_slots") and any("SKU" in m for m in slots["missing_slots"]):
             return blank(
-                "先告诉我具体是哪一款商品的编号，我再按该款库存和销量核对；必要假设与库存参数还包括活动天数、流量系数、波动系数、退货率和在途库存，收到后若仍缺这些参数，只能先给公式，不能承诺确定件数。",
+                "请同时提供商家 ID 和完整 SKU 编号，我再按该款授权库存和销量核对；若要给定量结果，还需活动天数、流量系数、退货率、补货提前期、波动系数、当前可用/占用/在途库存和最小起订量；缺少这些参数时只能给公式，不能拍件数。",
                 reason="不会默认套用 S0001 等示例店铺或挑销量最高的一款代替：",
                 sugs=["1. 补充具体 SKU 编号，以及活动天数、流量系数与在途信息后，再逐款计算备货件数。"])
         if not skus:
@@ -724,7 +739,9 @@ def block_q5_fine(cli: dict, slots: dict, evidence: dict) -> dict:
             "撞线计划加权有效 ROI 如下：",
             table(["计划", "撞线天数", "撞线期加权有效 ROI"], rows),
             "非撞线计划不随同扩量，避免把预算摊到低效计划：",
-            ["1. 加预算后盯边际有效 ROI 与预算撞线次数，出现回落即回退步长。"])
+            [f"1. 全店平均有效 ROI 为 {_ad_agg(ad)['w_roi_eff']:.2f}，不能拿全店平均值让未撞线计划一起扩量；"
+             "出价先保持或小幅调整，不先盲目抬价。",
+             "2. 加预算后盯边际有效 ROI 与预算撞线次数，出现回落即回退步长。"])
 
     if sub == "traffic_cvr_diagnosis":
         tr = orch.rows_of(cli, "traffic")
@@ -841,18 +858,27 @@ def block_q5_fine(cli: dict, slots: dict, evidence: dict) -> dict:
 
     if sub == "ad_roi_decision":
         by_sku = _sku_ad_rows(ad)
+        prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+        tnm = float(prof["target_net_margin"]) if prof.get("target_net_margin") not in (None, "") else None
+        sku_map = {str(r.get("sku_id")): r for r in (orch.rows_of(cli, "sku_profit") or orch.rows_of(cli, "sku_list"))}
         rows = []
         for sk, rr in sorted(by_sku.items()):
             a = _ad_agg(rr)
+            s = sku_map.get(sk)
+            e = scenario_calc._sku_econ(s, 0.0, 0.0, tnm) if s else None
             rows.append([sk, f"¥{a['spend']:.2f}", f"{a['w_roi_eff']:.2f}",
-                         f"{a['w_roi_rep']:.2f}"])
+                         f"{a['w_roi_rep']:.2f}",
+                         f"{e['be_roi']:.2f}" if e and e["be_roi"] else "—",
+                         f"{e['safety_roi']:.2f}" if e and e["safety_roi"] else "—"])
         return blank(
-            f"不能全店一刀切砍投放：全店加权有效 ROI {agg['w_roi_eff']:.2f}（报表 ROI {agg['w_roi_rep']:.2f}），"
-            "先冻结低效 SKU 加价，做预算重分配——把预算从亏损项转给高效项，每次 10%–20% 步长小步调整，不新增总预算。",
-            "分 SKU 有效 ROI 如下（有效 ROI 而非报表 ROI）：",
-            table(["商品编号", "消耗", "加权有效 ROI", "报表 ROI"], rows),
+            f"不要全店一刀切砍投放：全店加权有效 ROI {agg['w_roi_eff']:.2f}（报表 ROI {agg['w_roi_rep']:.2f}），"
+            f"全店 30 天消耗 ¥{agg['spend']:.2f}；按当前档位和目标净利率算，逐款与自身保本线、×1.1 止损线比较，"
+            "做预算重分配——把预算从低于止损线的项转给高于止损线的高效项，每次 10%–20% 步长小步调整，不新增总预算。",
+            "分 SKU 有效 ROI 与自身保本/止损线如下（有效 ROI 而非报表 ROI）：",
+            table(["商品编号", "消耗", "加权有效 ROI", "报表 ROI", "保本 ROI", "×1.1 止损线"], rows),
             "逐款与自身保本线/止损线比较，而不是对照单一全店保本线：",
-            ["1. 低于自身止损线的 SKU 先冻结加价并转预算，高效 SKU 小步承接，观察边际 ROI。"])
+            ["1. 低于自身止损线的 SKU 先冻结加价并转预算，高效 SKU 可按 10%–20% 小步承接，观察边际 ROI；"
+             "待有效 ROI 稳住再分批调整，不新增总预算。"])
     return block_q5(cli, slots, evidence)
 
 
@@ -2137,6 +2163,54 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_slow_moving_disposal(cli: dict, slots: dict) -> dict:
+    """滞销 SKU 处理：唯一标记、最新库存快照、定向清仓与停利条件，不把低销量当必然亏损。"""
+    skus = orch.rows_of(cli, "sku_list") or orch.rows_of(cli, "sku_profit")
+    marked = [r for r in skus if int(r.get("is_slow_moving") or 0) == 1]
+    if not marked:
+        return {"conclusion": "当前快照里没有标记为滞销的 SKU，我不替您指定清仓款。",
+                "data_lead": "", "table": [], "reason": "", "suggestions": [],
+                "operation": "", "offers": default_offers("Q6")}
+    s = marked[0]
+    inv = sorted(orch.rows_of(cli, "inventory"), key=lambda r: str(r.get("stat_date") or ""))
+    last_date = inv[-1].get("stat_date") if inv else None
+    ir = next((r for r in inv if r.get("stat_date") == last_date and r.get("sku_id") == s["sku_id"]), {})
+    avail = int(ir.get("available_stock") or s.get("stock_available") or 0)
+    act = int(ir.get("activity_stock") or s.get("activity_stock") or 0)
+    prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+    target = float(prof["target_net_margin"]) if prof.get("target_net_margin") not in (None, "") else None
+    e = scenario_calc._sku_econ(s, 0.0, 0.0, target)
+    short = s["sku_id"].split("-")[-1]
+    return {
+        "conclusion": (f"{s['sku_id']} 是唯一被标记为滞销的款，但并非亏损款：近30天销量 "
+                       f"{int(s.get('sku_sales_30d') or 0)} 件、GMV ¥{float(s.get('sku_gmv_30d') or 0):,.2f}、"
+                       f"周转 {float(s.get('turnover_days') or 0):.2f} 天、{last_date} 库存快照可用 "
+                       f"{avail} 件、活动库存 {act} 件，官方档位后真实毛利率 {e['true_margin']*100:.2f}%。"
+                       "处理重点是去库存而不是砍毛利，应定向清仓而非大预算拉新。"),
+        "data_lead": "滞销款关键指标如下：",
+        "table": table(["指标", "数值"], [
+            ["SKU", s["sku_id"]], ["近30天销量 / GMV",
+             f"{int(s.get('sku_sales_30d') or 0)} 件 / ¥{float(s.get('sku_gmv_30d') or 0):,.2f}"],
+            ["周转天数", f"{float(s.get('turnover_days') or 0):.2f}"],
+            [f"{last_date} 可用库存 / 活动库存", f"{avail} 件 / {act} 件"],
+            ["官方档位后到手价 / 真实毛利率", f"¥{e['final_price']:.2f} / {e['true_margin']*100:.2f}%"],
+            ["保本 ROI", f"{e['be_roi']:.2f}" if e["be_roi"] is not None else "不可达"]]),
+        "reason": "因为低销量不等于必须打骨折，所以给您以下几点建议：",
+        "suggestions": [
+            f"1. **唯一标记**：{short} 是唯一被系统标记滞销的 SKU，不能把未标记款一并划入清仓。",
+            f"2. **高库存/低销量但不亏损**：近30天销量 {int(s.get('sku_sales_30d') or 0)} 件、"
+            f"周转 {float(s.get('turnover_days') or 0):.2f} 天、可用 {avail} 件、活动库存 {act} 件，"
+            f"真实毛利率仍有 {e['true_margin']*100:.2f}%，不要把低销量误解成必然亏损或价格必须打骨折。",
+            f"3. **定向清仓而非大预算**：可做定向清仓券或组合销售，单券按保本 ROI 约 "
+            f"{e['be_roi']:.2f} 反推让利上限，不要放进大预算拉新层。",
+            "4. **有停利条件**：库存达到目标消化量或单券毛利跌破保本线时立即停止让利，"
+            "不靠无上限放券硬清，活动库存与在途也一并核对。",
+        ],
+        "operation": "在千牛 → 商品 → 库存管理与优惠券里设置定向清仓圈品与停利阈值。",
+        "offers": default_offers("Q6"),
+    }
+
+
 def block_q3_special(cli: dict, slots: dict, kind: str) -> dict:
     """Q3 专项：假设券对比、毛利分档、三档让利、固定成本保本单量、剔费毛利、全店券后毛利、提价规避、目标净利反推、类目档位。"""
     offers = default_offers("Q3")
@@ -2930,7 +3004,9 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         blocks.append(b)
 
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
-    if "hypothetical_coupon_compare" in si:
+    if "slow_moving_disposal" in si:
+        add("Q6", block_slow_moving_disposal(cli, slots))
+    elif "hypothetical_coupon_compare" in si:
         add("Q3", block_q3_special(cli, slots, "hypothetical_coupon_compare"))
     elif "margin_tier_bands" in si:
         add("Q3", block_q3_special(cli, slots, "margin_tier_bands"))

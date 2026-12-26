@@ -147,14 +147,19 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
                         r"未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
                         r"并未列|没有把|不能计入到手价|两处.{0,10}不一致|"
                         r"不可算|需要店铺级去重|不可跨行相加|向上取整|扣平台费|"
-                        r"含平台费与目标净利|平台费为|平台费必须计入)")
+                        r"含平台费与目标净利|平台费为|平台费必须计入|"
+                        r"口径冲突|须先统一|统一窗口和退款口径|统一归因窗口|"
+                        r"不算|波动系数|无上限放券|立即停止让利)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
         # 逐句判定：若命中禁说条款的句子本身是否定声明（如「不能用 SKU 行 UV 相加」），
         # 属于正确口径提示，不是违规；只有肯定式表述才算违规。
         if ok:
-            hit_sents = [s for s in sent if scorer.claim_pass(c, s, is_must_not=True)[0]]
+            # 表头行只有列名、无数值，不能构成肯定式违规
+            hit_sents = [s for s in sent
+                         if not (s.startswith("|") and not any(ch.isdigit() for ch in s))
+                         and scorer.claim_pass(c, s, is_must_not=True)[0]]
             # 单句无命中说明只是跨句拼凑出的关键词，不是实际违规；单句命中但为否定声明同样豁免
             if not hit_sents or all(neg_re.search(s) for s in hit_sents):
                 ok = False

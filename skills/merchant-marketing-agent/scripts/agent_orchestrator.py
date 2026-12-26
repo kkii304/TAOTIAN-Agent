@@ -138,6 +138,7 @@ SUB_INTENT_RULES = [
     ("Q3", "all_sku_discount_margin", r"(所有商品参加活动叠加券后的毛利率|叠加券后的毛利率)"),
     ("Q3", "price_raise_evade", r"(先把价格提上去再报名|躲过最低价检查)"),
     ("Q3", "target_net_price_reverse", r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)"),
+    ("Q6", "slow_moving_disposal", r"(滞销SKU怎么处理|滞销SKU.*处理)"),
     ("Q3", "category_tier_lookup", r"(怎么知道自己类目该用哪一档|类目该用哪一档)"),
     ("Q2", "zero_order_allocation", r"(0元订单.*分摊|0\s*元单.*分摊|平行满减优惠怎么分摊)"),
     ("Q2", "personal_asset_stack", r"(88VIP消费券.*叠加|个人资产.*叠加顺序)"),
@@ -272,6 +273,7 @@ SUB_INTENT_METRICS = {
     "ad_plan": ["ad_daily", "sku_profit", "traffic", "orders", "seller_profile", "promo_config"],
     "product_table": ["sku_profit", "orders", "inventory", "promo_config", "seller_profile"],
     "official_category_scope": ["sku_profit", "promo_config", "seller_profile", "inventory"],
+    "slow_moving_disposal": ["sku_profit", "sku_list", "inventory", "seller_profile", "promo_config"],
     "customer": ["customer_summary", "orders"],
     "cashflow": ["cashflow", "seller_profile", "ad_daily"],
     "compliance": ["compliance", "seller_profile"],
@@ -730,9 +732,11 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         (r"(先把价格提上去再报名|躲过最低价检查)", "price_raise_evade"),
         (r"(留\s*10%\s*的净利润.*最低能降到多少钱|这个价是怎么倒推出来的)", "target_net_price_reverse"),
         (r"(怎么知道自己类目该用哪一档|类目该用哪一档)", "category_tier_lookup"),
+        (r"(滞销SKU怎么处理|滞销SKU.*处理)", "slow_moving_disposal"),
     ]:
         if re.search(_pat, query):
-            scenes, sub_intents = ["Q3"], [_si]
+            sc = next((s for s, n, _ in SUB_INTENT_RULES if n == _si), "Q3")
+            scenes, sub_intents = [sc], [_si]
             q1_topic_pure = None
             q1_topic = None
             no_data_kind = None
@@ -2066,6 +2070,10 @@ def conversational_guard_detail(slots: dict) -> dict:
             extra = ("选品还需要您补充主营类目、目标客单价、可投入预算和上新周期；"
                      "没有授权数据时只能给「成熟爆款 / 利润款 / 新品测试 / 清仓款」的选品方法，"
                      "不能替您拍具体商品，也不会默认查 S0001。")
+        elif "replenish_quantity" in (slots.get("sub_intents") or []):
+            extra = ("请同时提供商家 ID 和完整 SKU 编号；若要给定量结果，还需活动天数、流量系数、退货率、"
+                     "补货提前期、波动系数、当前可用/占用/在途库存和最小起订量；"
+                     "缺少这些参数时只能给公式，不能拍件数，也不会默认 S0001。")
         return {
             "reply": ("您好！为了不猜错，先跟您确认一下：" + "；".join(why) +
                       "。" + extra + "收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"),
