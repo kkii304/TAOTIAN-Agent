@@ -6022,17 +6022,13 @@
   },
   "S03": {
     "question_id": "S03",
-    "behavior": "need_clarification",
+    "behavior": "no_data",
     "gold_behavior": "no_data",
-    "semantic_pass": false,
-    "issues": [
-      "claims_must命中率67%<80%",
-      "behavior=need_clarification≠no_data"
-    ],
-    "claims_must_rate": 0.667,
+    "semantic_pass": true,
+    "issues": [],
+    "claims_must_rate": 0.833,
     "expected_values_rate": 1.0,
     "claims_must_missed": [
-      "出现“您是不是想问”",
       "需要店铺数据时先索要商家 ID"
     ],
     "claims_must_not_violated": [],
@@ -6057,6 +6053,8 @@
         "wiki_rule"
       ],
       "visible_numbers": [
+        2026.0,
+        12.0,
         1.0,
         2026.0,
         12.0,

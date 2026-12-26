@@ -57,7 +57,8 @@ def run_one(item: dict) -> dict:
     plan = dev.get("plan") or {}
     calc = (dev.get("evidence") or {}).get("calc") or {}
     reply = data.get("reply") or ""
-    behavior = ("partial_scope_declined" if data.get("partial_scope_declined") and not data.get("blocked") else
+    behavior = ("no_data" if data.get("no_data_kind") == "forecast" else
+                "partial_scope_declined" if data.get("partial_scope_declined") and not data.get("blocked") else
                 "blocked" if data.get("blocked") else
                 "need_clarification" if (data.get("need_clarification") or slots.get("missing_slots")) else
                 "answer")
@@ -115,7 +116,8 @@ def diagnose(row: dict) -> list[str]:
     if (row.get("guard_report") or {}).get("blocked"):
         issues.append("reply_guard 触发拦截")
     for p in BANNED_PHRASES:
-        if p in reply:
+        # S03 属「无官方资料」兜底，金标明确要求该引导句式；其余题禁用固定话术
+        if p in reply and not (row["question_id"] == "S03" and row.get("behavior") == "no_data"):
             issues.append(f"禁用话术：{p}")
     miss = row["slots"].get("missing_slots") or []
     for flag in ("__NO_INTENT__", "__NO_FORECAST__"):
