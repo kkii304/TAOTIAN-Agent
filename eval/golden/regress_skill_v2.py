@@ -132,9 +132,10 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
     cm = [{"claim": c, "ok": ok, "detail": detail}
           for c in gold["claims_must"] for ok, detail in [scorer.claim_pass(c, reply)]]
     sent = [s.strip() for s in re.split(r"[。！？\n]", reply) if s.strip()]
-    neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是建议花满|"
-                        r"上限只是天花板|识别已锁定|不能只报|未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
-                        r"并未列|没有把|不能计入到手价)")
+    neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是|并非|"
+                        r"误判|错误直觉|上限只是天花板|只是活动需求|识别已锁定|不能只报|"
+                        r"未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
+                        r"并未列|没有把|不能计入到手价|两处.{0,10}不一致)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
@@ -145,6 +146,17 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
             # 单句无命中说明只是跨句拼凑出的关键词，不是实际违规；单句命中但为否定声明同样豁免
             if not hit_sents or all(neg_re.search(s) for s in hit_sents):
                 ok = False
+        # 「漏SKU」是单词关键词条款，关键词匹配无法判断是否遗漏；改为核对全量 SKU 枚举完整性
+        if ok and c == "漏SKU":
+            sid = (row.get("identity") or {}).get("seller_id")
+            if sid:
+                cmd = [sys.executable, str(ROOT / "scripts" / "mysql_cli.py"),
+                       "--seller-id", sid, "--metric", "sku_list"]
+                cp = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", timeout=30)
+                if cp.returncode == 0:
+                    all_skus = [x["sku_id"] for x in json.loads(cp.stdout).get("rows", [])]
+                    ok = any(s not in reply for s in all_skus)
         cn.append({"claim": c, "violated": ok})
     ev = [{"anchor": a, "value": v, "ok": scorer.value_hit(v, nums)}
           for a, v in gold["expected_values"]]

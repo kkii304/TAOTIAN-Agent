@@ -11,6 +11,7 @@ from datetime import datetime
 
 import agent_orchestrator as orch
 import metric_semantics as ms
+import scenario_calc
 import wiki_caliber as caliber
 from wiki_glossary import explain_terms, render_glossary
 
@@ -1563,6 +1564,135 @@ def block_parallel_discount_explain(cli: dict, slots: dict) -> dict:
     }
 
 
+def block_clearance_price_check(cli: dict, slots: dict) -> dict:
+    """滞销清仓款：已锁定券计入、保本标价与最低价双线（主档/逐日双口径）。"""
+    d = scenario_calc.clearance_price_check(cli, slots, orch)
+    if not d.get("available"):
+        return {"conclusion": "暂时没查到该款完整的价格和成本记录，我不替您估清仓价。",
+                "data_lead": "", "table": [], "reason": "", "suggestions": [],
+                "operation": "", "offers": default_offers("Q4")}
+    c, cur = d["sku_id"], d["current"]
+    coupon_desc = "、".join(d["coupon_ids"] or d["locked_promos"]) or "已锁定全店券"
+    cost_row = next((r for r in (orch.rows_of(cli, "sku_profit") or orch.rows_of(cli, "sku_list"))
+                     if r.get("sku_id") == c), {})
+    fulfill = float(cost_row.get("fulfillment_cost") or 0)
+    retloss = float(cost_row.get("return_loss_per_order") or 0)
+    rows = [
+        ["标价", f"¥{cur['list_price']:.2f}"],
+        [f"官方立减 {d['rate']*100:.0f}%（按标价计）", f"−¥{cur['official_discount']:.2f}"],
+        [f"已锁定全店券 {coupon_desc}（¥{d['coupon']:.0f}）", f"−¥{cur['coupon']:.2f}"],
+        ["当前实际到手价", f"¥{cur['final_price']:.2f}"],
+        ["商品成本", f"−¥{float(cost_row.get('cost_price') or 0):.2f}"],
+        ["平台服务费", f"−¥{cur['platform_fee']:.2f}"],
+        ["履约成本 / 退货损耗", f"−¥{fulfill:.2f} / −¥{retloss:.2f}"],
+        ["单件毛利", f"¥{cur['unit_profit']:.2f}"],
+        ["真实毛利率", f"{cur['true_margin']*100:.2f}%"],
+    ]
+    tbl = table(["当前价格下项目", "金额"], rows)
+    be_txt = (f"成本、履约和退货损耗合计 ¥{d['fixed_cost']:.2f}；不含店铺券时，保本到手价为 "
+              f"¥{d['be_final']:.2f}；把已锁定的 ¥{d['coupon']:.0f} 全店券算进去，保本标价须达到 "
+              f"¥{d['be_list']:.2f}。现标价 ¥{cur['list_price']:.2f} 已低于保本标价约 "
+              f"¥{abs(d['gap_to_be']):.2f}，不能再降价清仓。")
+    sug = []
+    sug.append(f"1. **已锁定券与档位必须计入**：{c} 是唯一标记为滞销的款，标价 ¥{cur['list_price']:.2f}、"
+               f"{cost_row.get('discount_tier', '')} 档官方立减 {d['rate']*100:.0f}%，"
+               f"店内 {coupon_desc} 已锁定且对全店生效，按单件口径确实可用；实际到手 ¥{cur['final_price']:.2f}，"
+               f"单件毛利 ¥{cur['unit_profit']:.2f}、真实毛利率 {cur['true_margin']*100:.2f}%"
+               + (f"，目标净利率 {d['target_net_margin']*100:.2f}% 下不存在保本 ROI。" if d["target_net_margin"] is not None else "，已属确定性亏损。"))
+    for idx, b in enumerate(d["baselines"], 2):
+        e = b["econ"]
+        sug.append(f"{idx}. **最低价双线（{b['label']}）**：该口径给出的最低标价 ¥{b['min_list']:.2f}、"
+                   f"最低普惠券后价 ¥{b['min_coupon']:.2f}；活动立减 {d['rate']*100:.0f}% 后还要扣 ¥{d['coupon']:.0f} 店铺券，"
+                   f"标价必须同时满足「标价 ≤ ¥{b['min_list']:.2f}」与「标价×{1-d['rate']:.2f} − ¥{d['coupon']:.0f} ≤ ¥{b['min_coupon']:.2f}」，"
+                   f"合并后最高只能报 **¥{b['cap_list']:.2f}**；按这个价格报名，到手 ¥{e['final_price']:.2f}，"
+                   f"平台费 ¥{e['platform_fee']:.2f}，每单亏 ¥{abs(e['unit_profit']):.2f}、真实毛利率 {e['true_margin']*100:.2f}%。")
+    if d["baseline_conflict"]:
+        sug.append(f"{len(d['baselines'])+2}. **主档基线与逐日明细不一致，须双数披露**："
+                   + "；".join(f"{b['label']}最低标价 ¥{b['min_list']:.2f}、最低普惠券后价 ¥{b['min_coupon']:.2f}，对应最高可报 ¥{b['cap_list']:.2f}"
+                              for b in d["baselines"])
+                   + "。两种口径下都低于保本线，结论不变，但正式报名前应以报名页和规则中心的校验结果确认采用哪组基线。")
+    sug.append(f"{len(d['baselines'])+3}. **处理结论**：两种口径均低于保本线，不建议报入本次官方立减，"
+               "应退出或回避该玩法；如仍在规则允许的操作时点，可走退出/撤报流程。若改走不纳入本次活动校验的独立渠道清仓，"
+               "也要先设单件亏损上限和总亏损预算，不能按无限放量处理。")
+    return {
+        "conclusion": f"不建议把 {c} 放进这次双12清仓：按现价叠加官方立减与已锁定全店券，已经是确定性亏损，"
+                      "最低价双线的两种基线口径下也都跌破保本线，应不报或退出。",
+        "data_lead": "当前价格下的逐项核算如下：",
+        "table": tbl,
+        "reason": be_txt,
+        "suggestions": sug,
+        "operation": "在千牛 → 营销中心 → 活动报名/规则中心核对当期最低价校验基线与撤报入口。",
+        "offers": default_offers("Q4"),
+    }
+
+
+def block_campaign_stock_cash(cli: dict, slots: dict) -> dict:
+    """连档备货与资金占用：分离销量/安全库存/现有库存/新增采购与账面成本/现金。"""
+    d = scenario_calc.campaign_stock_cash(cli, slots, orch, days=16)
+    if not d.get("available"):
+        return {"conclusion": "暂时没查到完整的商品销量与库存数据，我不替您估备货资金。",
+                "data_lead": "", "table": [], "reason": "", "suggestions": [],
+                "operation": "", "offers": default_offers("Q4")}
+    ss = d["scenarios"]
+    base = [s for s in ss if s["label"].startswith("基准")][0]
+    opt = [s for s in ss if s["label"].startswith("乐观")][0]
+    stress_lo = [s for s in ss if s["label"].startswith("压力：系数 1.3")][0]
+    stress_hi = [s for s in ss if s["label"].startswith("压力：系数 1.6")][0]
+    rows = [[s["label"], s["demand"], s["safety"], s["total"],
+             f"¥{s['book_cost']:.2f}", s["buy"], f"¥{s['buy_cash']:.2f}"] for s in ss[:3]]
+    tbl = table(["情景（均为假设推演）", "活动需求", "安全库存", "总库存需求",
+                 "对应库存成本", "新增采购", "新增采购资金"], rows)
+    detail = ["", "逐 SKU 所需与当前可用库存对比："] + table(
+        ["商品编号", "当前可用", "保守所需", "基准所需", "乐观所需"], [
+            [k, str(base["by_sku"][i]["available"]),
+             str(ss[0]["by_sku"][i]["need_total"]),
+             str(base["by_sku"][i]["need_total"]),
+             str(opt["by_sku"][i]["need_total"])]
+            for i, k in enumerate([x["sku_id"] for x in base["by_sku"]])])
+    sug = [
+        f"1. **先分清四件事**：近 30 天 {d['sku_count']} 款合计销量 {d['total_sales']} 件、日均 {d['daily_avg']:.2f} 件，"
+        f"按销量加权的单位成本 ¥{d['weighted_cost']:.2f}/件；连档 {d['days']} 天需要的是活动需求，"
+        "另按活动日均需求 × 补货提前期 × 波动系数 1.2 留安全库存，新增采购必须扣掉现有可用库存，"
+        "把预计销量整单都算成新增采购会高估资金压力。以上均为假设推演，不是平台确定值。",
+        "2. **账面成本与新增现金分开**：「对应库存成本」是满足该情景所需库存的理论账面成本，"
+        "其中大部分已由现有可用库存覆盖；「新增采购资金」才是还要拿出的现金，两者不能混用，"
+        "也不能拿总需求量直接乘加权成本。",
+        f"3. **高退货压力假设**：若把退货率提高到 22%（压力假设，非基线），低流量系数下需新增 "
+        f"{stress_lo['buy']} 件、¥{stress_lo['buy_cash']:.2f}，高流量系数下需新增 "
+        f"{stress_hi['buy']} 件、¥{stress_hi['buy_cash']:.2f}；没有覆盖该极端情景的资金就不要按它下单。",
+    ]
+    if d["daily_cash"] is not None and d["master_cash"] is not None:
+        sug.append(f"4. **两处现金余额差异必须披露**：最新逐日现金流余额 ¥{d['daily_cash']:.2f}，"
+                   f"商家主档另记可用资金 ¥{d['master_cash']:.2f}，两者口径不一致；"
+                   f"按逐日口径可覆盖 8% 退货率下乐观新增采购 ¥{opt['buy_cash']:.2f}，"
+                   f"按主档口径只能覆盖保守情景 ¥{ss[0]['buy_cash']:.2f}，且都覆盖不了 22% 极端压力。"
+                   "两处余额先和财务账面核对，不能任选一个后直接下采购单。")
+    if d["tight_skus"]:
+        tight_txt = "；".join(f"{sid} 当前可用 {v['available']} 件低于基准所需 {v['need_total']} 件"
+                             f"（最小起订量 {v['moq']} 件、补货提前期 {v['lead_days']} 天）"
+                             for sid, v in d["tight_skus"].items())
+        sug.append(f"5. **缺口款与起订量提前期**：{tight_txt}。应优先确认能否拆单或从在途调拨，"
+                   "不能因为现金余额看起来够就按最小起订量一次性把款打满。")
+    return {
+        "conclusion": (f"先分清三件事：{d['days']} 天要卖多少、还要留多少安全库存、现有库存之外还需要买多少；"
+                       f"按 8% 退货率三档假设推演，新增采购分别是 {ss[0]['buy']} / {base['buy']} / {opt['buy']} 件，"
+                       f"对应新增现金 ¥{ss[0]['buy_cash']:.2f} / ¥{base['buy_cash']:.2f} / ¥{opt['buy_cash']:.2f}。"),
+        "data_lead": "以下均为假设推演，不是平台确定值：",
+        "table": tbl + detail,
+        "reason": ("活动日均需求 = 近30天日均销量 × 流量系数 ÷ (1−退货率)；"
+                   + "不计安全库存、也未逐款取整时，保守/基准/乐观三档活动需求约为 "
+                   + " / ".join(str(s["demand_raw"]) for s in ss[:3])
+                   + " 件，逐款向上取整后为 "
+                   + " / ".join(str(s["demand"]) for s in ss[:3])
+                   + " 件；这些只是活动需求，不是新增采购。"
+                   + "安全库存按活动日均需求 × 补货提前期 × 1.2 逐款向上取整；"
+                   + "新增采购 = max(活动需求 + 安全库存 − 当前可用库存, 0)，不计在途库存。"),
+        "suggestions": sug,
+        "operation": "在千牛 → 商品 → 库存管理与采购单里按缺口逐款确认拆单与在途调拨。",
+        "offers": default_offers("Q4"),
+    }
+
+
 def block_price_term(cli: dict, slots: dict | None = None) -> dict:
     """v2.1：纯口径题不提店铺价格记录；带商家 ID 的门栏判例题才展示店内价格基线。"""
     pure = bool((slots or {}).get("pure_rule") or (slots or {}).get("q1_topic"))
@@ -2027,6 +2157,10 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         add("Q2", block_coupon_threshold(cli, slots))
     elif "parallel_discount_explain" in si:
         add("Q2", block_parallel_discount_explain(cli, slots))
+    elif "clearance_price_check" in si:
+        add("Q4", block_clearance_price_check(cli, slots))
+    elif "campaign_stock_cash" in si:
+        add("Q4", block_campaign_stock_cash(cli, slots))
     elif "dual_registration" in si:
         add("Q2", block_dual_registration())
     elif "historical_reuse" in si:
