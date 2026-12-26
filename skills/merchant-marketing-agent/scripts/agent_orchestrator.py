@@ -208,23 +208,24 @@ PURE_RULE_INTENTS = {
     *Q1_TOPIC_INTENTS,
     "rules_overview", "coupon_policy", "coupon_unpaid",
     "stack_rule", "coupon_exposure", "price_term", "price_strategy",
-    "traffic_term", "traffic_funnel",
+    "traffic_term",
     "param_calc",
 }
-# 个人经营数据信号词：命中才允许进入店铺取数
+# 个人经营数据信号词：命中才允许进入店铺取数（「近30天」须与店铺主语共现，避免误伤纯规则题）
 PERSONAL_DATA_RE = re.compile(
     r"(我的店|我这|我这个|本店|我家|我直通车|我店|店里|店铺数据|经营数据|"
-    r"按我|帮我查|查我|给我列|实际数据|实数|近\s*30\s*天|最近|上周|"
+    r"按我|帮我查|查我|给我列|实际数据|实数|"
+    r"(?:我|本店|店铺|我店|我这边).{0,6}(?:近\s*30\s*天|最近|上周)|"
     r"当前库存|在档|已锁定|我有没有违规|我的券|我的资质)", re.I)
 # v2 · P0-3：纯规则问法 vs 需要算账/取数的分析问法
 RULE_QUESTION_RE = re.compile(
     r"(是不是|能不能|可不可以|是否|怎么设置|怎么配置|怎么算|怎么分摊|怎么计入|怎么核销|"
     r"规则是什么|有什么(?:区别|要求|限制)|区别是什么|路径|字段|入口|互斥|计入|算不算|"
     r"不强制|非强制|可参考|不能|不可|不矛盾|区分|要不要|策略|分摊|核销|起算|起止|"
-    r"消费券|88VIP|价保|限购)", re.I)
+    r"消费券|88VIP|价保|限购|哪些活动会计入|计入近\s*30\s*天最低价)", re.I)
 NUMERIC_ANALYSIS_RE = re.compile(
     r"(到手价|多少钱|亏不亏|会亏|毛利|保本|ROI|备多少|投多少|预算|列一下|逐款|"
-    r"各款|数据|多少单|几件|库存有多少|现金余额|体验分是多少|响应率是多少)", re.I)
+    r"各款|数据|多少单|几件|库存有多少|现金余额|体验分是多少|响应率是多少|诊断|漏斗)", re.I)
 
 ACTIVITIES = ["双12狂欢节", "双12", "双 12", "双十二", "双旦礼遇季", "超级立减", "天天满减",
               "商品速爆", "秒杀", "百亿补贴", "分期免息", "双11", "618"]
@@ -491,6 +492,7 @@ def build_plan(slots: dict) -> dict:
                   "calc": False}]
         calls = ([["python", str(CALC), "--input", "<case.json>"]] if slots.get("param_case") else [])
         return {"tasks": tasks, "metrics": [], "focus_metrics": [], "no_sql": True,
+                "param_calc": bool(slots.get("param_case")),
                 "sub_intents": slots["sub_intents"], "calls": calls}
     for scene in slots["scenes"]:
         cfg = ROUTES[scene]
@@ -699,7 +701,8 @@ def run_calc(case_bundle: dict) -> dict:
     if not case_bundle.get("available"):
         return {"available": False, **{k: v for k, v in case_bundle.items() if k != "available"}}
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
-        json.dump(case_bundle["case"], f, ensure_ascii=False)
+        payload = {"cases": case_bundle["cases"]} if "cases" in case_bundle else case_bundle["case"]
+        json.dump(payload, f, ensure_ascii=False)
         tmp = f.name
     try:
         r = run_cmd([sys.executable, str(CALC), "--input", tmp])
@@ -985,7 +988,7 @@ def build_price_floor_table(cli: dict, slots: dict) -> list[str]:
         flag = "存在破价风险" if (mp and lp < mp) or (mc and lp < mc) else "未破价"
         trows.append([r.get("sku_id", "—"), f"¥{lp:.2f}", f"¥{mp:.2f}", f"¥{mc:.2f}",
                       f"¥{float(r.get('history_max_price') or 0):.2f}", flag])
-    return ["### 近 30 天最低价与破价校验（`sku_master` / `price_history_daily`）"] + md_table(
+    return ["### 近 30 天最低价与破价校验"] + md_table(
         ["SKU", "当前标价", "30天最低标价", "30天最低普惠券后价", "历史最高价", "校验"], trows)
 
 
@@ -1003,7 +1006,7 @@ def build_inventory_table(cli: dict) -> list[str]:
         state = "断货风险" if avail <= lead else ("滞销风险" if days > 60 else "正常")
         trows.append([sku_id, avail, int(ir.get("activity_stock") or 0) if ir else 0,
                       lead, f"{days:.1f}", state])
-    return ["### 库存与周转明细（近 30 天，`inv_inventory_daily` / `sku_master`）"] + md_table(
+    return ["### 库存与周转明细（近 30 天）"] + md_table(
         ["SKU", "可用库存", "活动占用", "补货提前期(天)", "周转天数", "状态"], trows)
 
 
@@ -1025,7 +1028,7 @@ def build_ad_plan_table(cli: dict) -> list[str]:
                       f"¥{float(r.get('spend') or 0):.2f}", r.get("roi_reported", "—"),
                       r.get("roi_effective", "—"), r.get("acos", "—"),
                       "预算受限" if r.get("budget_capped") else "正常"])
-    return ["### 投放计划明细（按消耗降序，`ad_campaign_daily`）"] + md_table(
+    return ["### 投放计划明细（按消耗降序）"] + md_table(
         ["计划", "类型", "阶段", "消耗", "报表ROI", "有效ROI", "ACOS", "状态"], trows)
 
 
@@ -1044,7 +1047,7 @@ def build_material_table(cli: dict) -> list[str]:
     trows = [[r.get("material_id", "—"), r.get("material_type", "—"), r.get("age_days", "—"),
               r.get("impression", "—"), r.get("ctr", "—"), r.get("pay_orders", "—"),
               f"¥{float(r.get('cpa_effective') or 0):.2f}"] for r in mats[:8]]
-    return ["### 内容素材疲劳诊断（`cnt_content_daily`）",
+    return ["### 内容素材疲劳诊断",
             "- 素材年龄偏大且 CTR 下滑时，建议更换主图/短视频前 3 秒 `[WIKI:SIM-STRAT-005]`"] + md_table(
         ["素材", "类型", "年龄(天)", "曝光", "CTR", "成交单", "有效获客成本"], trows)
 
@@ -1064,7 +1067,7 @@ def build_live_table(cli: dict) -> list[str]:
               f"¥{float(r.get('gpm_live') or 0):.2f}", r.get("pay_orders", "—"),
               f"¥{float(r.get('live_ad_spend') or 0):.2f}", r.get("return_rate_live", "—")]
              for r in sessions[:8]]
-    return ["### 直播场次复盘（`live_session_daily`）"] + md_table(
+    return ["### 直播场次复盘"] + md_table(
         ["场次", "日期", "PCU", "GPM", "成交单", "投流消耗", "退货率"], trows)
 
 
@@ -1076,7 +1079,7 @@ def build_traffic_table(cli: dict) -> list[str]:
               r.get("click", "—"), r.get("ctr", "—"), r.get("cvr", "—"),
               r.get("public_uv", "—"), r.get("private_uv", "—"), r.get("uv_value", "—")]
              for r in rows[:8]]
-    return ["### 流量与转化明细（`trf_traffic_daily` · SKU×日粒度，UV/PV/VISIT/公私域UV 不可跨行相加）"] + md_table(
+    return ["### 流量与转化明细（SKU×日粒度，UV/PV/VISIT/公私域UV 不可跨行相加）"] + md_table(
         ["日期", "SKU", "曝光", "点击", "CTR", "CVR(SKU行)", "公域UV(不可加)", "私域UV(不可加)", "UV价值(SKU行)"], trows)
 
 
@@ -1093,7 +1096,7 @@ def build_admission_table(cli: dict) -> list[str]:
         ["差评率", prof.get("bad_review_rate", "—"), "影响准入与流量"],
         ["违规积分", comp.get("violation_points", "无记录"), "有处罚记录需先完成整改"],
     ]
-    return ["### 准入与店铺资质指标（`mch_sellers` / `rsk_compliance`）"] + md_table(
+    return ["### 准入与店铺资质指标"] + md_table(
         ["指标", "当前值", "口径说明"], trows)
 
 

@@ -610,13 +610,16 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
                 "data_lead": "", "table": [], "reason": "", "suggestions": [],
                 "operation": "", "offers": default_offers("Q3"), "shop_data": False}
     sb, ue, th, dec = pricing["stack_breakdown"], pricing["unit_economics"], pricing["ad_thresholds"], pricing["decision"]
+    rb = evidence.get("calc", {}).get("reverse_boundaries", {})
     margin = ue["true_gross_margin"]
-    risk_text = ("空间比较充足，可以按计划报名" if margin >= 0.25 else
-                 "这一档不建议报名，必须先调券或上调活动价" if "亏损" in dec["risk"] else
-                 "可以参与，但券和立减建议再收紧一点")
+    hx = rb.get("max_extra_store_coupon_healthy")
+    risk_text = rb.get("status") or (
+        "空间比较充足，可以按计划报名" if margin >= 0.25 else
+        "这一档不建议报名，必须先调券或上调活动价" if "亏损" in dec["risk"] else
+        "可以参与，但券和立减建议再收紧一点")
     conclusion = (f"按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，到手价 ¥{sb['final_price']:.2f}、"
                   f"总让利 {sb['total_discount_rate']*100:.2f}%，真实毛利率 {margin*100:.2f}%，"
-                  f"属于「{dec['risk']}」，{risk_text}。")
+                  f"属于「{dec['risk']}」；{risk_text}。")
     rows = [
         ["商品标价", f"¥{sb['list_price']:.2f}"],
         ["店铺 / 商品券", f"−¥{sb['store_coupon']:.2f}"],
@@ -629,11 +632,27 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
         ["退货损耗", f"−¥{ue['return_loss_per_order']:.2f}"],
         ["一单实际毛利", f"¥{ue['unit_gross_profit']:.2f}（真实毛利率 {margin*100:.2f}%）"],
     ]
+    hb = rb.get("healthy_boundary", {})
+    tb = rb.get("target_boundary", {})
+    if hb.get("min_final_price") is not None:
+        rows.append(["健康区（毛利率≥25%）最低到手价", f"¥{hb['min_final_price']:.2f}"])
+        rows.append(["健康区最多还能加券", f"¥{hb['max_extra_coupon']:.2f}"])
+    if tb.get("min_final_price") is not None:
+        rows.append([f"保目标净利率（{th.get('target_net_margin', 0.10)*100:.0f}%）最低到手价",
+                     f"¥{tb['min_final_price']:.2f}"])
+        rows.append(["保目标净利率最多还能加券", f"¥{tb['max_extra_coupon']:.2f}"])
+    if rb.get("max_price_drop") is not None:
+        rows.append(["最低可降标价 / 最大可降额", f"¥{rb['min_list_price']:.2f} / ¥{rb['max_price_drop']:.2f}"])
+    if rb.get("affordable_ad_budget_per_order") is not None:
+        rows.append(["每单可承受广告费上限", f"¥{rb['affordable_ad_budget_per_order']:.2f}"])
     sug = []
     if margin < 0.08:
         sug.append("1. 真实毛利率低于 8% 资损红线，建议先缩小券面额或上调活动价，别直接放量主推。")
+    elif hx is not None and hx <= 0:
+        sug.append(f"1. 现价已低于健康区下沿 ¥{abs(hx):.2f}，不能再加券冲量，应先调券退出或上调到手价。")
     else:
-        sug.append(f"1. 每卖一单还能留下 ¥{ue['unit_gross_profit']:.2f}，可以据此决定券还能不能再让一点。")
+        sug.append(f"1. 每卖一单还能留下 ¥{ue['unit_gross_profit']:.2f}；按健康区（毛利率≥25%）边界最多再加券 ¥{hx:.2f}，"
+                   f"超过这条线就该收紧优惠。")
     be = th.get("breakeven_roi")
     if be:
         sug.append(f"2. 按目标净利率 {th.get('target_net_margin', 0.10)*100:.0f}% 和这个毛利结构，"
@@ -646,7 +665,7 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
         "conclusion": conclusion,
         "data_lead": "这笔账逐项拆给您看：",
         "table": table(["项目", "金额"], rows),
-        "reason": "这笔账是逐项扣下来的，您对照着看就清楚了：",
+        "reason": "理由在于平台优惠各层独立判门槛、再逐层扣减，平台服务费按最终到手价计提，券后真实毛利率才是判断能否加券与投放的基准。",
         "suggestions": numbered(sug),
         "operation": "",
         "offers": default_offers("Q3"),
