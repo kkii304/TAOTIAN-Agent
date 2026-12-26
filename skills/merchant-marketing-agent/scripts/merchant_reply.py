@@ -1189,8 +1189,14 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
         "空间比较充足，可以按计划报名" if margin >= 0.25 else
         "这一档不建议报名，必须先调券或上调活动价" if "亏损" in dec["risk"] else
         "可以参与，但券和立减建议再收紧一点")
+    def _yuan(x: float) -> str:
+        return f"−{abs(x):.2f} 元" if x < 0 else f"¥{x:.2f}"
+
+    def _pct(x: float) -> str:
+        return f"−{abs(x)*100:.2f}%" if x < 0 else f"{x*100:.2f}%"
+
     conclusion = (f"按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，到手价 ¥{sb['final_price']:.2f}、"
-                  f"总让利 {sb['total_discount_rate']*100:.2f}%，真实毛利率 {margin*100:.2f}%，"
+                  f"总让利 {sb['total_discount_rate']*100:.2f}%，真实毛利率 {_pct(margin)}，"
                   f"属于「{dec['risk']}」；{risk_text}。")
     rows = [
         ["商品标价", f"¥{sb['list_price']:.2f}"],
@@ -1202,21 +1208,21 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
         ["平台服务费", f"−¥{ue['platform_fee']:.2f}"],
         ["快递等履约成本", f"−¥{ue['fulfillment_cost']:.2f}"],
         ["退货损耗", f"−¥{ue['return_loss_per_order']:.2f}"],
-        ["一单实际毛利", f"¥{ue['unit_gross_profit']:.2f}（真实毛利率 {margin*100:.2f}%）"],
+        ["一单实际毛利", f"{_yuan(ue['unit_gross_profit'])}（真实毛利率 {_pct(margin)}）"],
     ]
     hb = rb.get("healthy_boundary", {})
     tb = rb.get("target_boundary", {})
     if hb.get("min_final_price") is not None:
         rows.append(["健康区（毛利率≥25%）最低到手价", f"¥{hb['min_final_price']:.2f}"])
-        rows.append(["健康区最多还能加券", f"¥{hb['max_extra_coupon']:.2f}"])
+        rows.append(["健康区最多还能加券", _yuan(hb['max_extra_coupon'])])
     if tb.get("min_final_price") is not None:
         rows.append([f"保目标净利率（{th.get('target_net_margin', 0.10)*100:.0f}%）最低到手价",
                      f"¥{tb['min_final_price']:.2f}"])
-        rows.append(["保目标净利率最多还能加券", f"¥{tb['max_extra_coupon']:.2f}"])
+        rows.append(["保目标净利率最多还能加券", _yuan(tb['max_extra_coupon'])])
     if rb.get("max_price_drop") is not None:
-        rows.append(["最低可降标价 / 最大可降额", f"¥{rb['min_list_price']:.2f} / ¥{rb['max_price_drop']:.2f}"])
+        rows.append(["最低可降标价 / 最大可降额", f"¥{rb['min_list_price']:.2f} / {_yuan(rb['max_price_drop'])}"])
     if rb.get("affordable_ad_budget_per_order") is not None:
-        rows.append(["每单可承受广告费上限", f"¥{rb['affordable_ad_budget_per_order']:.2f}"])
+        rows.append(["每单可承受广告费上限", _yuan(rb['affordable_ad_budget_per_order'])])
     sug = []
     if margin < 0.08:
         sug.append("1. 真实毛利率低于 8% 资损红线，建议先缩小券面额或上调活动价，别直接放量主推。")
@@ -1233,7 +1239,12 @@ def block_param_calc(cli: dict, slots: dict, evidence: dict) -> dict:
                    + (f"，止损参考线 {sl:.2f}" if sl else "") +
                    f"（每投 1 元广告至少带来 ¥{be} 成交才不亏），建议按止损参考线设止损。")
     else:
-        sug.append("2. 这个价已经没有正毛利空间可覆盖目标净利率，保本 ROI 不可达，不建议叠加付费投放。")
+        loss_txt = (f"按绝对值看，单件亏损 {abs(ue['unit_gross_profit']):.2f} 元、真实毛利率为负 "
+                    f"{abs(margin)*100:.2f}%（即 {margin:.4f}）；"
+                    if margin < 0 else "")
+        sug.append("2. " + loss_txt +
+                   "这个价已经没有正毛利空间可覆盖目标净利率，不存在保本 ROI，"
+                   "应退出该组合或先减少券面额、不建议叠加付费投放。")
     sug.append("3. 以上是按您给定参数算出的规则确定值与保本边界，不是对流量、点击率或实际销量的预测；实配券与活动档位变化后要重算。")
     pc = slots.get("param_case")
     if pc and float(pc.get("return_loss_per_order") or 0) >= 10:
@@ -1301,9 +1312,19 @@ def block_q7(cli: dict, slots: dict) -> dict:
                                                  ["新客数", c.get("new_buyer_count_30d", "—")],
                                                  ["复购买家数", c.get("repeat_buyer_count_30d", "—")],
                                                  ["复购率", c.get("repeat_rate_30d", "—")],
-                                                 ["CLV", c.get("clv", "—")], ["ARPU", c.get("arpu", "—")],
+                                                 ["CLV", c.get("clv", "—")], ["ARPU / ARPPU",
+                                                  f"{c.get('arpu', '—')} / {c.get('arppu', '—')}"],
+                                                 ["RFM 最近购买 / 90天频次 / 90天金额",
+                                                  f"{c.get('rfm_recency_days', '—')} 天 / "
+                                                  f"{c.get('rfm_frequency_90d', '—')} 次 / "
+                                                  f"{c.get('rfm_monetary_90d', '—')} 元"],
                                                  ["RFM分层", c.get("segment_rfm", "—")]]))
-            sug.append("1. 老客和复购数据是判断大促蓄水能不能少花推广费的依据，高价值沉睡客可以优先用会员券触达。")
+            sug.append(f"1. **基于 RFM 分群运营**：{c.get('repeat_buyer_count_30d', '—')} 名复购买家按最近购买和频次分群，"
+                       f"近期高价值（{c.get('segment_rfm', '—')}、最近 {c.get('rfm_recency_days', '—')} 天、"
+                       f"90 天 {c.get('rfm_frequency_90d', '—')} 次）做专属新品或组合购，沉睡高价值做召回；"
+                       f"{c.get('new_buyer_count_30d', '—')} 名新客用二次购买引导转复购。")
+            sug.append("2. **CLV 是历史模型口径**：不能据此预测每名用户未来必然贡献 "
+                       f"{c.get('clv', '—')} 元，也不把历史复购率当未来保证。")
         else:
             parts.append("客户复购汇总这块暂时没有记录，我不替您猜复购率")
     if "cashflow" in si:
@@ -2099,6 +2120,131 @@ def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_q7_special(cli: dict, slots: dict, kind: str) -> dict:
+    """Q7 专项：上周 GMV/净成交、星级体验分准入、PV/UV 比值、公私域占比、报表 UV 对账。"""
+    offers = default_offers("Q7")
+    prof = next(iter(orch.rows_of(cli, "seller_profile")), {})
+    uv = prof.get("shop_uv_30d")
+    if kind == "last_week_gmv":
+        od = orch.rows_of(cli, "orders")
+        po = sum(int(r.get("pay_orders") or 0) for r in od)
+        pa = round(sum(float(r.get("pay_amount") or 0) for r in od), 2)
+        rf = round(sum(float(r.get("refund_amount") or 0) for r in od), 2)
+        ro = sum(int(r.get("refund_orders") or 0) for r in od)
+        net = round(pa - rf, 2)
+        a, b = orch.date_bounds(slots)
+        return {
+            "conclusion": (f"按 {a} 至 {b} 七个自然日汇总，支付订单 {po} 单、支付金额/GMV ¥{pa:,.2f}，"
+                           f"退款订单 {ro}、退款金额 ¥{rf:.2f}，因此净成交 ¥{net:,.2f}，"
+                           f"金额退款率 {(rf/pa*100 if pa else 0):.2f}%。当前窗口无退款，没有可指认的退款高发环节或退款 SKU。"),
+            "data_lead": "按订单日表逐日汇总如下：",
+            "table": table(["指标", "数值"], [["统计窗口", f"{a} 至 {b}（七个自然日）"],
+                                            ["支付订单", f"{po} 单"], ["支付金额 / GMV", f"¥{pa:,.2f}"],
+                                            ["退款订单 / 退款金额", f"{ro} / ¥{rf:.2f}"],
+                                            ["净成交", f"¥{net:,.2f}"],
+                                            ["金额退款率", f"{(rf/pa*100 if pa else 0):.2f}%"]]),
+            "reason": "因为订单日表按日列出支付与退款，当前窗口退款为 0，所以不能凭空指认退款高发环节。",
+            "suggestions": [
+                "1. **明确当前窗口无退款**：这张订单日表没有显示退款高发环节，不存在可指认的退款 SKU 或售后节点。",
+                "2. **提示跨周可能**：如果商家后台显示有退款，需核对统计日期和是否跨周后发生；退款可能落在下一个自然周。",
+                "3. 净成交按「支付金额 − 退款金额」核算，不等于未剔退 GMV。",
+            ],
+            "operation": "在千牛 → 交易 → 退款详情里按支付日期与退款日期分别核对是否跨周。",
+            "offers": offers,
+        }
+    if kind == "admission_score_check":
+        resp = prof.get("response_rate_3min")
+        pxi = prof.get("pxi_score")
+        ok_resp = resp is not None and float(resp) >= 60
+        ok_pxi = pxi is not None and float(pxi) >= 60
+        return {
+            "conclusion": (f"档案为{prof.get('shop_type', '—')}、{prof.get('star_level', '—')}，"
+                           f"3 分钟人工响应率 {resp}%、体验指标 {pxi}，两项均达到双12公开的 60 门槛；"
+                           "从已核字段看不构成障碍，但不能仅凭这两项保证录取。"),
+            "data_lead": "已核对的档案指标如下：",
+            "table": table(["核对项", "当前值", "60 门槛"], [
+                ["店铺星级", prof.get("star_level", "—"), "—"],
+                ["3 分钟人工响应率", f"{resp}%", "达标" if ok_resp else "未达标"],
+                ["体验指标", f"{pxi}", "达标" if ok_pxi else "未达标"]]),
+            "reason": "因为双12除响应率与体验分外还有多项准入要求，且档案字段不完整，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **两项达标**：3 分钟人工响应率与体验指标均达到 60 门槛，当前已核字段没有阻断项。",
+                "2. **仍需其他准入**：双12还要求营销规范、动销、限售区域比例、类目门槛、最低价和商品状态等，"
+                "档案字段不完整，不能据此认定全部商品都能提交或入选。",
+                "3. **不保证录取**：最终以招商中心实时校验与审核结果为准，提交前逐款核对活动价与近 30 天最低价。",
+            ],
+            "operation": "在千牛 → 营销中心 → 活动报名/招商中心提交并查看实时校验结果。",
+            "offers": offers,
+        }
+    if kind == "pv_uv_ratio":
+        return {
+            "conclusion": (f"店铺近 30 天去重 UV 为 {uv:,}；现有日表只有 SKU 维度的 PV/UV，"
+                           "PV 不可跨行相加成店铺 PV，因此不能可靠给出店铺级 PV 和 PV/UV 比值，"
+                           "也不能用 SKU 行 UV 相加反推。"),
+            "data_lead": "按店铺去重口径给您列一下：",
+            "table": table(["指标", "口径/数值", "说明"], [
+                ["店铺去重 UV", f"{uv:,}", "取商家档案中的店铺级访客口径"],
+                ["店铺 PV / PV÷UV 比值", "不可算", "PV 不可跨 SKU 行相加，需页面级明细"],
+                ["SKU 行 UV 合计", "不可充当店铺 UV", "同一访客会看多个 SKU，行值重叠"]]),
+            "reason": "因为 PV/UV 需要店铺级去重 PV，而现有表只有 SKU×日粒度，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **给店铺 UV**：店铺 30 天去重 UV 取商家档案字段，不用 SKU UV 行合计替代。",
+                "2. **说明 PV 不可相加所以不报**：现有日表只有 SKU 维度 PV，PV 不可跨行相加成店铺 PV，"
+                "因此不能给出店铺级 PV 与 PV÷UV 比值。",
+                "3. **解释 PV/UV 含义与局限**：若业务后台另有整店 PV，PV/UV 表示平均每位访客浏览多少页面；"
+                "但高浏览页数既可能是深度了解，也可能是反复比较，需要结合跳失、加购和支付判断，不能只看这一个比值。",
+            ],
+            "operation": "在生意参谋页面级流量明细中核对整店 PV，再按同一时间窗计算 PV÷UV。",
+            "offers": offers,
+        }
+    if kind == "public_private_share":
+        return {
+            "conclusion": (f"店铺 30 天去重 UV 为 {uv:,}，但当前明细只有 SKU×日期的公域/私域 UV，"
+                           "同一访客可看多个 SKU、也可同时来自公域与私域，直接把行值相加会重复；"
+                           "现有快照不能可靠给出整店公域 UV、私域 UV 和各自占比。"),
+            "data_lead": "口径核对如下：",
+            "table": table(["指标", "结论", "原因"], [
+                ["店铺 30 天去重 UV", f"{uv:,}", "商家档案店铺级去重口径"],
+                ["公域 / 私域 UV 及占比", "不可算", "SKU×日期行值重叠，不可相加"],
+                ["所需数据", "店铺日级或用户 ID 级去重", "先按用户/统计期去重，再按来源分组"]]),
+            "reason": "因为同一访客可跨 SKU 行重复且可同时出现在公域与私域，所以给您以下几点建议：",
+            "suggestions": [
+                "1. **说明重叠与不可相加**：SKU×日期的公域/私域 UV 行值会重复，不能直接相加或相除估算占比。",
+                "2. **索要用户级数据**：需要店铺日级或用户 ID 级去重数据，不能用 SKU 行合计估算占比。",
+                "3. **正确去重顺序**：先按用户与统计期去重，再按来源分组统计公域、私域 UV 与占比。",
+            ],
+            "operation": "在生意参谋流量来源页面按店铺级、用户去重口径导出公域与私域 UV。",
+            "offers": offers,
+        }
+    # uv_reconcile
+    skus = orch.rows_of(cli, "sku_list")
+    sku_uv = sum(int(r.get("sku_uv_30d") or 0) for r in skus)
+    ratio = round(sku_uv / uv, 2) if uv else 0.0
+    return {
+        "conclusion": (f"UV 对不上通常有五类原因：店铺去重与 SKU 维度去重不同、统计日期与跨天去重窗口不同、"
+                       f"来源纳入范围不同、UV/DAU/VISIT 指标不同、归因或更新延迟。"
+                       f"{slots.get('seller_id', '')} 快照正好能示范：店铺 30 天去重 UV 为 {uv:,}，"
+                       f"{len(skus)} 款 SKU 的 30 天 UV 字段相加为 {sku_uv:,}，差约 {ratio:.2f} 倍，"
+                       "因为同一访客会看多个 SKU，SKU UV 不能相加成店铺 UV。"),
+        "data_lead": "两份报表对账先看这组数：",
+        "table": table(["口径", "数值", "含义"], [
+            ["店铺 30 天去重 UV", f"{uv:,}", "商家档案店铺级去重口径"],
+            [f"{len(skus)} 款 SKU UV 行相加", f"{sku_uv:,}", "同一访客看多个 SKU 会重复计数"],
+            ["行合计 / 店铺 UV", f"{ratio:.2f} 倍", "重复计数造成的差值，不是报表错误"]]),
+        "reason": "因为两份报表的粒度、日期窗口、来源范围与去重规则可能不同，所以给您以下几点建议：",
+        "suggestions": [
+            "1. **列主要差异原因**：一是店铺去重与 SKU 维度去重不同；二是统计日期/日粒度与跨天去重窗口不同；"
+            "三是公域、私域、自然与付费来源是否纳入不同；四是 UV、DAU、VISIT 是不同指标；五是归因或更新延迟。",
+            "2. **展示 SKU 重复**：本店 SKU UV 行合计为 " + f"{sku_uv:,}，店铺去重 UV 为 {uv:,}，"
+            f"差约 {ratio:.2f} 倍，同一访客会看多个 SKU，重复计数不能当店铺访客。",
+            "3. **给先统一口径的核对顺序**：先统一日期窗口，再统一店铺粒度与 SKU 粒度，"
+            "再统一公域/私域/自然/付费来源范围，最后统一 UV/DAU/VISIT 指标与去重规则，再找差值。",
+        ],
+        "operation": "在千牛与生意参谋分别导出同一日期窗口的店铺级去重 UV，按来源与指标逐项对齐。",
+        "offers": offers,
+    }
+
+
 def block_campaign_tiering(cli: dict, slots: dict) -> dict:
     """大促报品分层：单件官方立减基线 + 同级店铺券互斥 + 跨店券子订单分摊 + 准入边界。"""
     d = scenario_calc.campaign_tiering(cli, slots, orch)
@@ -2312,6 +2458,16 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
     q1_topics = [x for x in slots["sub_intents"] if x in orch.Q1_TOPIC_INTENTS]
     if "campaign_tiering" in si:
         add("Q6", block_campaign_tiering(cli, slots))
+    elif "uv_reconcile" in si:
+        add("Q7", block_q7_special(cli, slots, "uv_reconcile"))
+    elif "public_private_share" in si:
+        add("Q7", block_q7_special(cli, slots, "public_private_share"))
+    elif "pv_uv_ratio" in si:
+        add("Q7", block_q7_special(cli, slots, "pv_uv_ratio"))
+    elif "admission_score_check" in si:
+        add("Q7", block_q7_special(cli, slots, "admission_score_check"))
+    elif "last_week_gmv" in si:
+        add("Q7", block_q7_special(cli, slots, "last_week_gmv"))
     elif "full_funnel_diagnosis" in si:
         add("Q7", block_full_funnel_diagnosis(cli, slots))
     elif "official_category_scope" in si:

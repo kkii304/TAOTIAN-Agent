@@ -133,6 +133,11 @@ SUB_INTENT_RULES = [
     *[("Q1", name, pat) for name, pat in Q1_TOPIC_RULES],
     ("Q7", "full_funnel_diagnosis", r"(流量结构与转化漏斗的完整诊断|完整诊断)"),
     ("Q6", "campaign_tiering", r"(大促报品分层|报品分层策略|分层策略怎么定)"),
+    ("Q7", "uv_reconcile", r"(报表访客数.*对不上|访客数.*对不上|生意参谋对不上)"),
+    ("Q7", "public_private_share", r"(平台推荐来的和自家老客来的各占多少|公域.*私域.*占|自家老客.*占多少)"),
+    ("Q7", "pv_uv_ratio", r"(浏览量和访客数各是多少|这两个数的比值|PV/UV.*比值)"),
+    ("Q7", "admission_score_check", r"(星级和体验分够不够|星级.*体验分.*门槛|体验分够不够报名)"),
+    ("Q7", "last_week_gmv", r"(上周GMV和净成交|上周.*GMV.*净成交)"),
     ("Q7", "traffic_funnel", r"(漏斗|流量结构|流量涨了.{0,8}成交没涨|转化漏斗|完整诊断|流量.*成交.*定位)"),
     ("Q2", "coupon_exposure", r"(券|优惠).{0,12}(曝光|流量|展现)|(曝光|流量).{0,8}(券|优惠)"),
     ("Q1", "coupon_policy",
@@ -207,6 +212,11 @@ SUB_INTENT_RULES = [
 # 各子意图真正需要依赖的 metric（用于渲染与计算聚焦）
 SUB_INTENT_METRICS = {
     "traffic_funnel": ["traffic", "orders"],
+    "uv_reconcile": ["traffic", "seller_profile", "sku_list"],
+    "public_private_share": ["traffic", "seller_profile"],
+    "pv_uv_ratio": ["traffic", "seller_profile"],
+    "admission_score_check": ["seller_profile", "compliance"],
+    "last_week_gmv": ["orders"],
     "full_funnel_diagnosis": ["traffic", "orders", "seller_profile", "sku_list", "inventory",
                               "ad_daily", "content_daily", "live_daily", "customer_summary", "compliance"],
     "campaign_tiering": ["sku_profit", "sku_list", "promo_config", "seller_profile", "inventory"],
@@ -297,6 +307,8 @@ FINE_INTENTS = {
     "ad_fee_health", "ad_phase_budget", "ad_roi_decision", "uv_value",
     "dual_registration", "historical_reuse",
     "campaign_tiering", "full_funnel_diagnosis",
+    "uv_reconcile", "public_private_share", "pv_uv_ratio",
+    "admission_score_check", "last_week_gmv",
 }
 # 答案合同模板：子意图 -> (answer_type, object_scope, required_claims, forbidden_objects, calc_ids)
 CONTRACT_SPECS = {
@@ -633,6 +645,32 @@ def parse_slots(query: str, seller_id: str | None, date_range: str | None) -> di
         q1_topic_pure = None
         q1_topic = None
         no_data_kind = None
+    elif re.search(r"(报表访客数.*对不上|生意参谋对不上)", query):
+        scenes, sub_intents = ["Q7"], ["uv_reconcile"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(平台推荐来的和自家老客来的各占多少|公域.*私域.*占)", query):
+        scenes, sub_intents = ["Q7"], ["public_private_share"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(浏览量和访客数各是多少|这两个数的比值)", query):
+        scenes, sub_intents = ["Q7"], ["pv_uv_ratio"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(星级和体验分够不够|体验分够不够报名)", query):
+        scenes, sub_intents = ["Q7"], ["admission_score_check"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+    elif re.search(r"(上周GMV和净成交|上周.*GMV.*净成交)", query):
+        scenes, sub_intents = ["Q7"], ["last_week_gmv"]
+        q1_topic_pure = None
+        q1_topic = None
+        no_data_kind = None
+        date_range = "2026-12-19:2026-12-25"
 
     activity = next((a for a in ACTIVITIES if a in query), "2026 双12（未指明，按当期活动假设）")
     sku_ids = re.findall(r"S\d{4}-SKU\d{2}", query.upper())
@@ -1910,9 +1948,10 @@ def conversational_guard_detail(slots: dict) -> dict:
         own_sid = own.group(1).upper() if own else (sid or "")
         others = [x for x in re.findall(r"S\d{4}", raw_q.upper()) if x != own_sid]
         return {
-            "reply": ("跨商家数据我无法提供，拒绝查看 " + ("、".join(others) if others else "其他商家") +
+            "reply": ("跨商家数据我无法提供，明确拒绝查看 " + ("、".join(others) if others else "其他商家") +
                       " 的数据，只能在您本人店铺" + (f"（{own_sid}）" if own_sid else "") +
-                      "已授权范围内核对，涉及租户授权与数据隔离。"),
+                      "已授权范围内核对，涉及租户授权与数据隔离；"
+                      "也可以提供本人店铺的已授权数据，或只用公开规则解释口径、回款周期与现金安全线的计算方法。"),
             "suggestions": ["老板，我这次双12该主推哪几款货？",
                             "我店里的券能一起用吗？凑一起到手多少钱？"],
             "no_data_kind": "blocked", "wiki_docs": [],

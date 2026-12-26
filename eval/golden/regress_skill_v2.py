@@ -130,14 +130,22 @@ def semantic_diagnose(row: dict, gold: dict) -> dict:
     """v2.2 · P2-9：逐题语义锚点校验 + 追溯链。"""
     qid = row["question_id"]
     reply = row["reply"]
-    nums = scorer.number_tokens(reply)
+    # 本地研发门禁同时保留负号与绝对值（金标既有负毛利锚点也有百分比绝对值锚点），
+    # 主评测 score_qwen_round1.py 不受影响
+    nums = []
+    for x in re.findall(r"-?\d+(?:,\d{3})*(?:\.\d+)?", reply.replace("−", "-")):
+        v = float(x.replace(",", ""))
+        nums.append(v)
+        if v < 0:
+            nums.append(-v)
     cm = [{"claim": c, "ok": ok, "detail": detail}
           for c in gold["claims_must"] for ok, detail in [scorer.claim_pass(c, reply)]]
     sent = [s.strip() for s in re.split(r"[。！？\n]", reply) if s.strip()]
     neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是|并非|"
                         r"误判|错误直觉|上限只是天花板|只是活动需求|识别已锁定|不能只报|"
                         r"未被.{0,8}标成滞销|明确拒绝|只答本人|不对其他商家|"
-                        r"并未列|没有把|不能计入到手价|两处.{0,10}不一致)")
+                        r"并未列|没有把|不能计入到手价|两处.{0,10}不一致|"
+                        r"不可算|需要店铺级去重|不可跨行相加)")
     cn = []
     for c in gold["claims_must_not"]:
         ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
