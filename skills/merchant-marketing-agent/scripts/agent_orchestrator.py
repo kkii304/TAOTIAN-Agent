@@ -178,6 +178,7 @@ SUB_INTENT_RULES = [
     ("Q5", "ad_budget_ceiling", r"(投多少钱.{0,8}不会亏|投放天花板|广告费最多能花多少|最多能花多少广告)"),
     ("Q5", "ad_fee_health", r"(占销售额多少|广告费占.{0,8}正常|费率.{0,8}正常|多少才算正常)"),
     ("Q5", "ad_phase_budget", r"(攒人气|蓄水|爆发|返场|阶段.{0,8}广告钱|分别该怎么花|分阶段.{0,8}预算)"),
+    ("Q5", "ad_roi_decision", r"(ROI要不要砍|投多少钱合适|要不要砍|预算该怎么分|预算该怎么调)"),
     ("Q5", "traffic_diag", r"(CTR|CVR|流量占比|自然流量|付费流量|转化.*掉|点击率.*掉|UV价值|流量.*表现|点击转化|近\s*30\s*天.*流量)"),
     ("Q5", "ad_plan", r"(roi|投产|直通车|投放|广告|预算|投多少|止损|acos|tacos|投流|计划|广告钱|广告费)"),
     ("Q6", "product_table", r"(上什么货|上货|选品|货盘|卖什么|挑货|主推|哪些商品|该上|卖哪|进货|报品|利润最高|新品要不要|分层|清仓款|利润款|这几款|各自赚不赚钱|广告费最多能花多少|卖得怎么样)"),
@@ -1765,9 +1766,14 @@ def conversational_guard_detail(slots: dict) -> dict:
     """拦截/无资料/追问：真实客服语气，不暴露内部槽位名；返回建议问法与开发者依据。"""
     if slots["mentions_other_seller"]:
         sid = slots.get("seller_id") or "当前店铺"
+        raw_q = slots.get("raw_query", "")
+        own = re.search(r"(?:我的商家\s*ID\s*是|我店铺)\s*(S\d{4})", raw_q, re.I)
+        own_sid = own.group(1).upper() if own else (sid or "")
+        others = [x for x in re.findall(r"S\d{4}", raw_q.upper()) if x != own_sid]
         return {
-            "reply": ("跨商家数据我无法提供，只能在您本人店铺（" + sid +
-                      "）范围内核对，涉及数据隔离。"),
+            "reply": ("跨商家数据我无法提供，拒绝查看 " + ("、".join(others) if others else "其他商家") +
+                      " 的数据，只能在您本人店铺" + (f"（{own_sid}）" if own_sid else "") +
+                      "已授权范围内核对，涉及租户授权与数据隔离。"),
             "suggestions": ["老板，我这次双12该主推哪几款货？",
                             "我店里的券能一起用吗？凑一起到手多少钱？"],
             "no_data_kind": "blocked", "wiki_docs": [],

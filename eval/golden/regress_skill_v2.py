@@ -1,9 +1,12 @@
-"""Skill v2 本地工程回归（只喂题面，不读金标答案，不作为最终成绩）。
+"""Skill v2.2 本地双通道回归（工程门禁 + 语义门禁；不作为最终评测成绩）。
 
 用途：
   - 对 100 题逐题调用 agent_orchestrator.py，产出 skill_v2_local_outputs.jsonl；
-  - 校验工程门禁（脚本异常、内部信息泄露、NO_SQL、身份门禁、口径守卫、全量枚举）；
-  - 输出 docs/SKILL_V2_REGRESSION.md 供研发排查，最终成绩仍以千问办公隔离盲评为准。
+  - 工程门禁：脚本异常、内部信息泄露、NO_SQL、身份门禁、口径守卫、全量枚举、禁用话术；
+  - 语义门禁：对照 docs/GOLDEN_SEED_10.md + GOLDEN_REST_90.md 的 claims_must /
+    claims_must_not / expected_values / behavior / 兜底白名单，保存追溯链；
+  - 输出 docs/SKILL_V2_REGRESSION.md 与 eval/golden/skill_v2_semantic_trace.json，
+    最终成绩仍以千问办公隔离盲评为准。
 """
 from __future__ import annotations
 
@@ -19,11 +22,20 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills" / "merchant-marketing-agent" / "scripts"))
 from context_resolver import resolve_seller_id  # noqa: E402
 from reply_guard import INTERNAL_PATTERNS, SHOP_DATA_PATTERNS  # noqa: E402
+sys.path.insert(0, str(ROOT / "eval" / "golden"))
+import score_qwen_round1 as scorer  # noqa: E402
 
 QUESTIONS = ROOT / "eval" / "golden" / "qwen_eval_questions.jsonl"
 ORCH = ROOT / "skills" / "merchant-marketing-agent" / "scripts" / "agent_orchestrator.py"
 OUT_JSONL = ROOT / "eval" / "golden" / "skill_v2_local_outputs.jsonl"
+OUT_TRACE = ROOT / "eval" / "golden" / "skill_v2_semantic_trace.json"
 OUT_MD = ROOT / "docs" / "SKILL_V2_REGRESSION.md"
+BANNED_PHRASES = [
+    "先说结论", "操作上也简单", "怕有些词不太好懂",
+    "需要我给您提供活动参加指引和风险提示吗", "您是不是想问",
+    "点一下我马上帮您查", "点一下，或者换个说法", "也可以让我提供活动参加指引和风险提示",
+]
+FALLBACK_WHITELIST = {"Q1-018": "__NO_INTENT__", "S03": "__NO_FORECAST__"}
 
 
 def run_one(item: dict) -> dict:
@@ -41,17 +53,24 @@ def run_one(item: dict) -> dict:
     except Exception as e:
         return {"question_id": item["id"], "error": f"{type(e).__name__}: {e}"}
     dev = data.get("developer") or {}
-    slots = dev.get("slots") or {}
+    slots = dev.get("slots") or data.get("slots") or {}
     plan = dev.get("plan") or {}
     calc = (dev.get("evidence") or {}).get("calc") or {}
     reply = data.get("reply") or ""
+    behavior = ("blocked" if data.get("blocked") else
+                "need_clarification" if (data.get("need_clarification") or slots.get("missing_slots")) else
+                "answer")
     return {
         "question_id": item["id"],
         "reply": reply,
+        "behavior": behavior,
         "identity": dev.get("identity") or ident,
         "slots": {"scenes": slots.get("scenes"), "sub_intents": slots.get("sub_intents"),
                   "pure_rule": slots.get("pure_rule"), "needs_seller_id": slots.get("needs_seller_id"),
-                  "missing_slots": slots.get("missing_slots")},
+                  "missing_slots": slots.get("missing_slots"),
+                  "data_policy": slots.get("data_policy"),
+                  "provided_slots": slots.get("provided_slots"),
+                  "answer_contract": slots.get("answer_contract")},
         "plan": {"no_sql": plan.get("no_sql"), "param_calc": plan.get("param_calc"),
                  "metrics": plan.get("metrics"), "fallback_metrics": plan.get("fallback_metrics")},
         "guard_report": (dev.get("citations") or {}).get("guard_report"),
@@ -84,14 +103,78 @@ def diagnose(row: dict) -> list[str]:
     # 身份门禁：题面已给唯一身份时不得追问 ID
     if row["identity"].get("seller_id") and "麻烦先提供一下您的商家 ID" in reply:
         issues.append("已给身份仍追问商家 ID")
-    if row["identity"].get("status") in ("invalid", "ambiguous") and "S0001" in reply:
+    if (row["identity"].get("status") in ("invalid", "ambiguous")
+            and "S0001" in reply and not reply.startswith("跨商家数据我无法提供")):
         issues.append("身份不确定时疑似默认 S0001")
     eg = row.get("enumeration_guard")
     if eg and eg.get("complete") is False:
         issues.append("全量枚举守卫报缺项")
     if (row.get("guard_report") or {}).get("blocked"):
         issues.append("reply_guard 触发拦截")
+    for p in BANNED_PHRASES:
+        if p in reply:
+            issues.append(f"禁用话术：{p}")
+    miss = row["slots"].get("missing_slots") or []
+    for flag in ("__NO_INTENT__", "__NO_FORECAST__"):
+        if flag in miss and FALLBACK_WHITELIST.get(row["question_id"]) != flag:
+            issues.append(f"兜底误伤：{flag}")
     return issues
+
+
+def semantic_diagnose(row: dict, gold: dict) -> dict:
+    """v2.2 · P2-9：逐题语义锚点校验 + 追溯链。"""
+    qid = row["question_id"]
+    reply = row["reply"]
+    nums = scorer.number_tokens(reply)
+    cm = [{"claim": c, "ok": ok, "detail": detail}
+          for c in gold["claims_must"] for ok, detail in [scorer.claim_pass(c, reply)]]
+    sent = [s.strip() for s in re.split(r"[。！？\n]", reply) if s.strip()]
+    neg_re = re.compile(r"(不能|不得|不补|不混用|不用|禁止|不可|无法|不要|避免|别|非|不是建议花满|上限只是天花板)")
+    cn = []
+    for c in gold["claims_must_not"]:
+        ok, _ = scorer.claim_pass(c, reply, is_must_not=True)
+        # 逐句判定：若命中禁说条款的句子本身是否定声明（如「不能用 SKU 行 UV 相加」），
+        # 属于正确口径提示，不是违规；只有肯定式表述才算违规。
+        if ok:
+            hit_sents = [s for s in sent if scorer.claim_pass(c, s, is_must_not=True)[0]]
+            if hit_sents and all(neg_re.search(s) for s in hit_sents):
+                ok = False
+        cn.append({"claim": c, "violated": ok})
+    ev = [{"anchor": a, "value": v, "ok": scorer.value_hit(v, nums)}
+          for a, v in gold["expected_values"]]
+    cm_rate = sum(1 for x in cm if x["ok"]) / len(cm) if cm else 1.0
+    ev_rate = sum(1 for x in ev if x["ok"]) / len(ev) if ev else 1.0
+    violated = [x["claim"] for x in cn if x["violated"]]
+    behavior_ok = row.get("behavior") == gold["behavior"]
+    issues = []
+    if cm_rate < 0.8:
+        issues.append(f"claims_must命中率{cm_rate*100:.0f}%<80%")
+    if ev_rate < 1.0:
+        issues.append(f"数值锚点命中{sum(1 for x in ev if x['ok'])}/{len(ev)}")
+    if violated:
+        issues.append(f"claims_must_not违规{len(violated)}条")
+    if not behavior_ok:
+        issues.append(f"behavior={row.get('behavior')}≠{gold['behavior']}")
+    contract = row["slots"].get("answer_contract") or {}
+    return {
+        "question_id": qid,
+        "behavior": row.get("behavior"),
+        "gold_behavior": gold["behavior"],
+        "semantic_pass": not issues,
+        "issues": issues,
+        "claims_must_rate": round(cm_rate, 3),
+        "expected_values_rate": round(ev_rate, 3),
+        "claims_must_missed": [x["claim"] for x in cm if not x["ok"]],
+        "claims_must_not_violated": violated,
+        "expected_values_missed": [x["anchor"] for x in ev if not x["ok"]],
+        "trace": {
+            "answer_contract": contract,
+            "data_policy": row["slots"].get("data_policy"),
+            "calc_ids": contract.get("calc_ids") or [],
+            "visible_numbers": nums[:40],
+            "metrics": row["plan"].get("metrics") or [],
+        },
+    }
 
 
 def main():
@@ -111,11 +194,22 @@ def main():
     no_sql_cnt = sum(1 for r in results if r.get("plan", {}).get("no_sql"))
     conflict_cnt = sum(1 for r in results if r.get("cli_conflicts", 0) > 0)
     enum_cnt = sum(1 for r in results if r.get("enumeration_guard"))
+    gold = scorer.load_gold()
+    sem = {r["question_id"]: semantic_diagnose(r, gold[r["question_id"]])
+           for r in results if r["question_id"] in gold}
+    sem_bad = {k: v for k, v in sem.items() if not v["semantic_pass"]}
+    cm_ok = sum(1 for v in sem.values() if v["claims_must_rate"] >= 0.8)
+    cm_rate = sum(v["claims_must_rate"] for v in sem.values()) / len(sem) if sem else 0
+    ev_rate = sum(v["expected_values_rate"] for v in sem.values()) / len(sem) if sem else 0
+    strict = sum(1 for k in sem if k not in bad and sem[k]["semantic_pass"])
+    OUT_TRACE.write_text(json.dumps(sem, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [
-        "# Skill v2 本地工程回归结果",
+        "# Skill v2.2 本地双通道回归结果",
         "",
-        "> 只喂 100 题题面，不读金标答案；本结果仅用于工程门禁排查，**不是最终评测成绩**。",
-        "> 最终成绩来自千问办公第二轮隔离盲评。",
+        "> 只喂 100 题题面；工程门禁不读金标，语义门禁对照独立金标 `GOLDEN_SEED_10.md` + `GOLDEN_REST_90.md`。",
+        "> 本结果仅用于研发排查，**不是最终评测成绩**；最终成绩来自千问办公隔离盲评。",
+        "",
+        "## 1. 工程门禁",
         "",
         f"- 回归题数：{len(results)}",
         f"- 脚本异常：{sum(1 for r in results if r.get('error'))}",
@@ -124,8 +218,6 @@ def main():
         f"- 触发全量枚举守卫的题数：{enum_cnt}",
         f"- 工程门禁异常题数：{len(bad)}",
         "",
-        "## 门禁问题分类",
-        "",
         "| 类别 | 题数 |",
         "|---|---:|",
     ]
@@ -133,16 +225,33 @@ def main():
         lines.append(f"| {k} | {v} |")
     if not cats:
         lines.append("| 无 | 0 |")
-    lines += ["", "## 逐题异常明细", ""]
-    if bad:
-        for qid, vs in sorted(bad.items()):
-            lines.append(f"- `{qid}`：{'；'.join(vs)}")
+    lines += ["", "## 2. 语义门禁（P2-9）", "",
+              f"- 双通道严格通过：**{strict}/{len(sem)}**",
+              f"- `claims_must` 命中率 ≥80% 题数：{cm_ok}/{len(sem)}（平均 {cm_rate*100:.1f}%）",
+              f"- `expected_values` 平均命中率：{ev_rate*100:.1f}%",
+              f"- 语义门禁未通过题数：{len(sem_bad)}",
+              "- 追溯链：`eval/golden/skill_v2_semantic_trace.json`（题目→answer_contract→calc_ids→可见数字/claim）",
+              "", "## 3. 逐题异常明细", ""]
+    if bad or sem_bad:
+        for qid in sorted(set(bad) | set(sem_bad)):
+            e = bad.get(qid, [])
+            s = sem_bad.get(qid, {})
+            parts = []
+            if e:
+                parts.append("工程：" + "；".join(e))
+            if s:
+                parts.append("语义：" + "；".join(s.get("issues", [])))
+                if s.get("claims_must_missed"):
+                    parts.append("缺锚点：" + " / ".join(s["claims_must_missed"][:4]))
+                if s.get("claims_must_not_violated"):
+                    parts.append("禁说：" + " / ".join(s["claims_must_not_violated"][:2]))
+            lines.append(f"- `{qid}`：{' | '.join(parts)}")
     else:
-        lines.append("- 全部 100 题通过工程门禁。")
+        lines.append("- 全部 100 题通过工程门禁与语义门禁。")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"回归完成：{len(results)} 题，工程门禁异常 {len(bad)} 题 -> {OUT_MD}")
+    print(f"回归完成：{len(results)} 题｜工程异常 {len(bad)}｜语义未过 {len(sem_bad)}｜双通道严格通过 {strict}/{len(sem)} -> {OUT_MD}")
     for k, v in cats.most_common():
-        print(f"  {k}: {v}")
+        print(f"  工程 {k}: {v}")
 
 
 if __name__ == "__main__":

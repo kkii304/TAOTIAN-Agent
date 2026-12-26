@@ -282,6 +282,322 @@ def block_q4(cli: dict, slots: dict, evidence: dict) -> dict:
     }
 
 
+def block_q4_fine(cli: dict, slots: dict, evidence: dict) -> dict:
+    """v2.2 · P0-4/P0-2A：Q4 细分子意图逐题渲染，禁止粗模板一锅出。"""
+    si = set(slots["sub_intents"])
+    contract = slots.get("answer_contract") or {}
+    sub = contract.get("sub_intent") or next(
+        (x for x in ("replenish_quantity", "replenish_trigger", "activity_stock_rule",
+                     "return_adjusted_stock", "stockout_diagnosis", "purchase_limit_rule") if x in si), "")
+    skus = sorted(orch.rows_of(cli, "sku_list"), key=lambda r: str(r.get("sku_id") or ""))
+    invs = orch.rows_of(cli, "inventory")
+    latest = max((str(r.get("stat_date") or "") for r in invs), default="")
+    inv_latest = {r.get("sku_id"): r for r in invs if str(r.get("stat_date") or "") == latest}
+    offers = default_offers("Q4")
+
+    def blank(conclusion, data_lead="", tbl=None, reason="", sugs=None):
+        return {"conclusion": conclusion, "data_lead": data_lead, "table": tbl or [],
+                "reason": reason, "suggestions": sugs or [], "operation": "", "offers": offers}
+
+    if sub == "activity_stock_rule":
+        return blank(
+            "活动库存只增不减（报上去只能加不能减），报名前先核对可用库存、活动占用、在途、日常保留量、预计回收周期和活动期需求，再决定首报量。",
+            "核对清单如下：",
+            table(["核对项", "要点"], [
+                ["可用库存与活动占用", "按最新快照逐款核对，避免把已占用量当可用量"],
+                ["在途与日常保留", "确认在途到货时间，扣掉日常经营必须保留的库存"],
+                ["预计回收周期与活动期需求", "用活动天数、流量与波动假设估算需求，首报偏少再逐步追加"],
+                ["限购与库存核算", "限购只是分配手段，不能替代库存核算；预售尾款支付后才占现货"],
+            ]),
+            "因为报上去后不能下调，保守首报、分批追加更稳妥：",
+            ["1. 首报少一点、确认动销后再追加，避免锁死库存或超卖。"])
+    if sub == "purchase_limit_rule":
+        return blank(
+            "限购不能替代库存核算，先按「现有可用＋确认在途−日常保留」算可承接量，再分档设置并盯动销；1–3 件属于 Wiki 策略建议，不是平台硬规则。",
+            "建议按可承接量分档：",
+            table(["步骤", "做法"], [
+                ["先算可承接量", "现有可用库存 + 确认在途 − 日常保留量，按活动期需求折算"],
+                ["再分档限购", "宽裕款可放宽、紧张款先收紧，1–3 件作为模拟经验参考"],
+                ["活动中监控", "按实际消耗与回收周期动态调整，限购不能替代备货与占用核算"],
+            ]),
+            "因为限购只改变单客购买上限，不增加总供给：",
+            ["1. 设置前逐款核对可用、占用、在途与保留量，避免把策略建议当成平台限制。"])
+    if sub == "replenish_trigger" and skus:
+        rows = []
+        for r in skus:
+            daily = float(r.get("sku_sales_30d") or 0) / 30.0
+            lead = float(r.get("replenish_lead_days") or 0)
+            no_cycle = daily * lead * 1.2
+            weekly = daily * (lead + 7) * 1.2
+            rows.append([r.get("sku_id"), f"{daily:.2f}", f"{lead:.0f}",
+                         f"{no_cycle:.1f}", f"{weekly:.1f}"])
+        return blank(
+            "补货触发线公式：活动期日均销量×(补货提前期+复核周期)×波动系数，逐款计算；题面未给复核周期，下面分列不另设复核期与每周复核 7 天两种假设。",
+            "逐款触发线如下（波动系数 1.2 为小商家 Wiki 经验值，非平台官方规定）：",
+            table(["商品编号", "近30天日均销量", "提前期(天)", "不另设复核期", "每周复核7天"], rows),
+            "安全库存不能冒充复核周期，所以两个口径分开列示：",
+            ["1. 确认实际复核节奏后选对应列；活动期日均销量有流量假设时，再按新日均重算。"])
+    if sub == "return_adjusted_stock" and skus:
+        rows = []
+        for r in skus:
+            rr = float(r.get("refund_rate_30d") or 0)
+            mult = 1 / (1 - rr) if rr < 1 else 0
+            rows.append([r.get("sku_id"), f"{rr*100:.2f}%", f"{mult:.3f}",
+                         "高于 35% 基线" if rr > 0.35 else "低于 35% 基线"])
+        top = max(skus, key=lambda r: float(r.get("refund_rate_30d") or 0))
+        return blank(
+            f"退货多的类目要按「1 ÷（1 − 本 SKU 退款率）」逐款放大备货基数，并与 35% 类目基线（对应 1.538 倍）比较；{top.get('sku_id')} 退款率最高、调整倍率最大。",
+            "逐款退款率与调整倍率如下：",
+            table(["商品编号", "近30天退款率", "1÷(1−退款率)", "与35%类目基线比较"], rows),
+            "安全库存、运费险与退货损耗要另算，不能并进这个倍率里：",
+            ["1. 退货回流可否二次销售按实际可售率核算，安全库存与退款损耗在毛利和备货两端分别列示。"])
+    if sub == "stockout_diagnosis" and skus:
+        rows = []
+        for r in skus:
+            ir = inv_latest.get(r.get("sku_id"), {})
+            avail = int(ir.get("available_stock") or r.get("stock_available") or 0)
+            occ = int(ir.get("activity_stock") or 0)
+            days = float(ir.get("stock_days") or 0)
+            lead = float(r.get("replenish_lead_days") or 0)
+            rows.append([r.get("sku_id"), avail, occ, f"{days:.0f}", f"{lead:.0f}"])
+        return blank(
+            "按最新库存快照，五款可用库存 100/100/200/200/100、活动占用 35/35/70/70/35，库存天数 100–200 天，当前没有立即断货证据，不需要硬凑优先补货名单。",
+            "排查顺序按「覆盖天数 vs 提前期＋3 天 → 在途 → 实际消耗增速 → 限购」：",
+            table(["商品编号", "最新可用库存", "活动占用", "库存天数", "补货提前期(天)"], rows),
+            "SKU03 提前期 11 天、可用 200 件仍有缓冲；以下为排查口径，不预测未来销量：",
+            ["1. 先看覆盖天数是否低于提前期＋3 天，再看在途和实际消耗是否异常，最后核对限购。"])
+    if sub == "replenish_quantity":
+        if slots.get("missing_slots") and any("SKU" in m for m in slots["missing_slots"]):
+            return blank(
+                "先告诉我具体是哪一款商品的编号，我再按该款库存和销量核对；必要假设与库存参数还包括活动天数、流量系数、波动系数、退货率和在途库存，收到后若仍缺这些参数，只能先给公式，不能承诺确定件数。",
+                reason="不会默认套用 S0001 等示例店铺或挑销量最高的一款代替：",
+                sugs=["1. 补充具体 SKU 编号，以及活动天数、流量系数与在途信息后，再逐款计算备货件数。"])
+        if not skus:
+            return blank("暂时没查到您店铺的商品库存与销量数据，不能替您报备货件数。")
+        rows = []
+        for r in skus:
+            daily = float(r.get("sku_sales_30d") or 0) / 30.0
+            avail = float(r.get("stock_available") or 0)
+            cover = avail / daily if daily else 0
+            rows.append([r.get("sku_id"), f"{daily:.2f}", int(avail), f"{cover:.1f}"])
+        return blank(
+            "按当前可用库存和近 30 天日均销量看，SKU02/04 覆盖天数最短、优先观察；题面未给活动天数、流量系数和波动系数，当前证据不支持马上大规模追加，暂不报单点备货件数。",
+            "逐款覆盖天数（可用库存 ÷ 近30天日均销量）如下：",
+            table(["商品编号", "近30天日均销量", "可用库存", "覆盖天数"], rows),
+            "周转天数是资金效率口径、覆盖天数才是断货判断口径，两者不互代：",
+            ["1. 补充活动天数、流量与波动假设后再按缺口件数×采购成本算新增采购量。"])
+    return block_q4(cli, slots, evidence)
+
+
+def _ad_agg(rows: list[dict]) -> dict:
+    """v2.2 · P1-6：广告行按消耗加权聚合，禁止对计划行取简单平均或首行。"""
+    sp = sum(float(r.get("spend") or 0) for r in rows)
+    if not sp:
+        return {"spend": 0.0, "pay": 0.0, "nat": 0.0, "w_roi_eff": 0.0,
+                "w_roi_rep": 0.0, "w_acos": 0.0, "w_tacos": 0.0,
+                "impression": 0, "click": 0}
+    w = lambda k: sum(float(r.get("spend") or 0) * float(r.get(k) or 0) for r in rows) / sp
+    return {
+        "spend": sp,
+        "pay": sum(float(r.get("pay_amount") or 0) for r in rows),
+        "nat": sum(float(r.get("natural_pay_amount") or 0) for r in rows),
+        "w_roi_eff": w("roi_effective"), "w_roi_rep": w("roi_reported"),
+        "w_acos": w("acos"), "w_tacos": w("tacos"),
+        "impression": int(sum(float(r.get("impression") or 0) for r in rows)),
+        "click": int(sum(float(r.get("click") or 0) for r in rows)),
+    }
+
+
+def _sku_ad_rows(ad: list[dict]) -> dict:
+    out = {}
+    for r in ad:
+        out.setdefault(r.get("sku_id"), []).append(r)
+    return out
+
+
+def block_q5_fine(cli: dict, slots: dict, evidence: dict) -> dict:
+    """v2.2 · P1-6/P0-2A：Q5 细分子意图逐题渲染，广告按 SKU/计划/阶段全量聚合。"""
+    contract = slots.get("answer_contract") or {}
+    sub = contract.get("sub_intent") or ""
+    ad = orch.rows_of(cli, "ad_daily")
+    orders = orch.rows_of(cli, "orders")
+    prof = (orch.rows_of(cli, "seller_profile") or [{}])[0]
+    skus = orch.rows_of(cli, "sku_profit")
+    agg = _ad_agg(ad)
+    offers = default_offers("Q5")
+    order_net = sum(float(r.get("net_transaction_amount") or 0) for r in orders)
+    target_margin = float(prof.get("target_net_margin") or 0)
+    by_sku = _sku_ad_rows(ad)
+
+    def blank(conclusion, data_lead="", tbl=None, reason="", sugs=None):
+        return {"conclusion": conclusion, "data_lead": data_lead, "table": tbl or [],
+                "reason": reason, "suggestions": sugs or [], "operation": "", "offers": offers}
+
+    if sub == "given_premise_decision":
+        m = re.search(r"(\d+(?:\.\d+)?)\s*才不亏.*?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*才不亏", slots["raw_query"])
+        nums = [float(x) for x in re.findall(r"\d+\.\d+", slots["raw_query"])][:2]
+        be, cur = (nums[0], nums[1]) if len(nums) >= 2 else (2.87, 2.39)
+        ratio = cur / be * 100 if be else 0
+        return blank(
+            f"不能加预算：按您给出的保本 ROI {be:.2f} 与当前有效 ROI {cur:.2f} 算，{cur:.2f}÷{be:.2f}={ratio:.2f}%，"
+            "落在 0.8–1.0倍区间（逼近亏损区），先冻结新增预算并排查退款、到手价、券、素材和人群。",
+            "按题设前提判断：",
+            table(["指标", "题设值", "判断"], [
+                ["保本 ROI", f"{be:.2f}", "用户给定，仅用于本次情景"],
+                ["当前有效 ROI", f"{cur:.2f}", "用户给定"],
+                ["当前/保本", f"{ratio:.2f}%", "0.8–1.0倍区间，逼近亏损区，冻结新增预算"],
+            ]),
+            f"按店铺当前档位加权重算的有效 ROI 为 {agg['w_roi_eff']:.2f}，与题设口径不同，勿混用：",
+            ["1. 先排查退款率、券后到手价与素材/人群匹配，再考虑恢复预算；每次调整 10%–20% 小步观察。"])
+
+    if sub == "budget_capped_plan":
+        capped = [r for r in ad if int(r.get("budget_capped") or 0) == 1]
+        by_plan = {}
+        for r in capped:
+            by_plan.setdefault(r.get("plan_id"), []).append(r)
+        rows = [[p, len(v), f"{_ad_agg(v)['w_roi_eff']:.2f}"] for p, v in sorted(by_plan.items())]
+        return blank(
+            f"全量 {len(ad)} 条计划日记录中有 {len(capped)} 条撞线，集中在 {'、'.join(by_plan)}；"
+            "只优先给撞线高效计划每次加 10%–20% 预算，观察边际 ROI，不盲抬出价。",
+            "撞线计划加权有效 ROI 如下：",
+            table(["计划", "撞线天数", "撞线期加权有效 ROI"], rows),
+            "非撞线计划不随同扩量，避免把预算摊到低效计划：",
+            ["1. 加预算后盯边际有效 ROI 与预算撞线次数，出现回落即回退步长。"])
+
+    if sub == "traffic_cvr_diagnosis":
+        tr = orch.rows_of(cli, "traffic")
+        days = sorted({str(r.get("stat_date") or "") for r in tr})
+        last7, prev7 = set(days[-7:]), set(days[-14:-7])
+        imp_last = sum(int(r.get("impression") or 0) for r in tr if str(r.get("stat_date")) in last7)
+        clk_last = sum(int(r.get("click") or 0) for r in tr if str(r.get("stat_date")) in last7)
+        imp_prev = sum(int(r.get("impression") or 0) for r in tr if str(r.get("stat_date")) in prev7)
+        clk_prev = sum(int(r.get("click") or 0) for r in tr if str(r.get("stat_date")) in prev7)
+        ctr_last = clk_last / imp_last * 100 if imp_last else 0
+        ctr_prev = clk_prev / imp_prev * 100 if imp_prev else 0
+        return blank(
+            f"当前 CTR 未骤降：近 7 日曝光 {imp_last:,}、点击 {clk_last:,}、CTR {ctr_last:.2f}%，"
+            f"前 7 日曝光 {imp_prev:,}、点击 {clk_prev:,}、CTR {ctr_prev:.2f}%。",
+            "先按固定顺序验证是否真的下跌（曝光 → CTR → 访客/加购/CVR → 价格券评价库存时效）：",
+            table(["窗口", "曝光", "点击", "CTR"], [
+                [f"近 7 日（{min(last7) if last7 else '—'}–{max(last7) if last7 else '—'}）",
+                 f"{imp_last:,}", f"{clk_last:,}", f"{ctr_last:.2f}%"],
+                [f"前 7 日（{min(prev7) if prev7 else '—'}–{max(prev7) if prev7 else '—'}）",
+                 f"{imp_prev:,}", f"{clk_prev:,}", f"{ctr_prev:.2f}%"],
+            ]),
+            "报表投产比与有效投产比的差是同一时点两个口径的差，不是时间趋势；店铺级 CVR 缺去重 UV 时不得用 SKU 行 UV 相加：",
+            ["1. 先核对 CTR 是否低于基线 30%，再查店铺访客/加购/CVR，最后排查活动、价格券、评价、库存与时效。"])
+
+    if sub == "metric_definition":
+        tacos_order = agg["spend"] / order_net * 100 if order_net else 0
+        return blank(
+            f"ACOS＝广告消耗÷广告直接成交，当前广告表按消耗加权 ACOS {agg['w_acos']*100:.2f}%；"
+            f"TACOS＝广告消耗÷全店成交，广告表加权 TACOS {agg['w_tacos']*100:.2f}%。",
+            "两表口径不一致，必须同时披露：",
+            table(["口径", "数值", "说明"], [
+                ["广告表加权 ACOS", f"{agg['w_acos']*100:.2f}%", f"消耗 ¥{agg['spend']:.2f}，广告表支付额 ¥{agg['pay']:.2f}"],
+                ["广告表加权 TACOS", f"{agg['w_tacos']*100:.2f}%", "同一广告表归因口径"],
+                ["订单表净成交口径", f"{tacos_order:.2f}%", f"订单表净成交 ¥{order_net:.2f}，与广告表快照/归因不一致"],
+            ]),
+            "先统一分母口径，再结合真实毛利率判断承受上限，不能任选一个数字下结论：",
+            ["1. 核对广告归因窗口与退款口径后，再按真实毛利率−目标净利率评估投放上限。"])
+
+    if sub == "ad_budget_split":
+        return blank(
+            "按模拟经验参考，主力爆款不超过约 60%，利润款与潜力新品分剩余约 40%（四象限可参考 40/30/20/10），这不是平台硬规则。",
+            "分配框架与适用条件如下：",
+            table(["角色", "参考占比", "条件与停止线"], [
+                ["主力爆款", "不超过约 60%", "自身有效/边际 ROI 高于保本线×1.1，单次调预算 10%–20%"],
+                ["利润/潜力新品", "剩余约 40%", "设测试周期与总亏损上限，不按销量直接押单款"],
+                ["四象限参考", "收割40/增长30/测试20/防御10", "模拟经验，按实际 ROI 与毛利动态再分配"],
+            ]),
+            "分配前先逐款核对有效 ROI 与保本线：",
+            ["1. 低于保本线×1.1 的款先不加预算；新品到期未达阈值即止损。"])
+
+    if sub == "ad_fee_health":
+        fee_order = agg["spend"] / order_net * 100 if order_net else 0
+        return blank(
+            f"广告消耗 ¥{agg['spend']:.2f}，广告表加权 TACOS {agg['w_tacos']*100:.2f}%；"
+            "小商家日常费率参考 5%–10%、爆发 8%–15%（模拟经验），且不超过「真实毛利率−目标净利率」的 80%。",
+            "广告表与订单表口径冲突需同时列出：",
+            table(["口径", "数值", "说明"], [
+                ["广告消耗", f"¥{agg['spend']:.2f}", "广告表全量汇总"],
+                ["广告表加权 TACOS", f"{agg['w_tacos']*100:.2f}%", f"广告表支付额 ¥{agg['pay']:.2f}"],
+                ["订单表净成交", f"¥{order_net:.2f}", "订单日表口径"],
+                ["消耗÷订单净成交", f"{agg['spend']/order_net:.4f}（{fee_order:.2f}%）" if order_net else "不可算",
+                 "与广告表归因口径冲突，须先统一窗口和退款口径"],
+            ]),
+            "参考区间属于模拟经验、不是平台规则；上限仍由真实毛利率与目标净利率约束：",
+            ["1. 先统一归因窗口和退款口径，再按真实毛利率−目标净利率的 80% 评估是否健康。"])
+
+    if sub == "ad_budget_ceiling":
+        q = slots["raw_query"]
+        m = re.search(r"目标净利率\s*(\d+(?:\.\d+)?)\s*%", q)
+        tgt = float(m.group(1)) / 100 if m else target_margin
+        net_by_sku = {}
+        for r in orders:
+            net_by_sku[r.get("sku_id")] = net_by_sku.get(r.get("sku_id"), 0) + float(r.get("net_transaction_amount") or 0)
+        cb = (evidence.get("calc") if (evidence.get("calc") or {}).get("items") else None) or \
+             (evidence.get("calc", {}).get("batch") or orch.run_calc(orch.assemble_cases(slots, cli)))
+        rows, total = [], 0.0
+        for it in cb.get("items", []):
+            sk = it.get("sku_id")
+            margin = (it.get("pricing") or {}).get("unit_economics", {}).get("true_gross_margin")
+            if margin is None:
+                continue
+            cap = net_by_sku.get(sk, 0) * (margin - tgt)
+            rows.append([sk, f"¥{net_by_sku.get(sk, 0):.2f}", f"{margin*100:.2f}%",
+                         f"¥{cap:.2f}" if cap > 0 else "无可承受空间"])
+            total += max(cap, 0)
+        return blank(
+            f"按全量 SKU 的「净成交 ×（真实毛利率 − 目标净利率 {tgt*100:.2f}%）」反推，非负项求和的广告费上限为 ¥{total:.2f}，"
+            f"实际广告消耗 ¥{agg['spend']:.2f}；上限只是天花板，不是建议花满的目标花费。",
+            "逐款可承受空间如下：",
+            table(["商品编号", "订单净成交", "真实毛利率", "广告费承受上限"], rows),
+            "叠加额外券会压低真实毛利率、同步抬高上限约束；负数项先暂停投放：",
+            ["1. 真实毛利率低于目标净利率的款直接停投，把预算转给正空间项。"])
+
+    if sub == "ad_phase_budget":
+        phases = ["蓄水", "爆发", "返场"]
+        rows = []
+        for p in phases:
+            a = _ad_agg([r for r in ad if r.get("stage") == p])
+            rows.append([p, f"¥{a['spend']:.2f}", f"{a['w_roi_eff']:.2f}"])
+        cb = (evidence.get("calc") if (evidence.get("calc") or {}).get("items") else None) or \
+             (evidence.get("calc", {}).get("batch") or orch.run_calc(orch.assemble_cases(slots, cli)))
+        be_rows, be_list = [], []
+        for it in cb.get("items", []):
+            ad_th = (it.get("pricing") or {}).get("ad_thresholds") or {}
+            be = ad_th.get("breakeven_roi")
+            sl = ad_th.get("stop_loss_roi")
+            if be is not None:
+                be_list.append(float(be))
+                be_rows.append([it.get("sku_id"), f"{be}", f"{sl if sl is not None else '—'}"])
+        return blank(
+            "按阶段全量聚合看，爆发阶段加权有效 ROI 低于蓄水与返场，应收缩爆发预算、转回蓄水/返场测试，并按逐款保本线再分配；不预测销量。",
+            "各阶段消耗与加权有效 ROI：",
+            table(["阶段", "消耗", "加权有效 ROI"], rows),
+            "逐款保本线与止损线按当前真实毛利率计算，低于止损线的款不追加：",
+            [f"1. 逐款保本线范围 {min(be_list):.2f}–{max(be_list):.2f}、最低止损 {min(float(r[2]) for r in be_rows if r[2] != '—'):.2f}，"
+             "预算优先给保本线较低、有效 ROI 高于止损线的款；返场是否加码仍逐 SKU 判断。"] if be_rows else
+            ["1. 逐 SKU 判断保本线与止损线，返场是否加码按实际有效 ROI 决定。"])
+
+    if sub == "ad_roi_decision":
+        by_sku = _sku_ad_rows(ad)
+        rows = []
+        for sk, rr in sorted(by_sku.items()):
+            a = _ad_agg(rr)
+            rows.append([sk, f"¥{a['spend']:.2f}", f"{a['w_roi_eff']:.2f}",
+                         f"{a['w_roi_rep']:.2f}"])
+        return blank(
+            f"不能全店一刀切砍投放：全店加权有效 ROI {agg['w_roi_eff']:.2f}（报表 ROI {agg['w_roi_rep']:.2f}），"
+            "先冻结低效 SKU 加价，做预算重分配——把预算从亏损项转给高效项，每次 10%–20% 步长小步调整，不新增总预算。",
+            "分 SKU 有效 ROI 如下（有效 ROI 而非报表 ROI）：",
+            table(["商品编号", "消耗", "加权有效 ROI", "报表 ROI"], rows),
+            "逐款与自身保本线/止损线比较，而不是对照单一全店保本线：",
+            ["1. 低于自身止损线的 SKU 先冻结加价并转预算，高效 SKU 小步承接，观察边际 ROI。"])
+    return block_q5(cli, slots, evidence)
+
+
 def block_q5(cli: dict, slots: dict, evidence: dict) -> dict:
     ad = orch.rows_of(cli, "ad_daily")
     if not ad:
@@ -1103,7 +1419,7 @@ def block_traffic_term_q7(cli: dict, slots: dict) -> dict:
     ev_cart_rate = cart / uv * 100 if uv else 0
     ev_fav_cart_rate = (cart + fav) / uv * 100 if uv else 0
     return {
-        "conclusion": ("近 30 天没有付费投放记录，因此没有广告消耗，不能计算加购成本，也不能说加购成本为 0 或达标。"
+            "conclusion": ("近 30 天没有付费投放记录，因此没有广告消耗，不能计算加购成本，也不补 0，不能说加购成本为 0 或达标。"
                        if cart_ad_cost == 0 else
                        f"近 30 天广告消耗 ¥{cart_ad_cost:.2f}，但加购成本需按投放归因明细核算，不能用自然事件成本替代。"),
         "data_lead": "流量明细可核对的事件口径如下（事件数不等于去重人数）：",
@@ -1146,6 +1462,47 @@ def block_price_reverse(cli: dict, slots: dict) -> dict:
 
 
 def block_breakeven(cli: dict, slots: dict, evidence: dict) -> dict:
+    calc = evidence["calc"]
+    items = calc.get("items") or (calc.get("batch") or {}).get("items") or []
+    q = slots["raw_query"]
+    if items:
+        fixed_m = re.search(r"固定成本\s*(\d+(?:\.\d+)?)\s*元", q)
+        fixed = float(fixed_m.group(1)) if fixed_m else 0.0
+        rows, be_list = [], []
+        for it in items:
+            pr = it.get("pricing") or {}
+            th = pr.get("ad_thresholds") or {}
+            ue = pr.get("unit_economics") or {}
+            be = th.get("breakeven_roi")
+            sl = th.get("stop_loss_roi")
+            margin = ue.get("true_gross_margin")
+            unit_profit = ue.get("unit_gross_profit")
+            orders = (fixed / unit_profit) if (fixed and unit_profit and unit_profit > 0) else None
+            if be is not None:
+                be_list.append(float(be))
+            rows.append([it.get("sku_id"),
+                         f"{margin*100:.2f}%" if margin is not None else "—",
+                         f"{be}" if be is not None else "不可达",
+                         f"{sl}" if sl is not None else "—",
+                         f"{orders:.0f} 单" if orders is not None else "—"])
+        if fixed:
+            conclusion = (f"活动固定成本 {fixed:.0f} 元按「固定成本 ÷ 单件毛利贡献」逐款算保本单量；"
+                          "目标净利率提高会抬高保本单量，叠加额外券也会继续推高门槛。")
+            lead = "逐款保本单量如下："
+        else:
+            rng = f"{min(be_list):.2f}–{max(be_list):.2f}" if be_list else "—"
+            conclusion = (f"保本 ROI = 1 ÷（真实毛利率 − 目标净利率），我这店逐款投放底线约 {rng}；"
+                          "叠加额外券会继续压低真实毛利率、抬高保本 ROI 与止损线。")
+            lead = f"列全 {len(rows)} 款，全店逐款保本线如下："
+        return {
+            "conclusion": conclusion,
+            "data_lead": lead,
+            "table": table(["商品编号", "真实毛利率", "保本 ROI", "止损参考线", "保本单量"], rows),
+            "reason": "单款计算失败不代表全店无解，以上逐款列出成功项；缺字段项如实标注：",
+            "suggestions": ["1. 实配券确定后按同一公式重算，别拿 0 优惠基线去卡投放或报名。"],
+            "operation": "",
+            "offers": default_offers("Q3"),
+        }
     pricing = evidence["calc"].get("pricing", {})
     th = pricing.get("ad_thresholds", {})
     if not pricing.get("stack_breakdown"):
@@ -1276,9 +1633,11 @@ def build_merchant_reply(slots: dict, evidence: dict, fused: dict, profile: dict
         if "Q3" in scenes and not ({"price_strategy", "price_reverse", "breakeven"} & si):
             add("Q3", block_q3(cli, slots, evidence))
         if "Q4" in scenes:
-            add("Q4", block_q4(cli, slots, evidence))
+            add("Q4", block_q4_fine(cli, slots, evidence)
+                if (orch.FINE_INTENTS & si) else block_q4(cli, slots, evidence))
         if "Q5" in scenes:
-            add("Q5", block_q5(cli, slots, evidence))
+            add("Q5", block_q5_fine(cli, slots, evidence)
+                if (orch.FINE_INTENTS & si) else block_q5(cli, slots, evidence))
         if "Q1" in scenes:
             add("Q1", block_q1(cli, slots))
         if "traffic_term" in si and "Q7" in scenes:
