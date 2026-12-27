@@ -1,4 +1,4 @@
-"""按 ROUND1_EVAL_DASHBOARD.html 原样式与交互生成 v3 评测看板。"""
+"""仿照 ROUND1_EVAL_DASHBOARD.html（v1 原版）样式与交互，另建 v3 评测看板。"""
 import json
 import re
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TPL = ROOT / "eval" / "golden" / "round1_dashboard_template.html"
 DATA = ROOT / "eval" / "golden" / "v3_dashboard_data.json"
-OUT = ROOT / "docs" / "ROUND1_EVAL_DASHBOARD.html"
+OUT = ROOT / "docs" / "ROUND3_EVAL_DASHBOARD.html"
 
 INFO_JS = """const INFO={
  '口径/数值/对象错误':{

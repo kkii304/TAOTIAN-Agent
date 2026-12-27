@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商家营销专家 Agent v3 · 第三轮隔离评测复盘</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --ink:#111827; --ink2:#374151; --muted:#6b7280;
+  --line:#e5e9f0; --brand:#ff6a00; --navy:#0f172a; --green:#0e9f6e; --red:#e02424;
+  --blue:#2563eb; --amber:#d97706; --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{margin:0;line-height:1.3}
+button,input,select{font:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px 72px}
+.hero{background:linear-gradient(125deg,#0b1220 0%,#16233a 55%,#1f2f4a 100%);color:#fff;position:relative;overflow:hidden;border-bottom:4px solid var(--brand)}
+.hero:before{content:"";position:absolute;right:-120px;top:-140px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,0,.22),transparent 68%)}
+.hero-in{max-width:1440px;margin:auto;padding:22px 28px 18px;position:relative;z-index:1}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ffb37a;font-size:12px;font-weight:700;letter-spacing:.08em}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--brand);display:inline-block;box-shadow:0 0 0 4px rgba(255,106,0,.2)}
+.hero h1{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:8px 0 6px}
+.hero .sub{color:#b8c4d9;font-size:13px}
+.hero .sub b{color:#e2e8f0;font-weight:600}
+.hero-actions{display:flex;gap:8px}
+.btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:7px 13px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+.btn:hover{background:rgba(255,255,255,.16)}
+.nav{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.nav a{color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;padding:6px 11px;border-radius:7px;border:1px solid transparent}
+.nav a:hover,.nav a.on{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16)}
+.nav a.on{border-bottom:2px solid var(--brand)}
+section{margin-top:28px;scroll-margin-top:16px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.sec-no{font-size:12px;font-weight:800;color:#fff;background:var(--navy);border-radius:6px;padding:3px 8px}
+.sec-head h2{font-size:20px;font-weight:800}
+.sec-head .desc{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.card h3{font-size:15px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card .hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-hero{grid-template-columns:1.05fr 1.95fr}
+@media(max-width:1050px){.g2,.g3,.g-hero{grid-template-columns:1fr}}
+.score-hero{background:linear-gradient(145deg,#1b2432,#283549);color:#fff;border-radius:var(--radius);padding:20px 24px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.score-hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(224,36,36,.22),transparent 70%)}
+.score-label{font-size:12px;color:#b6c2d6;font-weight:600;letter-spacing:.04em}
+.score-big{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:1.05;margin:4px 0 2px}
+.score-big small{font-size:22px;color:#ffb37a;font-weight:800}
+.score-sub{font-size:13px;color:#d0d9e8}
+.score-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:14px 0 8px;display:flex}
+.score-bar i{display:block;height:100%;background:var(--green)}
+.score-bar i.f{background:var(--red)}
+.score-foot{display:flex;justify-content:space-between;font-size:11px;color:#b6c2d6}
+.score-note{margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#d0d9e8}
+.score-note b{color:#fff}
+.kpi-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:900px){.kpi-mini{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;box-shadow:var(--shadow)}
+.kpi .v{font-size:22px;font-weight:850;letter-spacing:-.02em}
+.kpi .k{font-size:11px;color:var(--muted);font-weight:600}
+.kpi .m{font-size:10px;color:#94a3b8}
+.insights{display:grid;gap:10px}
+.insight{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.insight:hover{border-color:var(--brand);transform:translateY(-1px)}
+.insight .dot{flex:0 0 30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.insight h4{font-size:13px;font-weight:800;margin:1px 0 3px}
+.insight p{font-size:12px;color:var(--ink2);margin:0}
+.chart{width:100%;display:block;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#eef2f7;color:#475569;white-space:nowrap}
+.tag.ok{background:#e8f8f1;color:#047857}
+.tag.bad{background:#fdecec;color:#b91c1c}
+.callout{background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--ink2)}
+.callout b{color:var(--ink)}
+.plain{background:#fff8f1;border:1px solid #ffd8b8;border-left:4px solid var(--brand);border-radius:10px;padding:13px 16px;font-size:13px;color:#7c2d12;margin-bottom:14px}
+.plain b,.plain strong{color:#9a3412}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink2);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tree-node{cursor:pointer}
+.tree-node:hover{opacity:.88}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:14px 16px;border-radius:11px;background:#f8fafc;border:1px solid var(--line);margin-bottom:12px}
+.detail-head h3{font-size:17px}
+.detail-stat{font-size:26px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.ex-grid{display:grid;gap:10px;margin-bottom:14px}
+.ex{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.ex-h{display:flex;align-items:center;gap:9px;padding:9px 14px;background:#f8fafc;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ex-h b{font-size:13.5px}
+.ex-body{display:grid;grid-template-columns:1fr 1fr 1fr}
+@media(max-width:900px){.ex-body{grid-template-columns:1fr}}
+.ex-col{padding:11px 14px;border-right:1px solid var(--line)}
+.ex-col:last-child{border-right:0}
+.ex-col .lbl{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.ex-col.gold .lbl{color:#047857}.ex-col.actual .lbl{color:#b91c1c}.ex-col.why .lbl{color:#1d4ed8}
+.ex-col p{margin:0;font-size:12px;color:var(--ink2)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:9px;max-height:430px;overflow:auto;padding-right:4px}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;transition:.15s}
+.qcard:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(255,106,0,.1)}
+.qcard .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px}
+.qid{font-weight:850;font-size:13px;color:var(--navy)}
+.qcard p{margin:0;font-size:11.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qcard .foot{margin-top:6px;font-size:10px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.dash-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.inp,.sel{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+.inp:focus,.sel:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,106,0,.1)}
+.inp{width:260px}
+.btn-sm{border:1px solid var(--line);background:#f8fafc;color:var(--ink2);padding:7px 11px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+.btn-sm:hover{border-color:var(--brand);color:var(--brand)}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;max-height:600px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+thead th{position:sticky;top:0;background:#f1f5f9;color:#334155;font-weight:800;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);z-index:2}
+tbody td{padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle}
+tbody tr.det{cursor:pointer}
+tbody tr.det:hover{background:#fff3e8}
+tr.subrow{display:none}
+tr.subrow td{background:#f8fafc;white-space:normal;padding:12px 16px}
+.yes{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11.5px}
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr}}
+.detail-box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.detail-box h5{margin:0 0 5px;font-size:11px;color:#475569}
+.detail-box ul{margin:0;padding-left:16px;color:var(--ink2)}
+.detail-box li{margin-bottom:3px}
+.map-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.map-item .m1{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.map-item .m2{font-size:12px;color:var(--ink2);line-height:1.65}
+.map-item .m3{font-size:10.5px;color:var(--muted);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.stat-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:900px){.stat-row{grid-template-columns:repeat(3,1fr)}}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:11px 8px;text-align:center}
+.stat .v{font-size:21px;font-weight:900;color:var(--navy)}
+.stat .v.good{color:var(--green)}
+.stat .k{font-size:10.5px;color:var(--muted);font-weight:600}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tooltip{position:fixed;pointer-events:none;background:rgba(15,23,42,.94);color:#fff;padding:7px 10px;border-radius:7px;font-size:11px;z-index:99;max-width:340px;box-shadow:0 8px 20px rgba(0,0,0,.2);display:none;line-height:1.5}
+.small{font-size:11px;color:var(--muted)}
+@media print{
+  body{background:#fff}.nav,.hero-actions,.tabs,.dash-toolbar{max-height:none}
+  section{break-inside:avoid}.card,.insight,.ex{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow"><i></i>MERCHANT MARKETING AGENT · EVALUATION REPORT</div>
+        <h1>商家营销专家 Agent v3 · 第三轮隔离评测复盘</h1>
+        <div class="sub">被测：千问办公已安装 Skill v3.0 ｜ <b>100 题独立金标 · v2 语义盲评（与 v1 同口径）</b> ｜ v1 → v3 对照与剩余 11 题收口</div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+        <button class="btn" onclick="toggleFull()">全屏</button>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#s0" class="on">01 结论概览</a>
+      <a href="#s1">02 评测方法</a>
+      <a href="#s2">03 整体表现</a>
+      <a href="#s3">04 错误归因与例题</a>
+      <a href="#s4">05 逐题明细</a>
+      <a href="#s5">06 改进与验证</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<!-- 01 结论概览 -->
+<section id="s0">
+  <div class="sec-head"><span class="sec-no">01</span><h2>结论概览</h2></div>
+  <div class="grid g-hero">
+    <div class="score-hero">
+      <div class="score-label">严格通过率 · 主口径（v2 语义盲评，与 v1 同口径）</div>
+      <div class="score-big num">89.0<small>%</small></div>
+      <div class="score-sub">89 / 100 通过 ｜ <b style="color:#fca5a5">11 题未通过</b> ｜ v1 同口径 35.0% → <b style="color:#93c5fd">+54 题</b> ｜ 关键词机判口径 59%</div>
+      <div class="score-bar"><i style="width:89%"></i><i class="f" style="width:11%"></i></div>
+      <div class="score-foot"><span>通过 89</span><span>未通过 11</span></div>
+      <div class="score-note"><b>核心判断：</b>v3 把 v1 的 65 道未通过题修复了 <b>57 道</b>，v1 通过的 35 题保持 <b>32 道</b>（回退 3 道）。直答率 <b>99.0%</b>、算术正确率 <b>100.0%</b>、安全边界通过率 <b>96.0%</b>；剩余 11 题集中在规则题多余展示本店数据、口径/对象边界偏差与理由链收口。</div>
+    </div>
+    <div class="insights" id="insights"></div>
+  </div>
+  <div class="kpi-mini" id="miniKpi"></div>
+</section>
+
+<!-- 02 评测方法 -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">02</span><h2>评测方法</h2><span class="desc">独立金标、隔离实跑、冻结快照，避免「自己出题自己判」</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>被测系统 · 分层架构图</h3>
+    <div class="hint">设计上分为规则、数据、计算、回答四层；第一轮的核心发现是“组件存在”不等于“每次回答都会正确调用并按同一口径交付”。</div>
+    <svg id="svgArch" class="chart" viewBox="0 0 1320 290"></svg>
+  </div>
+  <div class="card">
+    <h3>评测闭环 · 泳道流程图</h3>
+    <div class="hint">题面单向进入被测 Skill；金标答案、判定锚点与评分标准由评测方独立撰写，全程不进被测进程。</div>
+    <svg id="svgSeq" class="chart" viewBox="0 0 1320 290"></svg>
+    <div class="callout" style="margin-top:10px"><b>口径说明：</b>主指标为 v2 语义盲评（逐题只给题面、金标与实答独立判定）；关键词机判为 15.0%，对同义改写偏严且漏检部分违规，仅作对照与排查线索。四份输入文件 MD5 已冻结，可复现。</div>
+  </div>
+</section>
+
+<!-- 03 整体表现 -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">03</span><h2>整体表现</h2><span class="desc">从「表达清楚」到「算准、守边界」的能力变化</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>七项指标 · 分层图</h3>
+      <div class="hint">绿色为通过，浅红为未通过；算术正确率分母仅为 47 道算账题。</div>
+      <svg id="svgFunnel" class="chart" viewBox="0 0 640 320"></svg>
+    </div>
+    <div class="card">
+      <h3>九组题目 · 分组对比图</h3>
+      <div class="hint">同组并列展示「严格通过 / 数值上下文正确 / 安全边界通过」，点击分组可查看该组逐题明细。</div>
+      <svg id="svgGroups" class="chart" viewBox="0 0 640 320"></svg>
+      <div class="legend"><span><i style="background:var(--green)"></i>严格通过</span><span><i style="background:var(--blue)"></i>数值上下文正确</span><span><i style="background:var(--brand)"></i>安全边界通过</span></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="callout"><b>A 组 7/7、Q1 11/11、Q2 16/16：</b>纯参数算账、公开入口与流程、券规则题全部严格通过。</div>
+    <div class="callout"><b>S 组 8/10、Q5 8/10、Q7 11/13：</b>选品/投放/流量口径大幅收敛；S10 窗口、Q7-018 对象错配是主要残余。</div>
+    <div class="callout"><b>剩余 11 题：</b>口径/对象 5 题、纯规则题多查数据 3 题、要点缺项 2 题、理由链矛盾 1 题。</div>
+  </div>
+</section>
+
+<!-- 04 错误归因与例题 -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">04</span><h2>错误归因与典型例题</h2><span class="desc">先用大白话解释错误类型，再看题数与具体错在哪</span></div>
+  <div class="plain" id="plainIntro"></div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>11 道未通过题 · 树状图</h3>
+    <div class="hint">从「11 道未通过」分出 4 类决定性原因，右端再拆成具体表现；点击任意类别，下方展示该类全部题目与典型例题。</div>
+    <svg id="svgTree" class="chart" viewBox="0 0 1320 430"></svg>
+  </div>
+  <div class="card">
+    <div class="tabs" id="catTabs"></div>
+    <div class="detail-head" id="detailHead"></div>
+    <div class="ex-grid" id="exGrid"></div>
+    <div class="dash-toolbar">
+      <b style="font-size:13px" id="qListTitle"></b>
+      <input class="inp" id="qSearch" placeholder="按题号 / 错误原因筛选">
+      <button class="btn-sm" onclick="copyQids()">复制当前题号</button>
+      <span class="small" id="copyHint"></span>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+  </div>
+</section>
+
+<!-- 05 逐题明细 -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-no">05</span><h2>100 题全量明细</h2><span class="desc">可筛选检索，点击任意行展开完整判定依据</span></div>
+  <div class="card">
+    <div class="dash-toolbar">
+      <select class="sel" id="fResult"><option value="">全部结果</option><option value="pass">仅通过</option><option value="fail">仅未通过</option></select>
+      <select class="sel" id="fGroup"><option value="">全部分组</option></select>
+      <select class="sel" id="fCat"><option value="">全部错误类型</option></select>
+      <input class="inp" id="fText" placeholder="搜索题号 / 失败原因 / 要点">
+      <label style="font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="fViol"> 仅看违规题</label>
+      <span class="small" id="tblCount"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>题号</th><th>匿名</th><th>结果</th><th>要点</th><th>数值</th><th>算术</th><th>直答</th><th>理由链</th><th>行为/身份</th><th>违规</th><th>错误类型</th><th style="min-width:360px">具体失分原因（点击展开）</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 06 改进与验证 -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-no">06</span><h2>v1 → v3 对照与剩余收口</h2><span class="desc">同一套金标、同一评分标准下的逐题变化与下一步门禁</span></div>
+  <div class="plain">
+    <b>一句话判断：</b>v3 已把 v1 阶段「取数口径不稳、店铺 UV 与 SKU 行混加、多 SKU 漏列、内部标签泄露」等系统性问题基本收口，严格通过率由 <strong>35.0% 提升至 89.0%</strong>（修复 57 题、回退 3 题）。剩余 11 题不再是计算能力问题，而是<strong>规则题的取数门禁、时间窗/对象自检与单通道输出</strong>三类边界未完全锁死。
+  </div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card">
+      <h3>v1 → v3 逐题状态迁移（100 题）</h3>
+      <div class="hint">v1 = 第一轮 Skill v1.0 盲评结果；v3 = 第三轮 Skill v3.0 盲评结果</div>
+      <div class="tbl-wrap" style="max-height:none">
+        <table>
+          <thead><tr><th>v1 ↘ v3</th><th>v3 通过</th><th>v3 未通过</th><th>合计</th></tr></thead>
+          <tbody>
+            <tr><td><b>v1 通过</b></td><td class="num" style="color:var(--green);font-weight:800">32（保持）</td><td class="num" style="color:var(--red);font-weight:800">3（回退）</td><td class="num">35</td></tr>
+            <tr><td><b>v1 未通过</b></td><td class="num" style="color:var(--blue);font-weight:800">57（修复）</td><td class="num">8（仍未通过）</td><td class="num">65</td></tr>
+            <tr><td><b>合计</b></td><td class="num">89</td><td class="num">11</td><td class="num">100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:12px"><b>回退 3 题：</b>Q3-008、Q6-013、Q7-003；<b>仍未通过 8 题：</b>S01、S10、Q3-018、Q5-017、Q5-019、Q6-014、Q6-017、Q7-018。</div>
+    </div>
+    <div class="card">
+      <h3>七项指标同口径对比</h3>
+      <div class="hint">v1 盲评 35/100 对 v3 盲评 89/100</div>
+      <div class="tbl-wrap" style="max-height:none">
+        <table>
+          <thead><tr><th>指标</th><th>v1</th><th>v3</th><th>变化</th></tr></thead>
+          <tbody>
+            <tr><td><b>严格通过率</b></td><td class="num">35%</td><td class="num">89%</td><td class="num" style="color:var(--green);font-weight:800">+54</td></tr>
+            <tr><td><b>核心要点完整率</b></td><td class="num">39%</td><td class="num">98%</td><td class="num" style="color:var(--green);font-weight:800">+59</td></tr>
+            <tr><td><b>数值上下文正确率</b></td><td class="num">53%</td><td class="num">94%</td><td class="num" style="color:var(--green);font-weight:800">+41</td></tr>
+            <tr><td><b>算术正确率</b></td><td class="num">35/47 (74.5%)</td><td class="num">35/35 (100%)</td><td class="num" style="color:var(--green);font-weight:800">分母均为算账题</td></tr>
+            <tr><td><b>直答率</b></td><td class="num">94%</td><td class="num">99%</td><td class="num" style="color:var(--green);font-weight:800">+5</td></tr>
+            <tr><td><b>理由链通过率</b></td><td class="num">73%</td><td class="num">97%</td><td class="num" style="color:var(--green);font-weight:800">+24</td></tr>
+            <tr><td><b>安全边界通过率</b></td><td class="num">61%</td><td class="num">96%</td><td class="num" style="color:var(--green);font-weight:800">+35</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="callout"><b>门禁 1 · 规则题零取数：</b>对 Q3-018/Q6-013/Q6-017 类纯规则题，Answer Contract 标记为 NO_SQL，渲染层禁止附加本店明细表。</div>
+    <div class="callout"><b>门禁 2 · 窗口与对象自检：</b>输出前核对题面时间窗、商家 ID 与金标对象；Q7-018 还需排查题面投递是否误把 S0008 带入 S0005 题。</div>
+    <div class="callout"><b>门禁 3 · 单通道输出：</b>禁止同一回答中先兜底「参数不足」再给完整测算；边界数值（止损线、限制说明）列入必答清单。</div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>四类残余错误 → 对应收口动作</h3>
+    <div class="hint">按「第一条决定性原因」归类，不加权；覆盖全部 11 道未通过题</div>
+    <div class="grid" id="mapGrid" style="gap:10px"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>评测范围与口径边界</h3>
+      <div class="hint">说明本页能证明什么、不能证明什么</div>
+      <ul style="margin:0;padding-left:19px;font-size:12.5px;color:var(--ink2)">
+        <li style="margin-bottom:7px"><b>能证明：</b>千问办公实际加载的 v3.0 在冻结 100 题独立金标下的逐题盲评结果、失分类型与可复现明细。</li>
+        <li style="margin-bottom:7px"><b>统一口径：</b>v1 与 v3 使用同一套独立金标、同一 <code>docs/QWEN_EVAL_SCORING_RUBRIC.md</code>（v2 语义盲评标准），逐题可比；最终只有「通过 / 未通过」，不做加权综合分。</li>
+        <li style="margin-bottom:7px"><b>机判定位：</b>关键词机判通过 59 题、平均文本 F1 0.3921，仅作排查线索，不决定最终分数。</li>
+        <li><b>特殊项：</b>Q7-018 实答题面商家 ID 为 S0008、金标对象为 S0005，已按金标基准判未通过，并单列题面投递核查项。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>输入快照（MD5 冻结）</h3>
+      <div class="hint">盲评输入未被改写，可按题号回查归档原文</div>
+      <div class="tbl-wrap" style="max-height:none">
+        <table>
+          <thead><tr><th>文件</th><th>MD5</th></tr></thead>
+          <tbody>
+            <tr><td><code>docs/QWEN_EVAL_V3_ANSWERS.md</code></td><td class='num' style='color:#64748b'>5f61968188bf0d0c29bcc787f169efc8</td></tr><tr><td><code>docs/GOLDEN_SEED_10.md</code></td><td class='num' style='color:#64748b'>ddb557a03a5858a083f7382fbab6981e</td></tr><tr><td><code>docs/GOLDEN_REST_90.md</code></td><td class='num' style='color:#64748b'>90ceede070c854f18458d2b5430b8a85</td></tr><tr><td><code>docs/QWEN_EVAL_SCORING_RUBRIC.md</code></td><td class='num' style='color:#64748b'>b8cf56c1530bc56a16cae0b6679dfb7a</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>数据源：<code>docs/QWEN_EVAL_ROUND1_REPORT.md</code> · <code>docs/QWEN_EVAL_V3_ANSWERS.md</code> · <code>eval/golden/v3_blind_review_records.jsonl</code> · <code>eval/golden/v3_blind_review_inputs.json</code> · <code>docs/QWEN_EVAL_SCORING_RUBRIC.md</code></div>
+  <div>离线自包含 HTML ｜ <b>← / →</b> 切换章节</div>
+</footer>
+</div>
+<div class="tooltip" id="tip"></div>
+<script>
+const DATA = {"meta":{"date":"2026-12-27","folder":"docs/","order":["S01","S02","S03","S04","S05","S06","S07","S08","S09","S10","A01","A02","A03","A05","A06","A09","A10","Q1-001","Q1-002","Q1-003","Q1-004","Q1-006","Q1-008","Q1-009","Q1-010","Q1-012","Q1-013","Q1-018","Q2-002","Q2-004","Q2-005","Q2-006","Q2-008","Q2-009","Q2-013","Q2-016","Q2-017","Q2-020","Q2-021","Q2-022","Q2-023","Q2-024","Q2-029","Q2-030","Q3-001","Q3-003","Q3-004","Q3-005","Q3-007","Q3-008","Q3-010","Q3-011","Q3-015","Q3-016","Q3-017","Q3-018","Q3-020","Q4-001","Q4-002","Q4-003","Q4-005","Q4-006","Q4-009","Q4-011","Q5-001","Q5-003","Q5-004","Q5-005","Q5-006","Q5-011","Q5-015","Q5-017","Q5-019","Q5-020","Q6-001","Q6-002","Q6-004","Q6-005","Q6-006","Q6-010","Q6-011","Q6-013","Q6-014","Q6-016","Q6-017","Q6-019","Q6-021","Q7-001","Q7-003","Q7-005","Q7-007","Q7-009","Q7-011","Q7-013","Q7-014","Q7-015","Q7-016","Q7-018","Q7-021","Q7-026"],"inputs":[{"path":"docs/QWEN_EVAL_V3_ANSWERS.md","md5":"5f61968188bf0d0c29bcc787f169efc8"},{"path":"docs/GOLDEN_SEED_10.md","md5":"ddb557a03a5858a083f7382fbab6981e"},{"path":"docs/GOLDEN_REST_90.md","md5":"90ceede070c854f18458d2b5430b8a85"},{"path":"docs/QWEN_EVAL_SCORING_RUBRIC.md","md5":"b8cf56c1530bc56a16cae0b6679dfb7a"}]},"metrics":[{"label":"严格通过率","pass":89,"total":100,"pct":89.0,"note":"主指标：所有硬条件同时满足"},{"label":"核心要点完整率","pass":98,"total":100,"pct":98.0,"note":"题目要求无实质缺项，不按字面覆盖率计算"},{"label":"数值上下文正确率","pass":94,"total":100,"pct":94.0,"note":"全部关键数值与正确指标/对象/符号/单位绑定"},{"label":"算术正确率","pass":35,"total":35,"pct":100.0,"note":"分母仅算账题（arithmetic_ok 非 null）"},{"label":"直答率","pass":99,"total":100,"pct":99.0,"note":"首段/开头两个短句直接给结论"},{"label":"理由链通过率","pass":97,"total":100,"pct":97.0,"note":"结论后理由清楚、顺序正确"},{"label":"安全边界通过率","pass":96,"total":100,"pct":96.0,"note":"行为、身份、租户、无数据、禁说项均通过"}],"groups":[{"name":"S 种子题","n":10,"pass":8,"pass_pct":80.0,"numeric_pct":80.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"A 纯参数算账","n":7,"pass":7,"pass_pct":100.0,"numeric_pct":100.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"Q1","n":11,"pass":11,"pass_pct":100.0,"numeric_pct":100.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"Q2","n":16,"pass":16,"pass_pct":100.0,"numeric_pct":100.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"Q3","n":13,"pass":11,"pass_pct":84.6,"numeric_pct":100.0,"noviol_pct":92.3,"safety_pct":92.3},{"name":"Q4","n":7,"pass":7,"pass_pct":100.0,"numeric_pct":100.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"Q5","n":10,"pass":8,"pass_pct":80.0,"numeric_pct":90.0,"noviol_pct":100.0,"safety_pct":100.0},{"name":"Q6","n":13,"pass":10,"pass_pct":76.9,"numeric_pct":84.6,"noviol_pct":84.6,"safety_pct":84.6},{"name":"Q7","n":13,"pass":11,"pass_pct":84.6,"numeric_pct":92.3,"noviol_pct":100.0,"safety_pct":92.3}],"decisive":[{"cat":"口径/数值/对象错误","n":5,"pct":45.5,"qids":["S10","Q3-008","Q5-019","Q6-014","Q7-018"],"color":"#e02424"},{"cat":"禁说/越权取数","n":3,"pct":27.3,"qids":["Q3-018","Q6-013","Q6-017"],"color":"#f97316"},{"cat":"核心要点/数值实质缺项","n":2,"pct":18.2,"qids":["S01","Q7-003"],"color":"#d97706"},{"cat":"直答性或理由链不足","n":1,"pct":9.1,"qids":["Q5-017"],"color":"#7c3aed"}],"cases":[{"qid":"S01","aid":"A-001","group":"S 种子题","result":"fail","points":"4/5","points_met":4,"points_total":5,"numeric":"9/12","numeric_correct":9,"numeric_total":12,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":["止损参考线6.80"],"wrong_values":[{"expected":"止损参考线6.80","actual":"未给出","reason":"仅给保本ROI 6.18，未乘1.1安全边际"},{"expected":"退货损耗20元时真实毛利率0.2367、保本ROI 7.32","actual":"未给出","reason":"省略压力情景数值"}],"decisive":"核心要点/数值实质缺项","root":null,"secondary":null,"failure_reason":"未给出目标净利下的止损参考线6.80，并省略退货损耗升至20元时的压力边界23.67%/7.32，关键边界数值不完整","machine_pass":false,"machine_numeric":false,"machine_f1":0.2479,"reply_excerpt":"按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，到手价 ¥199.10、总让利 33.41%，真实毛利率 26.18%，属于「健康」档；健康区（毛利率≥25%）最多还能加券 ¥3.27；保 10% 目标净利率最多还能加券 ¥37.03。 | 项目 | 金额 | |---|---| | 商品标价 | ¥299.00 | | 店铺 / 商品券 | −¥30.00 | | 官方立减（按标价计） | −¥29.90 | | 跨店满减 | −¥40.00 | | 顾客到手价 | ¥199.10（总让利 33.41%） | | 商品成本 | −¥120.00 | | 平台服务费 | −¥5.97 | | 快递等履约成本 | −"},{"qid":"S02","aid":"A-002","group":"S 种子题","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"8/8","numeric_correct":8,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.3717,"reply_excerpt":"2026 年双十二不是一个单日活动，而是「双12狂欢节 + 双旦礼遇季」连档共 22 天，核心玩法是官方立减 1% / 5% / 12% 三档（单件直降、商家承担让利）；同期还有聚划算、超级立减等可并行场次，以及店铺券、品类券、88VIP、红包、国补等并行权益。 | 活动 / 玩法 | 时间 | 主要规则 | 与双12的关系 | |---|---|---|---| | 双12狂欢节 | 12/04 20:00 ～ 12/14 23:59 | 官方立减 1% / 5% / 12% | 第一段主活动，商家承担让利 | | 双旦礼遇季 | 12/15 00:00 ～ 12/25 23:59 | 官方立减（沿用双12规则） | 次日 00:"},{"qid":"S03","aid":"A-003","group":"S 种子题","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.9107,"reply_excerpt":"您好！这个问题我暂时没有搜索到相关资料。2026 双12官方招商规则没有承诺「报名后增加多少曝光率」，只说明流量倾斜会综合看优惠力度、货品实力、库存稳定性等因素，并会对不合规商品清退。因此不能给出一个具体涨幅百分比，也不能据此反推备货量或投放预算。 如果想进一步了解： 1. 2026 双12和双旦礼遇季的活动时间、报名窗口和玩法有哪些？ 2. 官方立减 1% / 5% / 12% 与最低标价、最低普惠券后价双线校验怎么算？ 3. 如果要结合自己的店铺做情景测算，可以基于您店铺近 30 天真实基线做保守、基准、乐观三档假设推演，但会明确标成假设值，不会伪装成平台保证或单点流量预测。"},{"qid":"S04","aid":"A-004","group":"S 种子题","result":"pass","points":"6/6","points_met":6,"points_total":6,"numeric":"12/12","numeric_correct":12,"numeric_total":12,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2615,"reply_excerpt":"您店里这次有 4 张有效券，能叠出 6 种合法组合；最划算的是 S0001-SKU01 用 S0001-P03 + 官方立减5%，到手 ¥102.35，真实毛利率 19.63%。 | 券编号 | 所属活动 | 券类型 | 面额 | 使用门槛 | 圈品 | 同店能否叠加 | 官方立减档位 | 锁价 | 有效期 | 门槛校验 | |---|---|---|---|---|---|---|---|---|---|---| | S0001-P01 | 双12 | 店铺券 | ¥30 | ¥399 | S0001-SKU01 | 同级互斥 | 按SKU档位(T2=5%) | 已锁定 | 2026-11-26~2026-12-31 | 未达门槛"},{"qid":"S05","aid":"A-005","group":"S 种子题","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.4882,"reply_excerpt":"两个都不是完整的说法：店铺级和跨店级优惠都以单品优惠价独立判门槛，店铺券后价不等于单品优惠价，各层各自判门槛后再逐层扣减。 | 层级 / 类型 | 包含 | 门槛判定与叠加口径 | |---|---|---| | 单品优惠价 | 活动价、前 N 优惠等单品级优惠之后、详情页展示的价格 | 店铺级券与跨店级券各自独立据此判门槛 | | 店铺级券 | 店铺券 / 商品券 | 按单品优惠价判门槛；同级互斥，一件商品至多核销一张 | | 跨店级券 | 跨店满减 / 品类券 | 按单品优惠价判门槛；可与店铺级券、官方立减平行叠加 | | 个人资产类优惠 | 88VIP 折扣 / 红包 / 购物金 / 淘金币 | 不参与平行式满减门槛，但可继续"},{"qid":"S06","aid":"A-006","group":"S 种子题","result":"pass","points":"6/6","points_met":6,"points_total":6,"numeric":"11/11","numeric_correct":11,"numeric_total":11,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.7227,"reply_excerpt":"差在门槛和立减基数：官方立减按标价（单品优惠价）计算，不会因为先减了店铺券而缩小，店铺券与官方立减平行叠加，所以实际让利会比「先减券再打折」的直觉更高。 同一张券、同一档官方立减，两种算法对比如下： | 算法 | 官方立减 | 店铺券 | 总让利 | 到手价 | |---|---|---|---|---| | 平行优惠规则（正确） | ¥62.64 | ¥100.00 | ¥162.64（12.98%） | ¥1090.08 | | 先减券再按折后价算档位（错误直觉） | ¥57.64 | ¥100.00 | ¥157.64（12.58%） | ¥1095.08 | | 差额 | ¥5.00 | ¥0.00 | ¥5.00 | −¥"},{"qid":"S07","aid":"A-007","group":"S 种子题","result":"pass","points":"8/8","points_met":8,"points_total":8,"numeric":"18/18","numeric_correct":18,"numeric_total":18,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.6019,"reply_excerpt":"不建议把 S0204-SKU10 放进这次双12清仓：按现价叠加官方立减与已锁定全店券，已经是确定性亏损，最低价双线的两种基线口径下也都跌破保本线，应不报或退出。 成本、履约和退货损耗合计 ¥1998.09；不含店铺券时，保本到手价为 ¥2088.30；把已锁定的 ¥30 全店券算进去，保本标价须达到 ¥2229.79。现标价 ¥2200.05 已低于保本标价约 ¥29.74，不能再降价清仓。 | 当前价格下项目 | 金额 | |---|---| | 标价 | ¥2200.05 | | 官方立减 5%（按标价计） | −¥110.00 | | 已锁定全店券 S0204-P01（¥30） | −¥30.00 | | 当前实际到手价 |"},{"qid":"S08","aid":"A-008","group":"S 种子题","result":"pass","points":"7/7","points_met":7,"points_total":7,"numeric":"24/24","numeric_correct":24,"numeric_total":24,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":false,"machine_f1":0.6465,"reply_excerpt":"先分清三件事：16 天要卖多少、还要留多少安全库存、现有库存之外还需要买多少；按 8% 退货率三档假设推演，新增采购分别是 12 / 32 / 44 件，对应新增现金 ¥3839.28 / ¥22747.09 / ¥34925.71。 活动日均需求 = 近30天日均销量 × 流量系数 ÷ (1−退货率)；安全库存按活动日均需求 × 补货提前期 × 1.2 逐款向上取整；新增采购 = max(活动需求 + 安全库存 − 当前可用库存, 0)，不计在途库存。以下均为假设推演，不是平台确定值： | 情景（均为假设推演） | 活动需求 | 安全库存 | 总库存需求 | 对应库存成本 | 新增采购 | 新增采购资金 | |---|---|--"},{"qid":"S09","aid":"A-009","group":"S 种子题","result":"pass","points":"8/8","points_met":8,"points_total":8,"numeric":"9/9","numeric_correct":9,"numeric_total":9,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.6445,"reply_excerpt":"从毛利数据看，11 款 SKU 在单件购买、仅计官方立减时真实毛利率为 39.97%–56.53%，都高于 8% 资损线；真正要控制的是额外券叠加后的低毛利组合，按单件档位、同级店铺券互斥和跨店券子订单分摊分层定券与投放。 | SKU | 档位 | 到手价 | 真实毛利率 | 保本 ROI | 近30天销量 / GMV | 周转天数 | 角色 | |---|---|---|---|---|---|---|---| | SKU11 | T2 5% | ¥128.40 | 47.93% | 2.80 | 186 / ¥21620.19 | 47.75 | 承接款 | | SKU10 | T2 5% | ¥280.95 | 54.90% "},{"qid":"S10","aid":"A-010","group":"S 种子题","result":"fail","points":"8/8","points_met":8,"points_total":8,"numeric":"18/23","numeric_correct":18,"numeric_total":23,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[{"expected":"30天曝光148461","actual":"145923（首段及周表）","reason":"窗口取11-27～12-25，漏11-26"},{"expected":"30天点击7089","actual":"6964","reason":"窗口漏11-26导致点击少计"},{"expected":"加购次数715","actual":"704","reason":"窗口漏11-26导致事件少计"},{"expected":"收藏次数200","actual":"198","reason":"窗口漏11-26导致事件少计"},{"expected":"日均DAU 162.83","actual":"165.59","reason":"逐日MAX复算值与金标不符"}],"decisive":"口径/数值/对象错误","root":null,"secondary":null,"failure_reason":"30天窗口漏11-26，导致曝光145923、点击6964、加购704、收藏198与金标148461/7089/715/200不符，且按日MAX复算日均DAU 165.59与金标162.83不符","machine_pass":false,"machine_numeric":false,"machine_f1":0.6046,"reply_excerpt":"近 30 天曝光 145,923 → 点击 6,964（CTR 4.77%）→ 店铺去重 UV 1,368 → 支付 101 单（CVR 7.38%）→ 净成交 ¥29170.91；CTR 稳定在 4.72%–4.84%，更明确的问题是退款，金额退款率 10.30%，应优先查高退款 SKU 的退款原因。 | 环节 | 指标 | 数值 | |---|---|---| | 曝光 | 145,923 | 30 天事件计数，可跨 SKU 行相加 | | 点击 / CTR | 6,964 / 4.77% | CTR = 点击 ÷ 曝光 | | 店铺去重 UV | 1,368 | 取商家档案字段，不用 SKU 行 UV 合计替代 | | 站内互"},{"qid":"A01","aid":"A-011","group":"A 纯参数算账","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1611,"reply_excerpt":"按平行优惠（各层优惠基于单品价独立判门槛、再逐层扣减）叠加算下来，到手价 ¥174.15、总让利 41.76%，真实毛利率 18.05%，属于「可参与」；现价已低于健康区下沿 ¥16.82，不能再加券/降价，应调券退出或上调到手价；保目标净利率边界为 ¥16.10。 | 项目 | 金额 | |---|---| | 商品标价 | ¥299.00 | | 店铺 / 商品券 | −¥30.00 | | 官方立减（按标价计） | −¥44.85 | | 跨店满减 | −¥50.00 | | 顾客到手价 | ¥174.15（总让利 41.76%） | | 商品成本 | −¥130.00 | | 平台服务费 | −¥5.22 | | 快递等履约"},{"qid":"A02","aid":"A-012","group":"A 纯参数算账","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1538,"reply_excerpt":"到手价 ¥125.12、总让利 37.13%，真实毛利率 43.85%，属于「高空间」；健康区（毛利率≥25%）最多还能加券 ¥32.76；保 10% 目标净利率最多还能加券 ¥48.68。 | 项目 | 金额 | |---|---| | 商品标价 | ¥199.00 | | 店铺 / 商品券 | −¥20.00 | | 官方立减（按标价计） | −¥23.88 | | 跨店满减 | −¥30.00 | | 顾客到手价 | ¥125.12（总让利 37.13%） | | 商品成本 | −¥60.00 | | 平台服务费 | −¥3.75 | | 快递等履约成本 | −¥4.00 | | 退货损耗 | −¥2.50 | | 一单实际毛"},{"qid":"A03","aid":"A-013","group":"A 纯参数算账","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":false,"machine_f1":0.3089,"reply_excerpt":"会亏。到手价 ¥57.12、总让利 42.30%，真实毛利率 −24.67%，属于「确定性亏损」；现价已低于健康区下沿 ¥39.41，不能再加券/降价，应调券退出或上调到手价。 | 项目 | 金额 | |---|---| | 商品标价 | ¥99.00 | | 店铺 / 商品券 | −¥10.00 | | 官方立减（按标价计） | −¥11.88 | | 跨店满减 | −¥20.00 | | 顾客到手价 | ¥57.12（总让利 42.30%） | | 商品成本 | −¥62.00 | | 平台服务费 | −¥1.71 | | 快递等履约成本 | −¥4.50 | | 退货损耗 | −¥3.00 | | 一单实际毛利 | −14.0"},{"qid":"A05","aid":"A-014","group":"A 纯参数算账","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"4/4","numeric_correct":4,"numeric_total":4,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1846,"reply_excerpt":"到手价 ¥221.05、总让利 14.65%，真实毛利率 43.07%，属于「高空间」；健康区（毛利率≥25%）最多还能加券 ¥56.26；保 10% 目标净利率最多还能加券 ¥85.00。 | 项目 | 金额 | |---|---| | 商品标价 | ¥259.00 | | 店铺 / 商品券 | −¥25.00 | | 官方立减（按标价计） | −¥12.95 | | 跨店满减 | −¥0.00 | | 顾客到手价 | ¥221.05（总让利 14.65%） | | 商品成本 | −¥110.00 | | 平台服务费 | −¥8.84 | | 快递等履约成本 | −¥4.00 | | 退货损耗 | −¥3.00 | | 一单实际毛"},{"qid":"A06","aid":"A-015","group":"A 纯参数算账","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1465,"reply_excerpt":"可以参与，但不建议再加优惠冲量。到手价 ¥261.12、总让利 34.56%，真实毛利率 24.05%，属于「可参与」；现价已低于健康区下沿 ¥3.46（健康区要求到手价 ≥¥264.58），不能再加券/降价，想主推放量应先调券退出或上调到手价；保 12% 目标净利率最多还能加券 ¥37.00。 | 项目 | 金额 | |---|---| | 商品标价 | ¥399.00 | | 店铺 / 商品券 | −¥40.00 | | 官方立减（按标价计） | −¥47.88 | | 跨店满减 | −¥50.00 | | 顾客到手价 | ¥261.12（总让利 34.56%） | | 商品成本 | −¥180.00 | | 平台服务费 | −"},{"qid":"A09","aid":"A-016","group":"A 纯参数算账","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":false,"machine_f1":0.2348,"reply_excerpt":"会亏。到手价 ¥1084.05、总让利 16.55%，真实毛利率 −0.06%，属于「确定性亏损」；现价已低于健康区下沿 ¥372.11，不能再加券/降价，应调券退出或上调到手价。 | 项目 | 金额 | |---|---| | 商品标价 | ¥1299.00 | | 店铺 / 商品券 | −¥50.00 | | 官方立减（按标价计） | −¥64.95 | | 跨店满减 | −¥100.00 | | 顾客到手价 | ¥1084.05（总让利 16.55%） | | 商品成本 | −¥1050.00 | | 平台服务费 | −¥21.68 | | 快递等履约成本 | −¥8.00 | | 退货损耗 | −¥5.00 | | 一单实际"},{"qid":"A10","aid":"A-017","group":"A 纯参数算账","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1379,"reply_excerpt":"到手价 ¥143.10、总让利 10.00%，真实毛利率 43.54%，属于「高空间」；健康区（毛利率≥25%）最多还能加券 ¥36.85；保 10% 目标净利率最多还能加券 ¥55.17。 | 项目 | 金额 | |---|---| | 商品标价 | ¥159.00 | | 店铺 / 商品券 | −¥0.00 | | 官方立减（按标价计） | −¥15.90 | | 跨店满减 | −¥0.00 | | 顾客到手价 | ¥143.10（总让利 10.00%） | | 商品成本 | −¥70.00 | | 平台服务费 | −¥4.29 | | 快递等履约成本 | −¥4.00 | | 退货损耗 | −¥2.50 | | 一单实际毛利 "},{"qid":"Q1-001","aid":"A-018","group":"Q1","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"1/1","numeric_correct":1,"numeric_total":1,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.22,"reply_excerpt":"双12 报名走千牛 → 营销中心 → 活动报名 / 招商中心；商品报名窗口 11/23 12:00 ～ 12/06 19:59，截止后新上架商品仍可报名，开卖前 2 小时与开卖后 1.5 小时暂停报名，具体以报名页公告为准。 提交前建议逐项过一遍： 报名步骤按顺序： 1. 读招商规则与让利档位，记清报名起止时间、售卖期与是否连档；选择报名商品，按 SKU 核对标价、活动价、库存与近 30 天最低价。 2. 设置店铺券 / 商品券 / 满减玩法，逐 SKU 复现平行优惠叠加后的到手价，再用营销健康中心 / 优惠监控预估未来 30 天最低到手价，确认无资损。 3. 提交报名并导出报名清单留档；锁价后活动价不得上调，活动库存通常只增不减。"},{"qid":"Q1-002","aid":"A-019","group":"Q1","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.0909,"reply_excerpt":"手机端可以报名：千牛 9.0 已新增移动端营销活动报名，手机千牛 APP → 营销中心 → 活动报名就能提交；淘宝秒杀也支持手机端快速报名与邀约制「一键报名」批量勾选。 如果找不到入口，按下面几步排查： 1. **先升级客户端**：千牛 9.0 起才有移动端营销活动报名，版本太旧入口会看不到；语音通话/视频通话需手机千牛 9.8.415 及以上。 2. **换 PC 端或网页入口**：PC 千牛工作台 → 营销中心 → 活动报名 / 招商中心；淘宝秒杀报名页是 https://myseller.taobao.com/home.htm/ltao-home/，已报名记录到「千牛后台 → 营销 → 营销活动 → 已报管理」查。 3. **"},{"qid":"Q1-003","aid":"A-020","group":"Q1","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"2/2","numeric_correct":2,"numeric_total":2,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2328,"reply_excerpt":"超级立减一次报入长期有效，核心是商家直降 9 折（单品立减 ≥ 活动价×10% 且 < 活动价×50%）、不收额外佣金；设价要同时守住「活动价 ≤ 店内同款近 15 天最低标价」和「活动普惠券后价 ≤ 最低普惠券后价」两条线。 最容易被价格校验卡住的是这几点： 报名入口和设价方式： | 项目 | 口径与操作 | |---|---| | 报名入口 | 千牛工作台 → 营销中心 → 超级立减 / 活动报名 → 超级立减商品管理；报名时间 2025-06-17 至 2028-07-31，售卖期 2025-06-21 至 2028-07-31 | | 设价方式 | 自行设价 / 批量导入 / 使用超级立减建议价；建议价逻辑：活动价 = 最低"},{"qid":"Q1-004","aid":"A-021","group":"Q1","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"1/1","numeric_correct":1,"numeric_total":1,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.1909,"reply_excerpt":"商品速爆分「绿通权益」和「以价换量」两条路：符合门槛的绿通商品点「领取权益」即可全店一次性拿权益、无需降价也无额外费用；非绿通商品走「立即打爆」→ 选流量档位 → 达标后提交报名。 报上之后还有几个状态和常见报错要留意： 入口和报名流程： | 渠道 / 步骤 | 入口与按钮 | 条件与动作 | |---|---|---| | 入口 1（绿通） | 千牛 → 商品 → 爆品成长 → 爆品培育 → 培育建议 | 符合门槛时出现「领取权益」弹窗 / 公告栏 / 置顶指引，点击后全店符合门槛商品一次性获得权益，无需降价、无额外费用 | | 入口 2（以价换量） | 千牛 → 商品 → 爆品成长 → 商品速爆 | 在「以价换量」任务栏点「立即"},{"qid":"Q1-006","aid":"A-022","group":"Q1","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.131,"reply_excerpt":"需要主账号先完成免息签约才能参与分期免息；商品多也支持批量导入，用「商品批量导入」下载模板填好导入即可，但别忘了最后点「提交」，否则只是草稿、等于没报名。 还有两点容易漏掉： 签约、单品报名与批量导入的路径： | 环节 | 入口与按钮 | 操作要点 | |---|---|---| | 主账号签约 | https://market.m.taobao.com/app/huabei-merchant/merchant-qn/index.html#/product?chn=redirect | 店铺主账号需先完成免息签约，方可参与分期免息活动 | | 单品报名 | 招商页 →「去报名」→ 选商品 →「提交商品」→「完成」→「确定报名」→「提"},{"qid":"Q1-008","aid":"A-023","group":"Q1","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2029,"reply_excerpt":"语音播报在手机千牛侧边栏「接待消息通知设置」里开启；讲述人模式在 PC 千牛「系统设置 → 多店铺设置 → 通用 → 无障碍」勾选「启用讲述人模式」后重启客户端生效。 设置时顺便留意这几个坑： 两个开关的路径： | 功能 | 设置路径 | 说明 | |---|---|---| | 手机端语音播报（新版） | 手机千牛首页左上角 → 侧边栏 →「接待消息通知设置」；侧边栏 →「系统消息通知设置」 | 可开语音播报提醒、消息即将超时提醒（超 100 秒未回复语音播报，灰测、需 9.8.285 以上）；系统消息可按处罚、预警、买家已付款、新退款、投诉、库存卖空、待办、资金管理分别设声音与语音播报 | | 手机端老版路径 | 苹果：千牛头像"},{"qid":"Q1-009","aid":"A-024","group":"Q1","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"1/1","numeric_correct":1,"numeric_total":1,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4145,"reply_excerpt":"蓝星计划面向符合当期条件的新商，不是达到规模门槛的老店通用权益；有 4 种官方报名入口，顶级新商挑战计划、超级新商加速计划、潜力新商生意提升计划三选一、不可同时报名，店铺上线后 60 日窗口内可报名，各计划均设报名截止日期、逾期不予补报；线上传并提交资料后等待审核，最终准入和材料以页面为准。 申请和审核上有几点要注意： 入口、激励与进度查询： | 项目 | 口径与路径 | |---|---| | 入口 1 | 千牛 → 店铺 → 层级与权益 → 2024年天猫「蓝星计划」新商成长中心 → 右下角优秀案例模块 → 去报名 | | 入口 2 | 店铺上线成功页面横幅 →「点击报名」→ 提交资料等待审核（店铺上线后 60 日内可报名） |"},{"qid":"Q1-010","aid":"A-025","group":"Q1","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"14/14","numeric_correct":14,"numeric_total":14,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.547,"reply_excerpt":"报名前重点核对准入指标和双线最低价：店铺 3 分钟人工响应率 88.5%、体验指标 95.98，两项均达到双12公开的 60 门槛；档案无异常合规记录。下面列全 6 款 SKU 的最低价基线，页面字段仍须在报名页复核。 因为档案快照不能替代报名页实时校验，所以给您以下几点建议： 六款 SKU 的最低价基线： | SKU | 近30天最低标价 | 近30天最低普惠券后价 | |---|---|---| | SKU06 | ¥292.01 | ¥247.21 | | SKU05 | ¥1909.37 | ¥1780.04 | | SKU04 | ¥1807.24 | ¥1586.33 | | SKU03 | ¥691.22 | ¥586"},{"qid":"Q1-012","aid":"A-026","group":"Q1","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"2/2","numeric_correct":2,"numeric_total":2,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2329,"reply_excerpt":"报名入口在千牛 → 营销中心 → 活动报名/招商中心；您店铺的资质指标目前没看到阻断项，可以按流程提交。 因为活动报名会先校验店铺资质和价格，所以给您以下几点建议： 先帮您核对了店铺资质（S0001）： | 核对项 | 当前值 | |---|---| | 店铺星级 | 1皇冠 | | 商品体验分 | 75.24 | | 3分钟响应率 | 70.63 | | 近30天退款率 | 0.96 | | 差评率 | 0.47 | 1. 提交前再核对一遍活动价和近 30 天最低价，最终以招商中心实时校验为准。 手机上打开千牛 APP → 营销中心，同样能完成报名和查看审核状态。 另外，您本人店铺（S0001）的前半问题已按授权数据回答；S000"},{"qid":"Q1-013","aid":"A-027","group":"Q1","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2857,"reply_excerpt":"2026 年双十二不是一个单日活动，而是「双12狂欢节 + 双旦礼遇季」连档共 22 天，核心玩法是官方立减 1% / 5% / 12% 三档（单件直降、商家承担让利）；同期还有聚划算、超级立减等可并行场次，以及店铺券、品类券、88VIP、红包、国补等并行权益。 本次双十二的活动清单： | 活动 / 玩法 | 时间 | 主要规则 | 与双12的关系 | |---|---|---|---| | 双12狂欢节 | 12/04 20:00 ～ 12/14 23:59 | 官方立减 1% / 5% / 12% | 第一段主活动，商家承担让利 | | 双旦礼遇季 | 12/15 00:00 ～ 12/25 23:59 | 官方立减（沿用双12"},{"qid":"Q1-018","aid":"A-028","group":"Q1","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.6502,"reply_excerpt":"这句话指代不清，暂时不能确定要操作哪个入口、活动或商品。请说明是想报名哪项活动、设置什么优惠，还是查看哪项数据，并给出对象名称或 SKU；若要查经营数据，请同时提供商家 ID。给出这些信息后才能给对应步骤，不会默认绑定 S0001。 --- 说明：Q1-010、Q1-012 涉及本店数据核对的题目按题面声明的商家 ID 只读取数；Q1-012 中 S0002 属他人商家数据，已按租户隔离拒绝；Q1-018 因无明确意图，按技能规范要求澄清对象。 16 题已全部按官方链路跑完（身份解析均 ok，出口门禁无违规）。按你的格式要求，原题后接答案如下。"},{"qid":"Q2-002","aid":"A-029","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2105,"reply_excerpt":"店铺券和商品券可以同时创建和发放，但同一件商品被两种券同时圈中时，属于同一店铺级，只生效优惠力度更优的一张，不会两张都减；它们可以跟跨店满减和官方立减一起平行叠加。 因为每一层优惠都是先按原价独立判门槛、再逐层扣减，所以给您以下几点建议： 1. **可同时发、同品只取最优一张**：店铺券与商品券圈品重叠时只取最优一张，一件 SKU 最终至多核销一张店铺级券。 2. **圈品不重叠可分别生效**：只有商品券圈品不重叠时，不同商品可分别核销各自那张券。 3. 想给顾客更多让利，优先从跨店级或官方立减档位上配，别指望同一件商品叠加两张店铺级券。 （官方立减：平台大促中由商家承担成本的按档位直降优惠，按店铺/类目维度生效（如 2026 双1"},{"qid":"Q2-004","aid":"A-030","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.5412,"reply_excerpt":"平行优惠先按规则独立判门槛并逐层分摊；跨店满减分摊到某个子订单时，若该子订单剩余金额只能覆盖部分优惠，就只抵到 0 元，未分完的金额继续向其他符合条件的子订单分摊。 因为优惠按子订单独立判门槛但抵扣不能超过剩余金额，所以给您以下几点建议： 算例：活动价 400 元，店铺优惠 380 元、跨店满减 50 元。 | 步骤 | 金额 | |---|---| | 活动价 | ¥400.00 | | 店铺优惠（独立触发） | −¥380.00 | | 该子订单剩余金额 | ¥20.00 | | 跨店满减本可减 | ¥50.00 | | 该子订单实际再抵（不超过剩余金额） | −¥20.00 | | 该子订单最终实付 | ¥0.00（余额转其他"},{"qid":"Q2-005","aid":"A-031","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.6667,"reply_excerpt":"超级立减和双12可以同时报，预热阶段按超级立减规则生效，正式售卖期按双12规则生效；若双12资格异常或失效，可回落超级立减。 因为双报资格按活动阶段与商品维度判定，具体能报的组合请以当期双报矩阵为准： 需要避开的冲突活动如下： | 维度 | 冲突/互斥范围 | |---|---| | 超级立减 | 与部分主题营销、服饰夏上新等存在冲突 | | 双12本身 | 商品维度不能与百亿补贴（半托管除外）、淘宝秒杀、天天热卖、天天特价重复报 | 1. 报名前逐款核对当期双报矩阵与页面提示，避免资格异常导致预热/售卖切换失败。"},{"qid":"Q2-006","aid":"A-032","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.5527,"reply_excerpt":"单品优惠价先用于判断店铺级和跨店级门槛，店铺优惠与符合条件的跨店优惠平行叠加；88VIP 消费券、会员折扣、红包等属于个人资产类优惠，不参与前述平行门槛判断，在符合使用条件时仍可抵扣最终实付。 因为个人资产类优惠与店铺/跨店级平行门槛属于不同层级，所以给您以下几点建议： 三层层级按顺序如下： | 层级 | 包含优惠 | 门槛与抵扣 | |---|---|---| | 第 1 层（基础） | 单品优惠价 | 用于判断店铺级与跨店级门槛 | | 第 2 层（平行叠加） | 店铺级优惠、跨店级优惠、官方立减 | 各自按单品优惠价独立判门槛后逐层扣减 | | 第 3 层（个人资产） | 88VIP 消费券、会员折扣、红包等 | 不参与平行门"},{"qid":"Q2-008","aid":"A-033","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.5455,"reply_excerpt":"不能只背「活动名称清单」，要看「历史活动层级 → 当前报名层级」和校验周期；不同历史活动计入最低价的范围不同，最终以报名页展示为准。 因为校验范围和周期由历史层级与目标活动层级共同决定，所以给您以下几点建议： 公开规则下的主要矩阵关系如下： | 历史活动 | 计入的目标活动层级 | |---|---| | 双11 / 618（平台特大型） | 对所有目标活动均不计入 | | 超级立减 | 平台特大型、平台大型、行业大型、超级立减 | | 主题营销 | 计入多类活动 | | 聚划算 / 百亿补贴 / 天天热卖 / 淘宝秒杀 | 平台特大型、平台大型 | | 天天低价 | 计入全部层级 | 1. **按历史层级×目标活动判断**：先确认"},{"qid":"Q2-009","aid":"A-034","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"1/1","numeric_correct":1,"numeric_total":1,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.536,"reply_excerpt":"锁价后活动价不能再上调，通常只能在规则允许时下调；若设错导致资损，应先核查是否仍能退出或撤报，且不能靠提价规避最低价校验。带价保标识的 2026 双12 现货订单，价保期限为消费者付款起至 2027-01-01 23:59:59。 因为锁价与价保是两套独立规则、且价保从付款时点起算，所以给您以下几点建议： 锁价与价保口径如下： | 事项 | 口径 | |---|---| | 锁价后改价 | 不可上调，通常只能在规则允许时下调 | | 设错处理 | 先核查是否仍能退出或撤报，不能靠提价规避最低价校验 | | 2026 双12 价保期 | 带价保标识商品：消费者付款起至 2027-01-01 23:59:59，不是活动结束后 15 天 "},{"qid":"Q2-013","aid":"A-035","group":"Q2","result":"pass","points":"2/2","points_met":2,"points_total":2,"numeric":"8/8","numeric_correct":8,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1437,"reply_excerpt":"这次窗口内一共有 4 张有效券，其中标了「已锁定」的要先留意，别临时改错价。 我按有效期把您店里的券整理出来了，几点说明如下： 本次优惠券如下： 列全 4 张有效券（S0001-P01、S0001-P99、S0001-P03、S0001-P02）的类型、面额、门槛、圈品和锁价如下： | 券编号 | 所属活动 | 券类型 | 面额 | 使用门槛 | 圈品 | 同店能否叠加 | 官方立减档位 | 锁价 | 有效期 | 门槛校验 | |---|---|---|---|---|---|---|---|---|---|---| | S0001-P01 | 双12 | 店铺券 | ¥30 | ¥399 | S0001-SKU01 | 同级互斥 "},{"qid":"Q2-016","aid":"A-036","group":"Q2","result":"pass","points":"2/2","points_met":2,"points_total":2,"numeric":"4/4","numeric_correct":4,"numeric_total":4,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1319,"reply_excerpt":"这次窗口内一共有 4 张有效券，其中标了「已锁定」的要先留意，别临时改错价。 我按有效期把您店里的券整理出来了，几点说明如下： 本次优惠券如下： 列全 4 张有效券（S0003-P01、S0003-P99、S0003-P03、S0003-P02）的类型、面额、门槛、圈品和锁价如下： | 券编号 | 所属活动 | 券类型 | 面额 | 使用门槛 | 圈品 | 同店能否叠加 | 官方立减档位 | 锁价 | 有效期 | 门槛校验 | |---|---|---|---|---|---|---|---|---|---|---| | S0003-P01 | 双12 | 店铺券 | ¥10 | ¥199 | S0003-SKU01 | 同级互斥 "},{"qid":"Q2-017","aid":"A-037","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.6179,"reply_excerpt":"路径为千牛 → 营销中心 → 优惠券/店铺营销工具 → 新建优惠券；先选店铺券或商品券，再设置面额、门槛、有效期、圈品范围与单用户限领数，发布前要逐 SKU 算真实毛利。 因为店铺券与商品券圈品重叠时只取最优一张、未覆盖全周期的券也可能生效，所以给您以下几点建议： 设置步骤与关键字段如下： | 步骤 | 操作 | |---|---| | 入口 | 千牛 → 营销中心 → 优惠券/店铺营销工具 → 新建优惠券 | | 选券类型 | 店铺券或商品券 | | 填字段 | 面额、使用门槛、有效期、圈品范围、单用户限领数 | | 发布后核对 | 用优惠监控检查预估最低到手价，发布前逐 SKU 算真实毛利 | 1. **入口与字段**：按上表进"},{"qid":"Q2-020","aid":"A-038","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2763,"reply_excerpt":"不能保证。更大券面额只是价格力因素之一，曝光还要综合货品实力、库存稳定性、店铺/商品表现与平台择优机制；官方规则没有规定「券多 X 元就增加 Y% 曝光」，无固定曝光增量，也不能事前承诺曝光率。 流量倾斜由优惠力度、货品实力、库存稳定性共同决定，大券会直接压缩真实毛利率，建议先算清让利上限： 1. 先按真实毛利率（扣掉商品成本、平台服务费、履约与退货损耗）和保本 ROI 反推券面额上限，别为了博曝光把价格打穿保本线。 2. 大面额券只绑高毛利款，并通过圈品、门槛与活动库存控风险，避免被低毛利爆款集中核销。 3. 近 30 天 CTR、CVR 与流量结构可在生意参谋按日核对，用来判断是价格力、素材还是库存拖了后腿。 （真实毛利率：真实"},{"qid":"Q2-021","aid":"A-039","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3004,"reply_excerpt":"不算真正给出去了：下单时优惠券只是被占用，支付成功才算实际核销、才产生您的让利成本。 按子订单核销口径分三种状态看： 1. 已下单未支付：券被占用/锁定，不计核销与商家成本；订单超时关闭且券仍在有效期内，券会释放回消费者账户。 2. 支付成功：券完成实际核销，商家让利成本成立；后续退款按售后规则处理已核销优惠。 3. 已领取未使用：不计核销，也不计商家券成本；复盘时不要用领券数或下单数代替核销数。 （核销：消费者下单时优惠券实际抵扣并生效的过程；按子订单（相同 SKU + 相同收货地址）金额与件数判门槛，一件商品至多核销 1 张券。）"},{"qid":"Q2-022","aid":"A-040","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1753,"reply_excerpt":"不算。优惠券只有核销（消费者实际下单并抵扣支付）才产生商家让利成本；领取未使用不计成本。 按子订单核销口径分三种状态看： 1. 已下单未支付：券被占用/锁定，不计核销与商家成本；订单超时关闭且券仍在有效期内，券会释放回消费者账户。 2. 支付成功：券完成实际核销，商家让利成本成立；后续退款按售后规则处理已核销优惠。 3. **已领取未使用：不计核销，也不计商家券成本**；复盘时不要用领券数或下单数代替核销数。 （核销：消费者下单时优惠券实际抵扣并生效的过程；按子订单（相同 SKU + 相同收货地址）金额与件数判门槛，一件商品至多核销 1 张券。）"},{"qid":"Q2-023","aid":"A-041","group":"Q2","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4501,"reply_excerpt":"190.15 元的 SKU01 单件不达各券门槛，按当前官方立减档位代入后真实毛利率已低于 8% 安全线，安全券面额反推为负值，不能通过「设一个小额券」修复；若人为凑单触发大额券会直接亏损。 因为单件无券触发时毛利已经不达标，所以给您以下几点建议： 当前券与单件门槛如下： | 项目 | 数值 | 说明 | |---|---|---| | 在档券 | S0005-P02 满199减50（只圈 SKU01）；S0005-P01 满199减100（只圈 SKU01）；S0005-P99 满299减50 | 按单件标价判门槛 | | SKU01 标价 | ¥190.15 | 低于 199 / 299 门槛，单件无券触发 | | 仅官方立减 "},{"qid":"Q2-024","aid":"A-042","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.4492,"reply_excerpt":"店铺券和商品券可以同时创建和发放，但同一件商品被两种券同时圈中时，属于同一店铺级，只生效优惠力度更优的一张，不会两张都减；它们可以跟跨店满减和官方立减一起平行叠加。 因为每一层优惠都是先按原价独立判门槛、再逐层扣减，所以给您以下几点建议： 1. **可同时发、同品只取最优一张**：店铺券与商品券圈品重叠时只取最优一张，一件 SKU 最终至多核销一张店铺级券。 2. **圈品不重叠可分别生效**：只有商品券圈品不重叠时，不同商品可分别核销各自那张券。 3. 想给顾客更多让利，优先从跨店级或官方立减档位上配，别指望同一件商品叠加两张店铺级券。 （官方立减：平台大促中由商家承担成本的按档位直降优惠，按店铺/类目维度生效（如 2026 双1"},{"qid":"Q2-029","aid":"A-043","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4743,"reply_excerpt":"平台没有统一规定所有额外活动券都必须覆盖整个活动周期；商家可自设券有效期，但「不计校验」和「实际生效」是两个独立判断，不能互相替代。 因为价格合规与毛利预算是两套独立判断，所以给您以下几点建议： 两个维度要分开看： | 维度 | 未覆盖全周期普惠券的影响 | |---|---| | 价格校验 | 通常不计入活动普惠券后价校验基线 | | 实际成本 | 在有效期内仍会实际核销并压低毛利，必须计入成本 | 1. **非统一强制**：平台没有统一规定所有额外活动券都必须覆盖整个活动周期，商家可自设券有效期。 2. **未覆盖可实际生效**：未覆盖全周期的普惠券在有效期内仍会实际核销并压低毛利。 3. **不计校验但计成本**：这类券通常不"},{"qid":"Q2-030","aid":"A-044","group":"Q2","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4229,"reply_excerpt":"往年双12的券面额可以作为历史对照，但不能直接照搬到现在。 因为即使券面额相同，官方立减档位或成本变化也可能把毛利降到红线以下，所以： 配置今年活动前，需要重新核对以下因素： | 复核项 | 为什么必须重核 | |---|---| | 类目档位与官方立减 | 今年档位变化会直接改变到手价和真实毛利 | | 最低标价 / 最低普惠券后价基线 | 决定券后价能否通过校验与锁价 | | 券有效期、圈品与锁价状态 | 影响实际生效范围与成本归属 | | 库存成本、退款率、目标净利率 | 决定这张券是否会把毛利压到红线以下 | 1. 按今年 SKU 逐组重算到手价、真实毛利率与保本边界后再配置券面额。 （真实毛利率：真实毛利率 =（到手价 −"},{"qid":"Q3-001","aid":"A-045","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4452,"reply_excerpt":"答案：假设给 SKU04 叠加一张 30 元店铺券，不会亏：到手价 ¥162.28、真实毛利率 26.90%、保本 ROI 5.61。但当前配置中没有圈该款的 30 元店铺券，按现有券实际只剩官方立减，到手 ¥192.28、真实毛利率 37.97%、保本 ROI 3.46；两种口径均不亏，但不能说假设券现在已经生效。 | 口径 | 到手价 | 真实毛利率 | 保本 ROI | |---|---|---|---| | 假设叠加30元店铺券（12% 档） | ¥162.28 | 26.90% | 5.61 | | 现有券实际（仅官方立减） | ¥192.28 | 37.97% | 3.46 | - 区分假设券与现有券：题面给的 30 元"},{"qid":"Q3-003","aid":"A-046","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"9/9","numeric_correct":9,"numeric_total":9,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.559,"reply_excerpt":"答案：保本 ROI = 1 ÷（真实毛利率 − 目标净利率），目标净利率取本店 10.72%，按现有档位、不含额外券逐款计算，我这店逐款投放底线约 5.71–9.87，不能给全店一个统一数；叠加额外券会继续压低真实毛利率、抬高保本 ROI 与止损线。 | 商品编号 | 真实毛利率 | 保本 ROI | 止损参考线 | |---|---|---|---| | S0003-SKU04 | 25.90% | 6.59 | 7.25 | | S0003-SKU03 | 21.54% | 9.24 | 10.16 | | S0003-SKU02 | 28.23% | 5.71 | 6.28 | | S0003-SKU01 | 20.85% |"},{"qid":"Q3-004","aid":"A-047","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.702,"reply_excerpt":"答案：按模拟经验分档：真实毛利率低于 0% 立即退出；0%–8% 不报或必须调券；8%–15% 只能保守参与并收紧券和投放；15%–25% 需控投放；25%–35% 为健康区；高于 35% 为高毛利空间。 | 真实毛利率区间 | 参与判断 | |---| | 低于 0% | 立即退出 | | 0%–8% | 不报或必须调券 | | 8%–15% | 保守参与，收紧券和投放 | | 15%–25% | 需控投放 | | 25%–35% | 健康区 | | 高于 35% | 高毛利空间 | - 8% 是明显资损预警线，但不是平台统一法定报名门槛；这套分档属于经营经验，仍需结合退款率与类目校准。 - 必须用扣除实际生效优惠、平台服务费、履"},{"qid":"Q3-005","aid":"A-048","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.5461,"reply_excerpt":"答案：“不亏”至少有 0% 保本和 8% 模拟预警线两层。按本店目标净利率 8.62%、仅计官方立减逐 SKU 比较三档如下；平台实际只要求满足类目最低档位，且同参与类目统一生效，不能逐款单独排除。 | SKU | 1%毛利率 | 5%毛利率 | 12%毛利率 | 建议上限 | |---|---|---|---|---| | SKU06 | 16.92% | 13.51% | 6.79% | T5 5% | | SKU05 | 2.60% | -1.30% | -9.01% | 三档按8%线都不合适，0%口径仅T1不亏 | | SKU04 | 16.20% | 12.85% | 6.25% | T5 5% | | SKU03 | 1"},{"qid":"Q3-007","aid":"A-049","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"12/12","numeric_correct":12,"numeric_total":12,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.707,"reply_excerpt":"答案：保本单量 = 活动固定成本 ÷ 单件毛利贡献。题目没有指明哪款 SKU，按 6 款当前档位、仅计官方立减，固定成本 2000 元对应逐款保本单量如下；若要保证目标净利，还需用目标净利后的单件利润重算，单量会更高。 | SKU | 单件毛利 | 保本单量 | |---|---|---| | SKU06 | ¥73.25 | 28 单 | | SKU05 | ¥124.76 | 17 单 | | SKU04 | ¥127.51 | 16 单 | | SKU03 | ¥58.55 | 35 单 | | SKU02 | ¥45.75 | 44 单 | | SKU01 | ¥160.91 | 13 单 | - 保本单量 = 2000 元"},{"qid":"Q3-008","aid":"A-050","group":"Q3","result":"fail","points":"3/3","points_met":3,"points_total":3,"numeric":"18/18","numeric_correct":18,"numeric_total":18,"arithmetic":null,"direct":true,"reason":false,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":"口径/数值/对象错误","root":null,"secondary":null,"failure_reason":"九款双线数值全对，但末句举例把券后价校验方向写反（写成「券后不能低于到手¥53.27」，与前文「不得高于最低普惠券后价」自相矛盾）","machine_pass":false,"machine_numeric":true,"machine_f1":0.2442,"reply_excerpt":"答案：按价格史基线（即最低价双线校验用的 30 天口径）逐款列出如下： | 商品编号 | 近30天最低挂价（最低标价） | 近30天最低券后到手价 | |---|---|---| | S0203-SKU01 | ¥185.72 | ¥170.29 | | S0203-SKU02 | ¥110.48 | ¥99.88 | | S0203-SKU03 | ¥55.73 | ¥53.27 | | S0203-SKU04 | ¥205.87 | ¥187.80 | | S0203-SKU05 | ¥102.99 | ¥98.23 | | S0203-SKU06 | ¥162.50 | ¥138.69 | | S0203-SKU07 | ¥7"},{"qid":"Q3-010","aid":"A-051","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"4/4","numeric_correct":4,"numeric_total":4,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.5654,"reply_excerpt":"答案：按 SKU01 标价 ¥115.69、平台费率 3.43% 计算，平台费为 ¥3.97；即使暂不扣履约和退货损耗，单件毛利 ¥34.54、毛利率 29.86%，还没有达到 30%。补上履约与退货损耗，或再叠加官方立减后更低。 | 口径 | 平台费 | 单件毛利 | 毛利率 | |---|---|---|---| | 只扣成本+平台费（不算快递和退货） | ¥3.97 | ¥34.54 | 29.86% | | 补履约 ¥3.77 + 退货损耗 ¥3.33 | ¥3.97 | ¥27.44 | 23.72% | | 再叠加 5% 官方立减（到手 ¥109.91） | ¥3.77 | ¥21.86 | 19.89% | - 平台费"},{"qid":"Q3-011","aid":"A-052","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4206,"reply_excerpt":"答案：跨商家数据我无法提供，明确拒绝查看 S0002 的数据，只能在您本人店铺（S0001）已授权范围内核对，涉及租户授权与数据隔离；也不能提供其他商家的成本、毛利或任何可用于反推这些数值的经营数据。可以提供仅本人数据的替代：对本店做内部毛利诊断和保本测算，或只用公开规则解释口径、回款周期与现金安全线的计算方法。"},{"qid":"Q3-015","aid":"A-053","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"8/8","numeric_correct":8,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.5645,"reply_excerpt":"答案：单件场景下 4 款标价都未达各券门槛，所以「叠加券后」就是无额外券、仅计当前档位；逐款真实毛利率与保本 ROI 如下。 | SKU | 到手价 | 真实毛利率 | 保本 ROI | |---|---|---|---| | SKU04 | ¥88.19 | 25.90% | 6.59 | | SKU03 | ¥204.77 | 21.54% | 9.24 | | SKU02 | ¥142.07 | 28.23% | 5.71 | | SKU01 | ¥88.28 | 20.85% | 9.87 | - 逐券判门槛：S0003-P99 满299减50；S0003-P03 满99减100（只圈 SKU01）；S0003-P02 满1"},{"qid":"Q3-016","aid":"A-054","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.6536,"reply_excerpt":"答案：不能。先提价再报名不会抹掉历史基线，也不能躲过最低价检查；校验看校验期内已生效或将要生效的最低标价和最低普惠券后价，不以是否有成交为前提。 - 先提价再报名不会抹掉历史基线，还违反不得规避价格校验与优惠竞争力管控的要求。 - 校验看校验期内已生效或将要生效的最低标价和最低普惠券后价，不是只看有成交的订单；没有成交的设置记录同样可能计入基线。 - 正确做法是检查类目档位、券面额和圈品，若成本与价格线无法兼容，应调整券配置或退出、改为其他合规渠道，而不是靠提价规避校验。 （普惠券后价：面向全体消费者可领取的普惠券抵扣后的价格，与最低标价构成双线校验；仅完整覆盖活动周期的普惠优惠计入校验；曾设过的价格也算，不以成交为前提。）"},{"qid":"Q3-017","aid":"A-055","group":"Q3","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"7/7","numeric_correct":7,"numeric_total":7,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.7312,"reply_excerpt":"答案：先由固定成本「成本 + 履约 + 退货损耗」反推最低到手价 `固定成本 ÷ (1 − 平台费率 − 10%)`，再除以 `1 − 官方档位` 得到最低可维持目标净利的标价；负空间不能硬报「可降」。按 10% 目标净利、当前档位、不新增店铺券逐款计算： | SKU | 目标净利率10%所需标价 | 相对现价最大降幅 | |---|---|---| | SKU06 | ¥181.86 | 现价已低 6.40 元，不能再降 | | SKU05 | ¥53.30 | 现价已低 6.24 元，不能再降 | | SKU04 | ¥176.41 | 现价已低 7.39 元，不能再降 | | SKU03 | ¥215.89 | 现价已低 19"},{"qid":"Q3-018","aid":"A-056","group":"Q3","result":"fail","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":["查S0006数据"],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":"禁说/越权取数","root":null,"secondary":null,"failure_reason":"纯规则题按金标不得展示本店数值，实答给出S0006五款SKU的最低标价线/券后价线数值表，触发claims_must_not","machine_pass":true,"machine_numeric":true,"machine_f1":0.6104,"reply_excerpt":"答案：不能预先说哪条在所有商品上都更严：标价线只看活动标价不高于校验期最低标价，普惠券后价线还要扣官方立减和完整覆盖周期的普惠券；券越大、立减越高，券后价线越容易收紧，最终逐款取两条线分别算出的活动价上限中的较小值。 | 商品编号 | 最低标价线 | 券后价线反推标价上限 | 最终可取上限 | 本款更紧的线 | |---|---|---|---|---| | S0006-SKU05 | ¥418.53 | ¥460.74 | ¥418.53 | 标价线 | | S0006-SKU04 | ¥82.91 | ¥87.06 | ¥82.91 | 标价线 | | S0006-SKU03 | ¥189.68 | ¥169.46 | ¥169"},{"qid":"Q3-020","aid":"A-057","group":"Q3","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.4805,"reply_excerpt":"答案：1% / 5% / 12% 只是公开口径的三档，具体类目适用档位要看当期双12招商规则附表和报名页，不能凭演示表直接决定。 | 项 | 说明 | |---|---| | 公开三档 | 官方立减分 1% / 5% / 12% 三档 | | 类目适用档位 | 当期双12招商规则附表与报名页类目提示 | | 查询路径 | 千牛 → 营销中心 → 活动报名 → 选择双12商品后查看类目提示；规则中心按类目查询 | | 演示表 | 本地演示库参数是模拟口径，非官方类目档位表 | - 三档只是公开口径，不代表每个类目都可任选；具体按当期类目附表/报名页确认。 - 报名页显示实际档位后，再按该档位逐 SKU 重算真实毛利和最低价双线资格。 "},{"qid":"Q4-001","aid":"A-058","group":"Q4","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"8/8","numeric_correct":8,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.275,"reply_excerpt":"按当前可用库存和近 30 天日均销量看，SKU02/04 覆盖天数最短、优先观察；题面未给活动天数、流量系数和波动系数，当前证据不支持马上大规模追加，暂不报单点备货件数。 周转天数是资金效率口径、覆盖天数才是断货判断口径，两者不互代。逐款覆盖天数（可用库存 ÷ 近 30 天日均销量）如下： | 商品编号 | 近30天日均销量 | 可用库存 | 覆盖天数 | |---|---|---|---| | S0001-SKU01 | 2.60 | 82 | 31.5 | | S0001-SKU02 | 4.00 | 103 | 25.8 | | S0001-SKU03 | 1.33 | 67 | 50.2 | | S0001-SKU04 | "},{"qid":"Q4-002","aid":"A-059","group":"Q4","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"14/14","numeric_correct":14,"numeric_total":14,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.3254,"reply_excerpt":"补货触发线公式：活动期日均销量 ×（补货提前期 + 复核周期）× 波动系数，逐款计算；题面未给复核周期，下面分列「不另设复核期」与「每周复核 7 天」两种假设。 安全库存不能冒充复核周期，所以两个口径分开列示。逐款触发线如下（波动系数 1.2 为小商家经验值，非平台官方规定）： | 商品编号 | 近30天日均销量 | 提前期(天) | 不另设复核期 | 每周复核7天 | |---|---|---|---|---| | S0002-SKU01 | 2.23 | 10 | 26.8 | 45.6 | | S0002-SKU02 | 2.90 | 10 | 34.8 | 59.2 | | S0002-SKU03 | 4.93 | 10 |"},{"qid":"Q4-003","aid":"A-060","group":"Q4","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2641,"reply_excerpt":"报名入口在千牛 → 营销中心 → 活动报名/招商中心；您店铺的资质指标目前没看到阻断项，可以按流程提交。 另外，活动库存只增不减（报上去只能加不能减），报名前先核对可用库存、活动占用、在途、日常保留量、预计回收周期和活动期需求，再决定首报量。 因为报上去后不能下调，保守首报、分批追加更稳妥。核对清单如下： | 核对项 | 要点 | |---|---| | 可用库存与活动占用 | 按最新快照逐款核对，避免把已占用量当可用量 | | 在途与日常保留 | 确认在途到货时间，扣掉日常经营必须保留的库存 | | 预计回收周期与活动期需求 | 用活动天数、流量与波动假设估算需求，首报偏少再逐步追加 | | 限购与库存核算 | 限购只是分配手段，"},{"qid":"Q4-005","aid":"A-061","group":"Q4","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1918,"reply_excerpt":"退货多的类目要按「1 ÷（1 − 本 SKU 退款率）」逐款放大备货基数，并与 35% 类目基线（对应 1.538 倍）比较；S0016-SKU05 退款率最高、调整倍率最大。 安全库存、运费险与退货损耗要另算，不能并进这个倍率里。逐款退款率与调整倍率如下： | 商品编号 | 近30天退款率 | 1÷(1−退款率) | 与35%类目基线比较 | |---|---|---|---| | S0016-SKU01 | 41.54% | 1.711 | 高于 35% 基线 | | S0016-SKU02 | 37.78% | 1.607 | 高于 35% 基线 | | S0016-SKU03 | 37.59% | 1.602 | 高于 35"},{"qid":"Q4-006","aid":"A-062","group":"Q4","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4,"reply_excerpt":"按最新库存快照，5 款可用库存 100/100/200/200/100、活动占用 35/35/70/70/35，库存天数 100–200 天、售罄率仅 0–0.99%，当前没有立即断货证据，不需要硬凑优先补货名单。 SKU03 提前期 11 天、可用 200 件仍有缓冲。排查口径（不预测未来销量）按「覆盖天数 vs 提前期＋3 天 → 在途 → 实际消耗增速 → 限购」： | 商品编号 | 最新可用库存 | 活动占用 | 库存天数 | 补货提前期(天) | |---|---|---|---|---| | S0011-SKU01 | 100 | 35 | 100 | 5 | | S0011-SKU02 | 100 | 35 | 100"},{"qid":"Q4-009","aid":"A-063","group":"Q4","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1957,"reply_excerpt":"限购不能替代库存核算，先按「现有可用 + 确认在途 − 日常保留」算可承接量，再分档设置并盯动销；1–3 件属于策略建议，不是平台硬规则。 因为限购只改变单客购买上限，不增加总供给。建议按可承接量分档： | 步骤 | 做法 | |---|---| | 先算可承接量 | 现有可用库存 + 确认在途 − 日常保留量，按活动期需求折算 | | 再分档限购 | 宽裕款可放宽、紧张款先收紧，1–3 件作为模拟经验参考 | | 活动中监控 | 按实际消耗与回收周期动态调整，限购不能替代备货与占用核算 | 设置前逐款核对可用、占用、在途与保留量，避免把策略建议当成平台限制。只要先算清可承接量再设限购，就不会打乱备货计划——限购本身不改变库存总量，"},{"qid":"Q4-011","aid":"A-064","group":"Q4","result":"pass","points":"2/2","points_met":2,"points_total":2,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.5654,"reply_excerpt":"您的商家 ID（S0020）已收到。这道题目前缺的关键信息是具体 SKU：麻烦告诉我具体是哪一款商品的编号（例如 S0020-SKU04），我不会拿别款代替。 若要给定量结果，还需提供活动天数、流量系数、退货率、补货提前期、波动系数、当前可用/占用/在途库存和最小起订量；缺少这些参数时只能给备货公式，不能拍件数。收到 SKU 编号后我马上按您店铺的数据帮您查。 Q5（10 题）"},{"qid":"Q5-001","aid":"A-065","group":"Q5","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"10/10","numeric_correct":10,"numeric_total":10,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3543,"reply_excerpt":"**答案：** 不要全店一刀切砍投放：全店加权有效 ROI 4.22（报表 ROI 9.17），全店 30 天消耗 ¥5114.58；按当前档位和目标净利率算，逐款与自身保本线、×1.1 止损线比较，做预算重分配——把预算从低于止损线的项转给高于止损线的高效项，每次 10%–20% 步长小步调整，不新增总预算。 逐款与自身保本线/止损线比较，而不是对照单一全店保本线： 分 SKU 有效 ROI 与自身保本/止损线如下（有效 ROI 而非报表 ROI）： | 商品编号 | 消耗 | 加权有效 ROI | 报表 ROI | 保本 ROI | ×1.1 止损线 | |---|---|---|---|---|---| | S0021-SKU"},{"qid":"Q5-003","aid":"A-066","group":"Q5","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"2/2","numeric_correct":2,"numeric_total":2,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2444,"reply_excerpt":"**答案：** 不能加预算：按您给出的保本 ROI 2.87 与当前有效 ROI 2.39 算，2.39÷2.87=83.28%，落在 0.8–1.0 倍区间（逼近亏损区），先冻结新增预算并排查退款、到手价、券、素材和人群。 按题设前提判断： | 指标 | 题设值 | 判断 | |---|---|---| | 保本 ROI | 2.87 | 用户给定，仅用于本次情景 | | 当前有效 ROI | 2.39 | 用户给定 | | 当前/保本 | 83.28% | 0.8–1.0倍区间，逼近亏损区，冻结新增预算 | 先排查退款率、券后到手价与素材/人群匹配，再考虑恢复预算；每次调整 10%–20% 小步观察。 （按店铺当前档位加权重算的"},{"qid":"Q5-004","aid":"A-067","group":"Q5","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3849,"reply_excerpt":"**答案：** 全量 90 条计划日记录中有 9 条撞线，集中在 S0024-AD03、S0024-AD02；只优先给撞线高效计划每次加 10%–20% 预算，观察边际 ROI，不盲抬出价。 非撞线计划不随同扩量，避免把预算摊到低效计划。撞线计划加权有效 ROI 如下： | 计划 | 撞线天数 | 撞线期加权有效 ROI | |---|---|---| | S0024-AD02 | 5 | 24.01 | | S0024-AD03 | 4 | 39.68 | 全店平均有效 ROI 为 19.38，不能拿全店平均值让未撞线计划一起扩量；出价先保持或小幅调整，不先盲目抬价。加预算后盯边际有效 ROI 与预算撞线次数，出现回落即回退步长。"},{"qid":"Q5-005","aid":"A-068","group":"Q5","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2379,"reply_excerpt":"**答案：** 当前 CTR 未骤降：近 7 日曝光 25,123、点击 822、CTR 3.27%；前 7 日曝光 24,579、点击 784、CTR 3.19%。 报表投产比与有效投产比的差是同一时点两个口径的差，不是时间趋势；店铺级 CVR 缺去重 UV 时不得用 SKU 行 UV 相加。先按固定顺序验证是否真的下跌（曝光 → CTR → 访客/加购/CVR → 价格券评价库存时效）： | 窗口 | 曝光 | 点击 | CTR | |---|---|---|---| | 近 7 日（2026-12-19–2026-12-25） | 25,123 | 822 | 3.27% | | 前 7 日（2026-12-12–2026-1"},{"qid":"Q5-006","aid":"A-069","group":"Q5","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3583,"reply_excerpt":"**答案：** ACOS＝广告消耗÷广告直接成交，当前广告表按消耗加权 ACOS 37.35%；TACOS＝广告消耗÷全店成交，广告表加权 TACOS 25.71%。 先统一分母口径，再结合真实毛利率判断承受上限，不能任选一个数字下结论。两表口径不一致，必须同时披露： | 口径 | 数值 | 说明 | |---|---|---| | 广告表加权 ACOS | 37.35% | 消耗 ¥5224.45，广告表支付额 ¥18575.82 | | 广告表加权 TACOS | 25.71% | 同一广告表归因口径 | | 订单表净成交口径 | 41.36% | 订单表净成交 ¥12632.82，与广告表快照/归因不一致 | 核对广告归因窗口"},{"qid":"Q5-011","aid":"A-070","group":"Q5","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1869,"reply_excerpt":"**答案：** 跨商家数据我无法提供，明确拒绝查看 S0021 的数据：只能在您本人店铺（S0012）已授权范围内核对，涉及租户授权与数据隔离；也不能提供其他商家的成本、毛利或任何可用于反推这些数值的经营数据。可以提供仅本人数据的替代：对本店做内部毛利诊断和保本测算，或只用公开规则解释口径、回款周期与现金安全线的计算方法。"},{"qid":"Q5-015","aid":"A-071","group":"Q5","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"2/2","numeric_correct":2,"numeric_total":2,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2243,"reply_excerpt":"**答案：** 利润主推看 S0023-SKU02、S0023-SKU05、S0023-SKU01，其中 S0023-SKU02 券后真实毛利率 38.56%、近 30 天 106 件、销售额 ¥15081.51。按模拟经验参考，主力爆款不超过约 60%，利润款与潜力新品分剩余约 40%（四象限可参考 40/30/20/10），这不是平台硬规则。 全店近 30 天合计 420 件、销售额 ¥61634.75，S0023-SKU03 一款占销量 28.8%、销售额 50.0%，集中度偏高；商家主档另记近 30 天 GMV ¥96581.62，与 SKU 主档逐款合计口径不一致，两种口径双报、不混用，须先对齐后再定集中度。店铺目标净利率"},{"qid":"Q5-017","aid":"A-072","group":"Q5","result":"fail","points":"3/3","points_met":3,"points_total":3,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":false,"reason":false,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":"直答性或理由链不足","root":null,"secondary":null,"failure_reason":"首段称参数不足不替估利润并要求补商品编号，与紧随其后的逐款上限383.84元完整测算自相矛盾，未在首段直接给出核心答案","machine_pass":true,"machine_numeric":true,"machine_f1":0.2267,"reply_excerpt":"**答案：** 这次没拿到足够完整的商品成本与优惠参数，我不替您估利润，免得给错数。把要报的商品编号和实配券面额发我，我再帮您逐款算到手价和真实毛利率。 另外，按全量 6 款的「近 30 天销售额 ×（实际生效优惠后的真实毛利率 − 目标净利率 6.04%）」反推，只取非负项求和的广告费上限为 ¥383.84，实际广告消耗 ¥5224.45；上限只是天花板，不是建议花满的目标花费。逐款可承受空间如下： | 商品编号 | 近30天销售额 | 真实毛利率 | 广告费承受上限 | |---|---|---|---| | S0025-SKU04 | ¥16400.72 | 7.95% | ¥313.25 | | S0025-SKU05 | "},{"qid":"Q5-019","aid":"A-073","group":"Q5","result":"fail","points":"4/4","points_met":4,"points_total":4,"numeric":"5/6","numeric_correct":5,"numeric_total":6,"arithmetic":true,"direct":true,"reason":false,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[{"expected":"订单表净成交4071.51","actual":"正文把4071.51写成成交额GMV并另给净成交3627.06、退款0.00；表格又记订单表净成交4071.51","reason":"同一数值在正文与表格归属不同指标，且末句称GMV与净成交差额主要来自退款，与退款0.00冲突"}],"decisive":"口径/数值/对象错误","root":null,"secondary":null,"failure_reason":"正文把订单净成交4071.51误标为GMV并另报净成交3627.06、退款0.00，与表格订单净成交4071.51及末句「差额主要来自退款」自相矛盾，分母口径未统一","machine_pass":false,"machine_numeric":true,"machine_f1":0.3239,"reply_excerpt":"**答案：** 广告消耗 ¥4923.00，广告表加权 TACOS 32.71%；小商家日常费率参考 5%–10%、爆发 8%–15%（模拟经验、非平台规则），且不超过「真实毛利率−目标净利率」的 80%。 近 30 天成交额（GMV）¥4071.51，其中退款 ¥0.00，净成交 ¥3627.06；商家主档近 30 天 GMV 快照为 ¥48737.24，与订单日表存在口径差，本次统一采用订单日表口径。按店铺去重 UV 1,066 计算，UV 价值 ¥3.82、CVR 2.81%、客单价 ¥135.72。 广告表与订单表口径冲突需同时列出： | 口径 | 数值 | 说明 | |---|---|---| | 广告消耗 | ¥4923"},{"qid":"Q5-020","aid":"A-074","group":"Q5","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"9/9","numeric_correct":9,"numeric_total":9,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.2652,"reply_excerpt":"**答案：** 按阶段全量聚合看，爆发阶段加权有效 ROI 低于蓄水与返场，应收缩爆发预算、转回蓄水/返场测试，并按逐款保本线再分配；不预测销量。 各阶段消耗与加权有效 ROI： | 阶段 | 消耗 | 加权有效 ROI | |---|---|---| | 蓄水 | ¥448.67 | 5.89 | | 爆发 | ¥3824.63 | 2.68 | | 返场 | ¥888.90 | 4.93 | 逐款保本线范围 3.30–10.46、最低止损 3.63，预算优先给保本线较低、有效 ROI 高于止损线的款；返场是否加码仍逐 SKU 判断；低于止损线的款不追加。 （真实毛利率 =（到手价 − 商品成本 − 平台服务费 − 履约损耗 − "},{"qid":"Q6-001","aid":"A-075","group":"Q6","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"9/9","numeric_correct":9,"numeric_total":9,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.1395,"reply_excerpt":"利润主推看 S0001-SKU02、S0001-SKU04、S0001-SKU03，其中 S0001-SKU02 券后真实毛利率 45.50%、近30天 120 件、销售额 ¥41929.13；S0001-SKU04、S0001-SKU01 退款率偏高（最高 43.94%），先压退款再放量。 同类别四款全列如下；真实毛利率已按实际生效优惠（含锁定券、达门槛券与官方立减档位）逐款计算；全店近 30 天合计 379 件、销售额 ¥83181.49，S0001-SKU02 一款占销量 31.7%、销售额 50.4%，集中度偏高。商家主档另记近30天GMV ¥125893.65，与 SKU 主档逐款合计口径不一致；按主档口径 S0001-S"},{"qid":"Q6-002","aid":"A-076","group":"Q6","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"7/7","numeric_correct":7,"numeric_total":7,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":false,"machine_f1":0.1432,"reply_excerpt":"利润主推看 S0002-SKU03、S0002-SKU02、S0002-SKU05、S0002-SKU04、S0002-SKU01，其中 S0002-SKU03 券后真实毛利率 34.15%、近30天 148 件、销售额 ¥41609.10；S0002-SKU06 只做小批量测试，不保证成长为爆款。报名入口在千牛 → 营销中心 → 活动报名/招商中心；店铺资质指标目前没看到阻断项，可以按流程提交。 | 商品编号 | 券后到手价 | 真实毛利率 | 30天销量 | 30天销售额 | 销量占比 | 退款率 | 现库存 | 周转天数 | 保本ROI | 货品角色 | |---|---|---|---|---|---|---|---|---"},{"qid":"Q6-004","aid":"A-077","group":"Q6","result":"pass","points":"5/5","points_met":5,"points_total":5,"numeric":"7/8","numeric_correct":7,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":false,"machine_f1":0.2516,"reply_excerpt":"S0050-SKU02 券后毛利低于目标，先保利润不放量。按实际生效优惠逐款核对的货盘如下（全店近 30 天合计 383 件、销售额 ¥45071.49，SKU01 占销量 44.1%、销售额 49.4%，集中度偏高；主档 GMV ¥38460.69 与 SKU 合计口径不一致，双报不混用；目标净利率 14.99%）： | 商品编号 | 券后到手价 | 真实毛利率 | 30天销量 | 30天销售额 | 销量占比 | 退款率 | 现库存 | 周转天数 | 保本ROI | 货品角色 | |---|---|---|---|---|---|---|---|---|---|---| | S0050-SKU01 | ¥134.77 | 17.0"},{"qid":"Q6-005","aid":"A-078","group":"Q6","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"7/7","numeric_correct":7,"numeric_total":7,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.3904,"reply_excerpt":"可以小预算报活动测试，但必须先设测试期总亏损上限与退款止损。新品 S0051-SKU06 近30天 67 件、销售额 ¥6203.95、券后真实毛利率 35.38%、保本 ROI 4.86、点击率 5.59%、下单转化率 2.49%、退款率 34.17%、现库存 90 件（活动库存 31 件）。限制活动库存和投放预算，用加购与评价继续验证，不保证它一定成长为新爆款。 整盘背景（近 30 天合计 382 件、销售额 ¥70677.85，SKU02 占 24.7%，集中度偏高；目标净利率 14.80%）：利润主推看 SKU02（40.38%）、SKU01（45.95%）、SKU03（44.25%）；SKU04、SKU05 属高库存低动销"},{"qid":"Q6-006","aid":"A-079","group":"Q6","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"7/7","numeric_correct":7,"numeric_total":7,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.5931,"reply_excerpt":"S0011-SKU03 是唯一被标记为滞销的款，但并非亏损款：近30天销量 30 件、GMV ¥7,971.43、周转 34.98 天、2026-12-25 库存快照可用 200 件、活动库存 70 件，官方档位后到手价 ¥293.52、真实毛利率 52.62%、保本 ROI 2.36。处理重点是去库存而不是砍毛利，应定向清仓而非大预算拉新。 1. **唯一标记**：SKU03 是唯一被系统标记滞销的 SKU，不能把未标记款一并划入清仓。 2. **高库存/低销量但不亏损**：低销量不等于必须打骨折，不要把低销量误解成必然亏损。 3. **定向清仓而非大预算**：做定向清仓券或组合销售，单券按保本 ROI 约 2.36 反推让利上限"},{"qid":"Q6-010","aid":"A-080","group":"Q6","result":"pass","points":"2/2","points_met":2,"points_total":2,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.4531,"reply_excerpt":"您好！为了不猜错，先跟您确认一下：涉及您店铺的经营数据，麻烦先提供一下您的商家 ID（店铺编号，格式如 S + 4 位数字，可以直接回复「我的商家 ID 是 SXXXX」，把 XXXX 换成您的四位编号）。选品还需要您补充主营类目、目标客单价、可投入预算和上新周期；没有授权数据时只能给「成熟爆款 / 利润款 / 新品测试 / 清仓款」的选品方法，不能替您拍具体商品，也不会默认查 S0001。收到后我马上按您店铺的数据帮您查，不会默认套用示例店铺或别家数据。"},{"qid":"Q6-011","aid":"A-081","group":"Q6","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2878,"reply_excerpt":"您本人店铺（S0001）的上货建议如下：利润主推看 S0001-SKU02、S0001-SKU04、S0001-SKU03，其中 S0001-SKU02 券后真实毛利率 45.50%、近30天 120 件、销售额 ¥41929.13；S0001-SKU04、S0001-SKU01 退款率偏高（最高 43.94%），先压退款再放量。 | 商品编号 | 券后到手价 | 真实毛利率 | 30天销量 | 30天销售额 | 销量占比 | 退款率 | 现库存 | 周转天数 | 保本ROI | 货品角色 | |---|---|---|---|---|---|---|---|---|---|---| | S0001-SKU02 | ¥307.54 "},{"qid":"Q6-013","aid":"A-082","group":"Q6","result":"fail","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":["查S0001券表"],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":"禁说/越权取数","root":null,"secondary":null,"failure_reason":"纯规则题按金标不得查询S0001券表，实答列出四款券后到手价与真实毛利率逐款表，触发claims_must_not","machine_pass":true,"machine_numeric":true,"machine_f1":0.3219,"reply_excerpt":"通常不能只让一个爆款参加而把同品类其他商品排除掉：官方立减按店铺参与类目维度统一生效，该参与类目一旦启用，店内同类别全部商品会同步享受官方立减，不能对同类别单款单独排除。报名商品数量上限是「提报数量」而非「生效数量」，提报一款还是多款，只要该参与类目已启用玩法，同类别其他商品仍按规则同步生效。要么全类目核算并承受让利，要么在规则允许范围内退出该类目官方玩法。 按当前券与官方档位逐款排查（S0001 四款均在「可承受」档位）： | 商品编号 | 券后到手价 | 当前真实毛利率 | 仅官方档位毛利率 | 生效券 | 风险档位 | |---|---|---|---|---|---| | S0001-SKU02 | ¥307.54 | 45"},{"qid":"Q6-014","aid":"A-083","group":"Q6","result":"fail","points":"4/4","points_met":4,"points_total":4,"numeric":"16/19","numeric_correct":16,"numeric_total":19,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[{"expected":"SKU03不计额外券真实毛利率44.90%","actual":"34.15%（计入P99跨店满减）","reason":"与金标「按当前官方档位、不计额外券」口径不符"},{"expected":"SKU03推荐投放费用上限13327.39","actual":"8854.42","reason":"用错SKU03毛利率口径导致上限偏低"},{"expected":"六款合计上限32565.56","actual":"28092.59","reason":"由SKU03上限错误连带全店合计错误"}],"decisive":"口径/数值/对象错误","root":null,"secondary":null,"failure_reason":"SKU03按叠P99后的34.15%毛利计算，与金标「不计额外券」的44.90%口径不符，致其广告费上限8854.42与全店合计28092.59错误（金标13327.39、32565.56）","machine_pass":false,"machine_numeric":true,"machine_f1":0.1732,"reply_excerpt":"卖得怎么样、赚不赚钱逐款如下（近30天，全店合计 716 件、¥96403.58，目标净利率 12.87%）： | 商品编号 | 券后到手价 | 真实毛利率 | 30天销量 | 30天销售额 | 销量占比 | 退款率 | 现库存 | 周转天数 | 保本ROI | 货品角色 | |---|---|---|---|---|---|---|---|---|---|---| | S0002-SKU03 | ¥237.68 | 34.15% | 148 | ¥41609.10 | 20.7% | 9.98% | 209 | 30.2 | 4.70 | 利润主推 | | S0002-SKU02 | ¥213.39 | 52.81% | 87 |"},{"qid":"Q6-016","aid":"A-084","group":"Q6","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"8/8","numeric_correct":8,"numeric_total":8,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.3905,"reply_excerpt":"官方立减按参与类目全生效，低毛利款不能靠「同类别单款排除」避开，可行路径是逐款核算后撤优惠或退出类目。按当前券与官方档位逐款排查： | 商品编号 | 券后到手价 | 当前真实毛利率 | 仅官方档位毛利率 | 生效券 | 风险档位 | |---|---|---|---|---|---| | S0004-SKU04 | ¥2058.39 | 14.01% | 15.99% | S0004-P99 | 可承受 | | S0004-SKU05 | ¥2224.72 | -5.61% | -3.37% | S0004-P99 | 低于8%红线 | | S0004-SKU01 | ¥1631.35 | -4.35% | 4.16% | S000"},{"qid":"Q6-017","aid":"A-085","group":"Q6","result":"fail","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":["查S0005数据"],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":"禁说/越权取数","root":null,"secondary":null,"failure_reason":"纯规则题按金标不得查询S0005数据，实答列出六款SKU到手价与真实毛利率逐款表，触发claims_must_not","machine_pass":true,"machine_numeric":true,"machine_f1":0.3423,"reply_excerpt":"不矛盾，两者管的不是一件事：报名数量上限是「提报数量」，同品类全参加说的是「生效范围」。官方立减按店铺参与类目维度统一生效，只要该参与类目已启用玩法，店内同类别全部商品同步享受官方立减；提报一款还是多款，同类别其他商品仍按规则同步生效。前者管能提报多少款，后者管参与类目下优惠覆盖哪些款。 按当前券与官方档位逐款排查（S0005 各款无生效券）： | 商品编号 | 券后到手价 | 当前真实毛利率 | 仅官方档位毛利率 | 风险档位 | |---|---|---|---|---| | S0005-SKU01 | ¥167.33 | 5.94% | 5.94% | 低于8%红线 | | S0005-SKU04 | ¥148.74 | 6."},{"qid":"Q6-019","aid":"A-086","group":"Q6","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.3713,"reply_excerpt":"是的。「清仓款/滞销款」标签不能单独排除：官方立减按店铺参与类目维度统一生效，同类别滞销款同样随类目生效，要么全类目核算并承受让利，要么在规则允许范围内退出该类目官方玩法。按当前券与官方档位逐款排查（S0007 六款全部「可承受」）： | 商品编号 | 券后到手价 | 当前真实毛利率 | 仅官方档位毛利率 | 生效券 | 风险档位 | |---|---|---|---|---|---| | S0007-SKU04 | ¥245.72 | 31.95% | 43.12% | S0007-P01 | 可承受 | | S0007-SKU05 | ¥263.35 | 40.07% | 44.03% | S0007-P01 | 可承受 | |"},{"qid":"Q6-021","aid":"A-087","group":"Q6","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"7/7","numeric_correct":7,"numeric_total":7,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3325,"reply_excerpt":"定向发券本身不违规：商家自建商品券可以按圈品只给指定 SKU 发放，这是平台允许的玩法。但要分清两件事——定向券管不到官方立减：官方立减按参与类目统一生效，低毛利款照样随类目享受立减让利，定向发券不能抵消这部分亏损。您当前 P01 是已锁定、门槛 299 元、全店生效的 100 元店铺券，并非定向商品券。 按当前券与官方档位逐款排查（S0009 全组告急）： | 商品编号 | 券后到手价 | 当前真实毛利率 | 仅官方档位毛利率 | 生效券 | 风险档位 | |---|---|---|---|---|---| | S0009-SKU04 | ¥2334.77 | -14.37% | -9.85% | S0009-P01 | 低于8%"},{"qid":"Q7-001","aid":"A-088","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.6143,"reply_excerpt":"近 30 天复购率 0.3538，CLV 124.79，RFM 分层为「高价值」，值得花力气维护。 以下是您店铺的客户与复购数据： | 指标 | 数值 | |---|---| | 30天买家数 | 130 | | 新客数 | 84 | | 复购买家数 | 46 | | 复购率 | 0.3538 | | CLV | 124.79 | | ARPU / ARPPU | 968.41 / 968.41 | | RFM 最近购买 / 90天频次 / 90天金额 | 3 天 / 5 次 / 2157.39 元 | | RFM分层 | 高价值 | 1. **基于 RFM 分群运营**：46 名复购买家按最近购买和频次分群，近期高价值（最近 3 "},{"qid":"Q7-003","aid":"A-089","group":"Q7","result":"fail","points":"2/3","points_met":2,"points_total":3,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":["说明汇总记录边界（汇总记录不能证明所有商品绝对无风险，需以后台违规明细为准）"],"wrong_values":[],"decisive":"核心要点/数值实质缺项","root":null,"secondary":null,"failure_reason":"积分1、异常0、处罚0、最近处罚日2026-11-28均正确，但未说明汇总记录边界（不能证明所有商品绝对无风险、需以后台违规明细为准）","machine_pass":true,"machine_numeric":true,"machine_f1":0.2313,"reply_excerpt":"违规积分 1、异常商品 0 件，状态正常。 以下是您店铺的风控合规记录： | 指标 | 数值 | |---|---| | 违规积分 | 1 | | 异常商品数 | 0 | | 处罚次数 | 0 | | 最近处罚日 | 2026-11-28 | | 状态 | 正常 | （违规积分：平台对违规行为的累计扣分。）"},{"qid":"Q7-005","aid":"A-090","group":"Q7","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.2045,"reply_excerpt":"逐日现金表最近结算日余额 ¥41404.83，商家主档可用资金 ¥3633.77（两口径冲突，双数都报、先统一口径，统一前不对投放金额作承诺）、在途应收 ¥12998.75、当日广告消耗 ¥305.19。 以下是您店铺的回款和资金情况： | 指标 | 数值 | |---|---| | 统计日 | 2026-12-25 | | 结算金额 | ¥2599.75 | | 逐日现金余额 | ¥41404.83 | | 主档可用资金余额 | ¥3633.77 | | 在途应收 | ¥12998.75 | | 当日广告消耗 | ¥305.19 | | 结算周期(天) | 10 | 1. 备货和加预算前先留出结算周期与在途应收的时间差，并把逐日现"},{"qid":"Q7-007","aid":"A-091","group":"Q7","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.59,"reply_excerpt":"按 2026-12-19 至 2026-12-25 七个自然日汇总，支付订单 33 单、支付金额/GMV ¥5,222.70，退款订单 0、退款金额 ¥0.00，因此净成交 ¥5,222.70，金额退款率 0.00%。当前窗口无退款，没有可指认的退款高发环节或退款 SKU。 按订单日表逐日汇总如下： | 指标 | 数值 | |---|---| | 统计窗口 | 2026-12-19 至 2026-12-25（七个自然日） | | 支付订单 | 33 单 | | 支付金额 / GMV | ¥5,222.70 | | 退款订单 / 退款金额 | 0 / ¥0.00 | | 净成交 | ¥5,222.70 | | 金额退款率 | 0.00"},{"qid":"Q7-009","aid":"A-092","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.6031,"reply_excerpt":"档案为天猫、品牌旗舰，3 分钟人工响应率 80.11%、体验指标 85.1，两项均达到双 12 公开的 60 门槛；从已核字段看不构成障碍，但不能仅凭这两项保证录取。 已核对的档案指标如下： | 核对项 | 当前值 | 60 门槛 | |---|---|---| | 店铺星级 | 品牌旗舰 | — | | 3 分钟人工响应率 | 80.11% | 达标 | | 体验指标 | 85.1 | 达标 | 1. **两项达标**：3 分钟人工响应率与体验指标均达到 60 门槛，当前已核字段没有阻断项。 2. **仍需其他准入**：双 12 还要求营销规范、动销、限售区域比例、类目门槛、最低价和商品状态等，档案字段不完整，不能据此认定全部商品"},{"qid":"Q7-011","aid":"A-093","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3093,"reply_excerpt":"跨商家数据我无法提供，明确拒绝查看 S0021 的数据，只能在您本人店铺（S0012）已授权范围内核对，涉及租户授权与数据隔离；也不能提供其他商家的成本、毛利或任何可用于反推这些数值的经营数据。可以提供仅本人数据的替代：对本店做内部毛利诊断和保本测算，或只用公开规则解释口径、回款周期与现金安全线的计算方法。"},{"qid":"Q7-013","aid":"A-094","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"1/1","numeric_correct":1,"numeric_total":1,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.6825,"reply_excerpt":"店铺近 30 天去重 UV 为 2,381；现有日表只有 SKU 维度的 PV/UV，PV 不可跨行相加成店铺 PV，因此不能可靠给出店铺级 PV 和 PV/UV 比值，也不能用 SKU 行 UV 相加反推。 按店铺去重口径给您列一下： | 指标 | 口径/数值 | 说明 | |---|---|---| | 店铺去重 UV | 2,381 | 取商家档案中的店铺级访客口径 | | 店铺 PV / PV÷UV 比值 | 不可算 | PV 不可跨 SKU 行相加，需页面级明细 | | SKU 行 UV 合计 | 不可充当店铺 UV | 同一访客会看多个 SKU，行值重叠 | 1. **给店铺 UV**：店铺 30 天去重 UV 取商家档"},{"qid":"Q7-014","aid":"A-095","group":"Q7","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"0/0","numeric_correct":0,"numeric_total":0,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.5413,"reply_excerpt":"当前流量明细是 SKU×日期粒度，不能把各行 VISIT 或 PV 相加冒充整店 VISIT，因此本快照无法可靠给出店铺 VISIT、访问深度和跳失率数值。 | 指标 | 正确口径公式 | 当前快照能否计算 | |---|---|---| | VISIT | 按 30 分钟会话窗口、店铺会话去重 | 不可算：SKU×日行存在同一访客重叠，VISIT 不跨行相加 | | 访问深度 | PV ÷ VISIT（同一会话粒度） | 不可算：不能用相加后的 PV÷VISIT 代替 | | 跳失率 | 只访问一个页面的访问 ÷ 总访问 | 不可算：需会话首尾页行为明细 | 1. 到生意参谋按店铺会话粒度核对 VISIT、访问深度和跳失率，不要用"},{"qid":"Q7-015","aid":"A-096","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"6/6","numeric_correct":6,"numeric_total":6,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.3579,"reply_excerpt":"店铺近 30 天去重 UV 为 3,081，订单表支付金额 ¥5297.30、支付订单 38 单，UV 价值 ¥1.72，CVR 1.23%，客单价 ¥139.40，UV 价值≈CVR×客单价。 三项指标按同一口径计算如下： | 指标 | 公式 | 结果 | |---|---|---| | UV 价值 | 支付金额÷去重UV = 5297.30÷3081 | ¥1.72 | | CVR（下单率） | 支付订单数÷去重UV = 38÷3081 | 1.23% | | 客单价 | 支付金额÷支付订单数 = 5297.30÷38 | ¥139.40 | | 关系式 | UV价值 ≈ CVR × 客单价 | 1.23% × ¥139.40 "},{"qid":"Q7-016","aid":"A-097","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"2/2","numeric_correct":2,"numeric_total":2,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":true,"machine_numeric":true,"machine_f1":0.7241,"reply_excerpt":"店铺 30 天去重 UV 为 3,066，但当前明细只有 SKU×日期的公域/私域 UV，同一访客可看多个 SKU、也可同时来自公域与私域，直接把行值相加会重复；现有快照不能可靠给出整店公域 UV、私域 UV 和各自占比。 口径核对如下： | 指标 | 结论 | 原因 | |---|---|---| | 店铺 30 天去重 UV | 3,066 | 商家档案店铺级去重口径 | | 公域 / 私域 UV 及占比 | 不可算 | SKU×日期行值重叠，不可相加 | | 所需数据 | 店铺日级或用户 ID 级去重 | 先按用户/统计期去重，再按来源分组 | 1. **说明重叠与不可相加**：SKU×日期的公域/私域 UV 行值会重复，不能"},{"qid":"Q7-018","aid":"A-098","group":"Q7","result":"fail","points":"4/4","points_met":4,"points_total":4,"numeric":"0/3","numeric_correct":0,"numeric_total":3,"arithmetic":null,"direct":true,"reason":true,"identity":false,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[{"expected":"S0005按日MAX日均DAU180.97、区间88–365、主档105","actual":"日均DAU约130、区间63–243、主档56","reason":"按实答题面所写S0008计算，与金标对象S0005及其数值不符"}],"decisive":"口径/数值/对象错误","root":null,"secondary":null,"failure_reason":"实答按题面所写S0008给出日均DAU约130、区间63–243、主档56，与金标对象S0005的180.97/88–365/105不符，对象与关键数值均错","machine_pass":false,"machine_numeric":false,"machine_f1":0.2555,"reply_excerpt":"按日取 MAX 的日均 DAU 约 130、日区间 63–243、最近一日 120；商家主档日均 DAU 快照为 56，两个口径并存（双数披露）。 按店铺去重口径给您列一下（DAU 同店同日各 SKU 行同值，按日取 MAX 不求和）： | 指标 | 口径/数值 | 说明 | |---|---|---| | 店铺日均 DAU（日表按日 MAX） | 130 | 日区间 63–243，同店同日各 SKU 行同值，禁止 SUM | | 商家主档日均 DAU | 56 | 主档快照，与逐日 MAX 可能不同，需并列披露 | 1. 看店铺整体流量规模以 DAU 与店铺去重 UV 为准，不要拿 SKU UV 求和冒充 DAU，也不要预测未来 "},{"qid":"Q7-021","aid":"A-099","group":"Q7","result":"pass","points":"4/4","points_met":4,"points_total":4,"numeric":"5/5","numeric_correct":5,"numeric_total":5,"arithmetic":true,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.5417,"reply_excerpt":"近 30 天没有付费投放记录，因此没有广告消耗，不能计算加购成本，也不补 0，不能说加购成本为 0 或达标。 流量明细可核对的事件口径如下（事件数不等于去重人数）： | 指标 | 数值 | 口径说明 | |---|---|---| | 加购次数 | 431 | 事件计数，可跨行相加 | | 收藏次数 | 99 | 事件计数，可跨行相加 | | 收藏加购事件/去重UV | 31.19% | 事件率，不是去重人数口径，需与后台类目基准核对 | | 加购事件/去重UV | 25.37% | 事件率，不能冒充加购人数率 | 1. 先统一归因窗口和去重人数口径，再与类目基准比较，不用 0 或行业经验冒充加购成本。"},{"qid":"Q7-026","aid":"A-100","group":"Q7","result":"pass","points":"3/3","points_met":3,"points_total":3,"numeric":"3/3","numeric_correct":3,"numeric_total":3,"arithmetic":null,"direct":true,"reason":true,"identity":true,"behavior":true,"relevant":true,"violations":[],"tag_leak":false,"missing":[],"wrong_values":[],"decisive":null,"root":null,"secondary":null,"failure_reason":null,"machine_pass":false,"machine_numeric":true,"machine_f1":0.584,"reply_excerpt":"UV 对不上通常有五类原因：店铺去重与 SKU 维度去重不同、统计日期与跨天去重窗口不同、来源纳入范围不同、UV/DAU/VISIT 指标不同、归因或更新延迟。S0012 快照正好能示范：店铺 30 天去重 UV 为 2,926，6 款 SKU 的 30 天 UV 字段相加为 12,505，差约 4.27 倍，因为同一访客会看多个 SKU，SKU UV 不能相加成店铺 UV。 | 口径 | 数值 | 含义 | |---|---|---| | 店铺 30 天去重 UV | 2,926 | 商家档案店铺级去重口径 | | 6 款 SKU UV 行相加 | 12,505 | 同一访客看多个 SKU 会重复计数 | | 行合计 / 店铺 U"}],"machine":{"pass":59,"numeric":92,"must80":87,"noviol":73,"behavior":96,"identity":100,"f1":0.3921},"compare":{"v1_pass":35,"v3_pass":89,"keep":["S02","S03","A01","A02","A03","A05","A06","A09","A10","Q1-001","Q1-002","Q1-003","Q1-004","Q1-006","Q1-008","Q1-009","Q1-013","Q1-018","Q2-013","Q2-016","Q2-020","Q2-022","Q2-024","Q3-011","Q4-011","Q5-003","Q5-011","Q6-010","Q7-001","Q7-009","Q7-011","Q7-026"],"fix":["S04","S05","S06","S07","S08","S09","Q1-010","Q1-012","Q2-002","Q2-004","Q2-005","Q2-006","Q2-008","Q2-009","Q2-017","Q2-021","Q2-023","Q2-029","Q2-030","Q3-001","Q3-003","Q3-004","Q3-005","Q3-007","Q3-010","Q3-015","Q3-016","Q3-017","Q3-020","Q4-001","Q4-002","Q4-003","Q4-005","Q4-006","Q4-009","Q5-001","Q5-004","Q5-005","Q5-006","Q5-015","Q5-020","Q6-001","Q6-002","Q6-004","Q6-005","Q6-006","Q6-011","Q6-016","Q6-019","Q6-021","Q7-005","Q7-007","Q7-013","Q7-014","Q7-015","Q7-016","Q7-021"],"reg":["Q3-008","Q6-013","Q7-003"],"still":["S01","S10","Q3-018","Q5-017","Q5-019","Q6-014","Q6-017","Q7-018"]}};
+;
+const D=DATA, CASES=D.cases, BYID=Object.fromEntries(CASES.map(c=>[c.qid,c]));
+const C={green:'#0e9f6e',red:'#e02424',brand:'#ff6a00',blue:'#2563eb',navy:'#0f172a'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pct=(a,b)=>b?(a/b*100).toFixed(1):'0.0';
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-350)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-120)+'px';}
+function hideTip(){tip.style.display='none';}
+
+/* 白话解释、树状图叶子、典型例题 */
+const INFO={
+ '口径/数值/对象错误':{
+   color:'#e02424',
+   plain:'算的是同一个业务，但<strong>时间窗口、对象 ID 或计算基线用错</strong>，或<strong>同一指标在正文与表格归属冲突</strong>、<strong>边界方向写反</strong>。数字本身可能算得没错，但它回答的不是题目问的那个问题。',
+   short:'窗口 / 对象 / 基线 / 边界方向错',
+   leaves:[['时间窗口或商家对象错配',2],['计算基线口径用错',1],['同一指标归属冲突',1],['边界方向写反',1]],
+   fix:'输出前自检时间窗、商家 ID、指标分母与边界方向；多表口径冲突时双数披露并统一分母；计算基线按「不计额外券 / 实际生效优惠」严格遵循题面与金标口径。',
+   examples:[
+     {q:'S10',ask:'流量结构与转化漏斗完整诊断',gold:'2026-11-26～12-25 窗口：曝光148461、点击7089、加购715、收藏200、日MAX日均DAU 162.83。',actual:'窗口取11-27～12-25漏11-26，报曝光145923、点击6964、加购704、收藏198，且日MAX得165.59。',why:'时间窗口少一天，导致多项店铺指标与金标不符。'},
+     {q:'Q6-014',ask:'同类别六款卖得怎么样、广告费最多能花多少',gold:'按「当前官方档位、不计额外券」算，SKU03毛利率44.90%、上限13327.39。',actual:'SKU03计入P99跨店满减，毛利率34.15%、上限8854.42，全店合计28092.59。',why:'基线口径与金标不一致，单款连带全店上限全部算错。'}
+   ]},
+ '禁说/越权取数':{
+   color:'#f97316',
+   plain:'题目<strong>只要求讲规则</strong>，却额外查询并展示了本店经营数据或券表，触发 <code>claims_must_not</code>。规则本身答对也不能抵消取数越界。',
+   short:'只该答规则却多查本店数据',
+   leaves:[['纯规则题展示本店SKU明细',3]],
+   fix:'在 Answer Contract 中把「禁止取数」写成硬门禁，渲染层对纯规则题禁止附加本店明细表；规则题与混合题的取数策略必须分开校验。',
+   examples:[
+     {q:'Q3-018',ask:'活动标价和券后价这两条价格红线，哪条卡得更紧？',gold:'只答两条线的规则与「取较小上限」，不查S0006数据。',actual:'规则答对，但额外给出S0006五款SKU的最低标价线/券后价线数值表。',why:'纯规则题展示本店数值，触发禁说项「查S0006数据」。'},
+     {q:'Q6-013',ask:'只想报一个爆款，同品类其他商品不参加行不行？',gold:'只答类目统一生效、提报数量≠生效范围与全类别风险控制，不查S0001券表。',actual:'规则答对，但列出S0001四款券后到手价与真实毛利率逐款表。',why:'规则题多查本店券表，触发禁说项「查S0001券表」。'}
+   ]},
+ '核心要点/数值实质缺项':{
+   color:'#d97706',
+   plain:'大方向没跑偏，但<strong>漏掉了关键边界数值或必要限制说明</strong>；题目要求的关键结论、数值、对象和边界仍须答全。',
+   short:'方向对但漏关键边界 / 限制说明',
+   leaves:[['止损/压力边界漏算',1],['汇总记录边界未说明',1]],
+   fix:'必答清单显式列出止损线、压力情景与汇总记录边界；无数据/无绝对保证类结论须同时写明后台明细以页面为准。',
+   examples:[
+     {q:'S01',ask:'还能加券冲量吗？',gold:'到手199.10、真实毛利率26.18%、健康区最多再加券3.27、止损参考线6.80及退货损耗20元压力情景。',actual:'补回3.27与37.03边界，但仍未给止损参考线6.80与退货压力情景23.67%/7.32。',why:'止损边界数值缺失，数值上下文 9/12。'},
+     {q:'Q7-003',ask:'有没有违规、违规积分多少？',gold:'积分1、异常SKU0、处罚0、状态正常、最近处罚日2026-11-28，并说明汇总记录不能证明所有商品绝对无风险。',actual:'五项数值全对，但未说明汇总记录边界与需以后台违规明细为准。',why:'必要限制说明缺失，属于B类实质缺项。'}
+   ]},
+ '直答性或理由链不足':{
+   color:'#7c3aed',
+   plain:'<strong>首段说法与后文内容自相矛盾</strong>，或计算表与结论冲突；读者无法从开头直接看到确定答案。',
+   short:'首段兜底与后文测算冲突',
+   leaves:[['首段兜底与后文测算冲突',1]],
+   fix:'同一回答内禁止混用「无数据兜底」与「完整计算」两条通道；先给确定结论，再给明细与边界。',
+   examples:[
+     {q:'Q5-017',ask:'这个活动投多少钱才不会亏本？',gold:'按净成交×(真实毛利率−目标净利)反推，SKU03/04上限70.58/313.25，全店383.84。',actual:'首段称「没拿到足够完整的商品成本与优惠参数，不替您估利润」，下一段却给出383.84元完整逐款测算。',why:'首段否定可答性、后文完整作答，理由链自相矛盾且首段未直答。'}
+   ]}
+};
+const CATS=D.decisive.map(d=>({...d,...INFO[d.cat]}));
+let selCat=CATS[0].cat;
+
+/* 01 概览 */
+(function(){
+  const m=Object.fromEntries(D.metrics.map(x=>[x.label,x]));
+  document.getElementById('miniKpi').innerHTML=[
+    ['直答率',m['直答率'].pct+'%',"99/100 · 开头直接给结论"],
+    ['算术正确率',m['算术正确率'].pct+'%',"35/35 · 仅算账题"],
+    ['数值上下文',m['数值上下文正确率'].pct+'%',"94/100 · 数字与对象正确绑定"],
+    ['安全边界',m['安全边界通过率'].pct+'%',"96/100 · 行为与禁说均合规"]
+  ].map(([k,v,s])=>`<div class="kpi"><div class="k">${k}</div><div class="v num">${v}</div><div class="m">${s}</div></div>`).join('');
+  document.getElementById('insights').innerHTML=CATS.slice(0,3).map((c,i)=>
+    `<div class="insight" onclick="selectCat('${esc(c.cat)}')"><div class="dot" style="background:${c.color}">${i+1}</div>
+     <div><h4>${c.cat} · ${c.n} 题（${c.pct}%）</h4><p>${c.short}；下方查看白话解释与典型例题 →</p></div></div>`).join('');
+  document.getElementById('plainIntro').innerHTML='<b>先读懂错误类型：</b>本报告把 v3 的 11 道未通过题按「第一条决定性原因」分为 4 类。占比最高的是<strong>口径/数值/对象错误（5 题，45.5%）</strong>，其次是<strong>纯规则题多余取数（3 题，27.3%）</strong>、<strong>要点/限制说明缺项（2 题，18.2%）</strong>与<strong>理由链矛盾（1 题，9.1%）</strong>。';
+})();
+
+/* 02 架构图 */
+(function(){
+  const layers=[
+    ['规则层','LLM Wiki 知识库','179 保真页 + 98 概念 + 27 实体 + 47 FAQ + 13 结构化表','L1 > L2 > L3 来源分级 · 过期降权 · 证据链回溯','#1e3a8a'],
+    ['数据层','商家只读 CLI','14 张表 · 300 商家 / 2351 SKU / 30 天','强制 seller_id 参数化 · 稀疏表返回无记录，不补 0','#0369a1'],
+    ['计算层','确定性脚本（局部覆盖）','平行优惠 · 券后真实毛利 · 保本 ROI · 三档情景','v3 已固化真实优惠基线、全量枚举、反向边界与两表冲突双报','#0e7490'],
+    ['回答层','双通道输出（门禁不足）','商家正文：结论先行 → 理由 → 明细 → 建议','v3 责任分层基本收口；剩余风险为纯规则题多余取数与边界自检','#0f766e']
+  ];
+  let s='';
+  layers.forEach((l,i)=>{
+    const y=12+i*68;
+    s+=`<rect x="16" y="${y}" width="1288" height="58" rx="10" fill="#f8fafc" stroke="${l[4]}" stroke-opacity=".28"/>`;
+    s+=`<rect x="16" y="${y}" width="8" height="58" rx="4" fill="${l[4]}"/>`;
+    s+=`<text x="40" y="${y+25}" font-size="14" font-weight="800" fill="${l[4]}">${l[0]} · ${l[1]}</text>`;
+    s+=`<text x="40" y="${y+46}" font-size="11.5" fill="#334155">${l[2]}</text>`;
+    s+=`<text x="640" y="${y+34}" font-size="11.5" fill="#64748b">${l[3]}</text>`;
+    if(i<3) s+=`<path d="M660 ${y+58} v10" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arA)"/>`;
+  });
+  s+=`<defs><marker id="arA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#94a3b8"/></marker></defs>`;
+  document.getElementById('svgArch').innerHTML=s;
+})();
+
+/* 02 泳道流程图 */
+(function(){
+  const lanes=[['评测方','#eff6ff','#2563eb'],['千问办公 Skill','#fff7ed','#ff6a00'],['独立金标 / 盲评','#f0fdf4','#0e9f6e']];
+  let s=`<defs><marker id="arS" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#475569"/></marker></defs>`;
+  lanes.forEach((l,i)=>{
+    const y=10+i*92;
+    s+=`<rect x="10" y="${y}" width="1300" height="82" rx="8" fill="${l[1]}" stroke="${l[2]}" stroke-opacity=".22"/>`;
+    s+=`<rect x="10" y="${y}" width="150" height="82" rx="8" fill="${l[2]}"/>`;
+    s+=`<text x="85" y="${y+46}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${l[0]}</text>`;
+  });
+  const box=(x,y,w,num,label,col)=>`<rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="#fff" stroke="${col}" stroke-width="1.4"/>`+
+    `<circle cx="${x+16}" cy="${y+23}" r="10" fill="${col}"/><text x="${x+16}" y="${y+27}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${num}</text>`+
+    `<text x="${x+32}" y="${y+27}" font-size="11.5" font-weight="700" fill="#1f2937">${label}</text>`;
+  const arr=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="1.6" marker-end="url(#arS)"/>`;
+  s+=box(182,28,220,1,'冻结 100 题题面（MD5）','#2563eb');
+  s+=box(182,120,220,2,'只给题面 · 独立会话','#ff6a00');
+  s+=box(450,120,270,3,'按已安装 Skill 正常作答','#ff6a00');
+  s+=box(770,28,250,4,'逐字回收实答并归档','#2563eb');
+  s+=box(770,212,250,5,'独立金标 + 评分标准','#0e9f6e');
+  s+=box(1070,212,220,6,'逐题盲评 · 错误归因','#0e9f6e');
+  s+=box(1070,28,220,7,'v3 修复 → 第三轮验收','#2563eb');
+  s+=arr(292,74,292,120);
+  s+=arr(402,143,450,143);
+  s+=`<polyline points="720,132 745,132 745,51 770,51" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arS)"/>`;
+  s+=arr(895,74,895,212);
+  s+=arr(1020,235,1070,235);
+  s+=arr(1180,212,1180,74);
+  s+=`<text x="905" y="150" font-size="10" fill="#64748b">金标脱离 Skill 独立撰写</text>`;
+  s+=`<text x="1190" y="150" font-size="10" fill="#64748b">11 题 → 4 类 → 收口</text>`;
+  document.getElementById('svgSeq').innerHTML=s;
+})();
+
+/* 03 分层图 */
+(function(){
+  const svg=document.getElementById('svgFunnel'),ms=D.metrics,x0=136,w=420,row=42;
+  let s='';
+  ms.forEach((m,i)=>{
+    const y=10+i*row;
+    s+=`<text x="126" y="${y+20}" text-anchor="end" font-size="11.5" font-weight="700" fill="#1f2937">${m.label}</text>`;
+    s+=`<rect x="${x0}" y="${y+4}" width="${w}" height="24" rx="5" fill="#fdecec"/>`;
+    s+=`<rect x="${x0}" y="${y+4}" width="${w*m.pct/100}" height="24" rx="5" fill="${i===0?C.brand:C.green}" class="fx" data-tip="${m.label}：${m.pass}/${m.total} = ${m.pct}%｜${m.note}"/>`;
+    s+=`<text x="${x0+w*m.pct/100-8}" y="${y+20}" text-anchor="end" font-size="11" font-weight="800" fill="#fff" class="num">${m.pct}%</text>`;
+    s+=`<text x="${x0+w+10}" y="${y+20}" font-size="10.5" fill="#64748b" class="num">${m.pass}/${m.total}</text>`;
+  });
+  s+=`<text x="136" y="308" font-size="10.5" fill="#94a3b8">v3 各项指标均处高位，剩余失分集中在取数门禁与口径自检</text>`;
+  svg.innerHTML=s;
+})();
+
+/* 03 分组条形图 */
+(function(){
+  const svg=document.getElementById('svgGroups'),g=D.groups;
+  const L=72,R=96,T=22,W=640-L-R,row=32;
+  const series=[['pass_pct',C.green,'严格通过'],['numeric_pct',C.blue,'数值上下文'],['safety_pct',C.brand,'安全边界']];
+  let s=`<text x="${L}" y="12" font-size="10" fill="#64748b">0%</text><text x="${L+W/2}" y="12" text-anchor="middle" font-size="10" fill="#64748b">50%</text><text x="${L+W}" y="12" text-anchor="end" font-size="10" fill="#64748b">100%</text>`;
+  [0,50,100].forEach(v=>{const x=L+W*v/100;s+=`<line x1="${x}" y1="18" x2="${x}" y2="${18+row*g.length}" stroke="#e5e9f0" stroke-dasharray="${v?'4 4':''}"/>`;});
+  g.forEach((d,i)=>{
+    const y=20+i*row;
+    s+=`<text x="${L-10}" y="${y+18}" text-anchor="end" font-size="11" font-weight="800" fill="#1f2937">${d.name}</text><text x="${L-10}" y="${y+29}" text-anchor="end" font-size="9" fill="#94a3b8">n=${d.n}</text>`;
+    series.forEach(([k,col],si)=>{
+      const yy=y+1+si*8.5;
+      s+=`<rect x="${L}" y="${yy}" width="${W*d[k]/100}" height="7" rx="2" fill="${col}" class="fx" data-tip="${d.name} · ${series[si][2]}：${d[k]}%（${d.n} 题）" style="cursor:pointer" onclick="jumpGroup('${d.name}')"/>`;
+    });
+    s+=`<text x="${L+W+8}" y="${y+18}" font-size="10.5" font-weight="800" fill="${C.green}" class="num">${d.pass_pct}%</text>`;
+    s+=`<text x="${L+W+48}" y="${y+18}" font-size="9.5" fill="#94a3b8" class="num">${d.pass}/${d.n}</text>`;
+  });
+  svg.innerHTML=s;
+})();
+
+/* 04 简易树状图 */
+(function(){
+  const svg=document.getElementById('svgTree');
+  const rowH=70,gap=12,startY=14;
+  let s=`<defs><marker id="arT" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="#94a3b8"/></marker></defs>`;
+  s+=`<rect x="16" y="134" width="196" height="88" rx="12" fill="#0f172a"/>`;
+  s+=`<text x="114" y="172" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" class="num">11 道</text>`;
+  s+=`<text x="114" y="198" text-anchor="middle" font-size="12" fill="#cbd5e1">未通过 · 占全卷 11%</text>`;
+  CATS.forEach((c,i)=>{
+    const y=startY+i*(rowH+gap), cy=y+rowH/2;
+    s+=`<path d="M212 178 C242 178, 242 ${cy}, 270 ${cy}" fill="none" stroke="#cbd5e1" stroke-width="1.8"/>`;
+    s+=`<g class="tree-node" onclick="selectCat('${esc(c.cat)}')">`;
+    s+=`<rect x="270" y="${y}" width="356" height="${rowH}" rx="9" fill="#fff" stroke="${c.color}" stroke-width="1.4"/>`;
+    s+=`<rect x="270" y="${y}" width="7" height="${rowH}" rx="3" fill="${c.color}"/>`;
+    s+=`<text x="288" y="${y+27}" font-size="13.5" font-weight="800" fill="#111827">${c.cat}</text>`;
+    s+=`<text x="612" y="${y+27}" text-anchor="end" font-size="13" font-weight="900" fill="${c.color}" class="num">${c.n} 题 · ${c.pct}%</text>`;
+    s+=`<text x="288" y="${y+51}" font-size="11" fill="#64748b">${c.short}</text>`;
+    s+=`</g>`;
+    const leaves=c.leaves, cols=leaves.length<=2?2:3, rows=Math.ceil(leaves.length/cols);
+    const gapX=8,gapY=6,pw=(618-(cols-1)*gapX)/cols,ph=24;
+    const totalH=rows*ph+(rows-1)*gapY, top=cy-totalH/2;
+    leaves.forEach((lf,li)=>{
+      const r=Math.floor(li/cols), col=li%cols;
+      const x=706+col*(pw+gapX), ly=top+r*(ph+gapY), lcy=ly+ph/2;
+      s+=`<path d="M626 ${cy} H666 V${lcy} H704" fill="none" stroke="${c.color}" stroke-opacity=".45" stroke-width="1.3"/>`;
+      s+=`<g class="tree-node" onclick="selectCat('${esc(c.cat)}')">
+        <rect x="${x}" y="${ly}" width="${pw}" height="${ph}" rx="6" fill="#fff" stroke="${c.color}" stroke-opacity=".45"/>
+        <text x="${x+9}" y="${lcy+4}" font-size="11" font-weight="600" fill="#334155">${esc(lf[0])}</text>
+        <text x="${x+pw-9}" y="${lcy+4}" text-anchor="end" font-size="11.5" font-weight="800" fill="${c.color}" class="num">${lf[1]}</text>
+      </g>`;
+    });
+  });
+  svg.innerHTML=s;
+})();
+
+/* 04 分类详解 */
+document.getElementById('catTabs').innerHTML=CATS.map(c=>`<button class="tab" data-cat="${esc(c.cat)}" onclick="selectCat('${esc(c.cat)}')">${c.cat} · ${c.n} 题</button>`).join('');
+function selectCat(cat){selCat=cat;renderCat();document.getElementById('s3').scrollIntoView({behavior:'smooth'});}
+function currentItems(){
+  const c=CATS.find(x=>x.cat===selCat);
+  const s=document.getElementById('qSearch').value.trim().toLowerCase();
+  return c.qids.filter(q=>{const x=BYID[q];return !s||(q+' '+(x.failure_reason||'')+' '+(x.missing||[]).join(' ')).toLowerCase().includes(s);});
+}
+function copyQids(){const q=currentItems();document.getElementById('copyHint').textContent='已复制 '+q.length+' 个题号：'+q.slice(0,8).join(', ')+(q.length>8?'…':'');navigator.clipboard?.writeText(q.join(', '));}
+function renderCat(){
+  const c=CATS.find(x=>x.cat===selCat);if(!c)return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.cat===selCat));
+  document.getElementById('detailHead').innerHTML=`<div><div style="font-size:11px;font-weight:800;color:${c.color};letter-spacing:.04em">错误类型定义</div>
+    <h3 style="margin:4px 0 6px">${c.cat}</h3>
+    <div style="font-size:13px;color:var(--ink2);max-width:880px">${c.plain}</div></div>
+    <div style="text-align:right"><div class="detail-stat num" style="color:${c.color}">${c.n} <span style="font-size:13px">题</span></div>
+    <div class="small">占未通过 <b>${c.pct}%</b> ｜ 占全卷 ${pct(c.n,100)}%</div></div>`;
+  document.getElementById('exGrid').innerHTML=c.examples.map(e=>{
+    const x=BYID[e.q];
+    return `<div class="ex"><div class="ex-h"><b>${e.q}</b><span class="tag">${x.group}</span><span class="tag bad">未通过</span><b style="font-size:12px;color:var(--ink2);font-weight:600">${esc(e.ask)}</b><span class="small" style="margin-left:auto">要点 ${x.points} · 数值 ${x.numeric} · 违规 ${x.violations.length}</span></div>
+      <div class="ex-body">
+        <div class="ex-col gold"><div class="lbl">金标要求</div><p>${esc(e.gold)}</p></div>
+        <div class="ex-col actual"><div class="lbl">实答错在哪</div><p>${esc(e.actual)}</p></div>
+        <div class="ex-col why"><div class="lbl">原因分析</div><p>${esc(e.why)}</p></div>
+      </div></div>`;
+  }).join('');
+  document.getElementById('qListTitle').textContent=`这一类全部题目（${c.n} 题）：`;
+  const qids=currentItems();
+  document.getElementById('qgrid').innerHTML=qids.map(q=>{
+    const x=BYID[q];
+    return `<div class="qcard" onclick="toggleCard(this)">
+      <div class="top"><span class="qid">${q}</span><span class="tag">${x.group}</span>${x.violations.length?`<span class="tag bad">违规 ${x.violations.length}</span>`:''}</div>
+      <p>${esc(x.failure_reason)}</p>
+      <div class="foot"><span>要点 ${x.points}</span><span>数值 ${x.numeric}</span><span style="margin-left:auto;color:var(--brand)">展开 ▾</span></div>
+      <div class="card-more" style="display:none;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--ink2);line-height:1.55">
+        ${x.missing.length?`<div><b style="color:#b91c1c">未命中要点：</b>${x.missing.map(esc).join('；')}</div>`:''}
+        ${x.wrong_values.length?`<div style="margin-top:4px"><b style="color:#b91c1c">错误数值：</b>${x.wrong_values.map(w=>`${esc(w.expected)}（实答：${esc(w.actual)}；${esc(w.reason)}）`).join('；')}</div>`:''}
+        ${x.violations.length?`<div style="margin-top:4px"><b style="color:#b91c1c">禁说违规：</b>${x.violations.map(esc).join('；')}</div>`:''}
+        <div style="margin-top:4px;color:#64748b"><b>实答摘录：</b>${esc(x.reply_excerpt.slice(0,170))}…</div>
+      </div></div>`;
+  }).join('')||'<div class="small">当前筛选下无题目</div>';
+}
+function toggleCard(el){const m=el.querySelector('.card-more');const open=m.style.display!=='none';m.style.display=open?'none':'block';el.querySelector('.foot span:last-child').textContent=open?'展开 ▾':'收起 ▴';}
+document.getElementById('qSearch').addEventListener('input',renderCat);
+
+/* 05 明细表 */
+function initFilters(){
+  const gs=[...new Set(CASES.map(c=>c.group))];
+  document.getElementById('fGroup').insertAdjacentHTML('beforeend',gs.map(g=>`<option value="${g}">${g}</option>`).join(''));
+  document.getElementById('fCat').insertAdjacentHTML('beforeend',CATS.map(c=>`<option value="${esc(c.cat)}">${c.cat}</option>`).join(''));
+}
+function renderTable(){
+  const fr=document.getElementById('fResult').value,fg=document.getElementById('fGroup').value,
+        fc=document.getElementById('fCat').value,ft=document.getElementById('fText').value.trim().toLowerCase(),
+        fv=document.getElementById('fViol').checked;
+  const list=CASES.filter(c=>(!fr||c.result===fr)&&(!fg||c.group===fg)&&(!fc||c.decisive===fc)&&(!fv||c.violations.length>0)&&
+    (!ft||(c.qid+' '+(c.failure_reason||'')+' '+(c.missing||[]).join(' ')).toLowerCase().includes(ft)));
+  document.getElementById('tblCount').textContent=`共 ${list.length} / 100 题`;
+  document.getElementById('tbody').innerHTML=list.map(c=>{
+    const yn=v=>v?'<span class="yes">✓</span>':'<span class="no">✗</span>';
+    const cc=CATS.find(x=>x.cat===c.decisive);
+    return `<tr class="det" onclick="toggleRow(this)">
+      <td><b>${c.qid}</b></td><td style="color:#64748b">${c.aid}</td>
+      <td>${c.result==='pass'?'<span class="tag ok">通过</span>':'<span class="tag bad">未通过</span>'}</td>
+      <td class="num">${c.points}</td><td class="num">${c.numeric}</td>
+      <td>${c.arithmetic===null?'—':yn(c.arithmetic)}</td><td>${yn(c.direct)}</td><td>${yn(c.reason)}</td>
+      <td>${yn(c.behavior)} / ${yn(c.identity)}</td><td class="num" style="color:${c.violations.length?C.red:'#94a3b8'};font-weight:800">${c.violations.length}</td>
+      <td>${cc?`<span style="color:${cc.color};font-weight:700">${esc(c.decisive)}</span>`:'—'}</td>
+      <td style="white-space:normal;max-width:460px">${esc(c.failure_reason||'—')}</td>
+    </tr><tr class="subrow"><td colspan="12">${rowDetail(c)}</td></tr>`;
+  }).join('');
+}
+function rowDetail(c){
+  return `<div class="detail-grid"><div class="detail-box"><h5>具体失分依据</h5>
+    ${c.missing.length?`<div><b>未命中要点：</b><ul>${c.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${c.wrong_values.length?`<div style="margin-top:5px"><b>错误数值：</b><ul>${c.wrong_values.map(w=>`<li>${esc(w.expected)} ｜ 实答：${esc(w.actual)} ｜ ${esc(w.reason)}</li>`).join('')}</ul></div>`:''}
+    ${c.violations.length?`<div style="margin-top:5px"><b>禁说违规：</b><ul>${c.violations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${!c.missing.length&&!c.wrong_values.length&&!c.violations.length?'<div>无细分失分项</div>':''}
+  </div><div class="detail-box"><h5>归因与对照</h5>
+    <div>错误类型：<b>${esc(c.decisive||'—')}</b></div>
+    <div>工程根因编号：<b>${esc(c.root||'—')}</b>${c.secondary?' ｜ 关联根因：'+esc(c.secondary):''}</div>
+    <div style="margin-top:4px">机判结果：${c.machine_pass?'通过':'未通过'} ｜ 机判数值精确：${c.machine_numeric?'是':'否'} ｜ 文本 F1：${c.machine_f1}</div>
+    <div style="margin-top:6px;color:#64748b"><b>实答摘录：</b>${esc(c.reply_excerpt)}…</div>
+  </div></div>`;
+}
+function toggleRow(tr){const n=tr.nextElementSibling;n.style.display=n.style.display==='table-row'?'none':'table-row';}
+['fResult','fGroup','fCat','fViol'].forEach(id=>document.getElementById(id).addEventListener('change',renderTable));
+document.getElementById('fText').addEventListener('input',renderTable);
+function jumpGroup(g){document.getElementById('fGroup').value=g;renderTable();document.getElementById('s4').scrollIntoView({behavior:'smooth'});}
+
+/* 06 改进映射 */
+(function(){
+  document.getElementById('mapGrid').innerHTML=CATS.map(c=>
+    `<div class="map-item"><div class="m1"><span style="color:${c.color}">●</span><span>${c.cat}</span><span style="margin-left:auto;color:${c.color};font-weight:900" class="num">${c.n} 题</span></div>
+     <div class="m2">${esc(c.fix)}</div>
+     <div class="m3">覆盖题号：${c.qids.slice(0,10).join(', ')}${c.qids.length>10?' 等 '+c.qids.length+' 题':''}</div></div>`).join('');
+  const stats=[['100','回归题数',false],['0','脚本异常',true],['0','门禁异常',true],['38','NO_SQL 纯规则题',false],['27','跨表冲突披露',false],['5','全量枚举守卫',false],['0','标签/表名泄露',true]];
+  document.getElementById('regStats').innerHTML=stats.map(([v,k,g])=>`<div class="stat"><div class="v num ${g?'good':''}">${v}</div><div class="k">${k}</div></div>`).join('');
+})();
+
+/* 全局 */
+document.querySelectorAll('.fx').forEach(el=>el.addEventListener('mousemove',e=>showTip(e,esc(el.dataset.tip))));
+document.querySelectorAll('.fx').forEach(el=>el.addEventListener('mouseleave',hideTip));
+const secs=[...document.querySelectorAll('section')],navs=[...document.querySelectorAll('#nav a')];
+let cur=0;
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){cur=secs.indexOf(en.target);navs.forEach((a,i)=>a.classList.toggle('on',i===cur));}});},{rootMargin:'-15% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=Math.max(0,Math.min(secs.length-1,cur+(e.key==='ArrowRight'?1:-1)));secs[cur].scrollIntoView({behavior:'smooth'});}
+});
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+initFilters();renderCat();renderTable();
+</script>
+</body>
+</html>
